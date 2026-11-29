@@ -1,0 +1,69 @@
+{
+  "source": "https://www.youtube.com/watch?v=hXw-QoqodE4",
+  "date": "2026-11-29",
+  "semantically_reviewed": false,
+  "source_range_seconds": [
+    452,
+    1093.641143
+  ],
+  "playback_rate": 2,
+  "frame_exact_coverage_verified": false,
+  "parts": [
+    {
+      "file": "step3-capture/capture-452.000-542.627.webm",
+      "start_source_seconds": 452,
+      "end_source_seconds": 542.62686,
+      "bytes": 3363107,
+      "sha256": "6b695bf4e95a57ef3e77f765827899f829a8e6d9775143e96cd294d31abeb723"
+    },
+    {
+      "file": "step3-capture/capture-542.627-633.631.webm",
+      "start_source_seconds": 542.62686,
+      "end_source_seconds": 633.630667,
+      "bytes": 3319935,
+      "sha256": "718d11c739a0f779897a37553ea64293026a21a52c6b88dbb5137e080abfa3e4"
+    },
+    {
+      "file": "step3-capture/capture-633.631-724.634.webm",
+      "start_source_seconds": 633.630667,
+      "end_source_seconds": 724.633679,
+      "bytes": 2980603,
+      "sha256": "3d0494bc8bf46c2cbafc3d24d98e6e59ca901a70ce0bda48fb9528008cfc5324"
+    },
+    {
+      "file": "step3-capture/capture-724.634-814.648.webm",
+      "start_source_seconds": 724.633679,
+      "end_source_seconds": 814.648173,
+      "bytes": 3466040,
+      "sha256": "18a3bad98e71188c5681d4a3a77f81785e2f526e31769f874b250bba70cac858"
+    },
+    {
+      "file": "step3-capture/capture-814.648-905.619.webm",
+      "start_source_seconds": 814.648173,
+      "end_source_seconds": 905.61937,
+      "bytes": 2903304,
+      "sha256": "a76d1224c90bfb16fb901fd1845ca2a918e32948e0501f7b09ba7ac3b03f88d5"
+    },
+    {
+      "file": "step3-capture/capture-905.619-996.612.webm",
+      "start_source_seconds": 905.61937,
+      "end_source_seconds": 996.611976,
+      "bytes": 4055206,
+      "sha256": "5139987b472d56155795bacdd33a1f51fa5eb509cc58480c4dca7a9ba224cfb9"
+    },
+    {
+      "file": "step3-capture/capture-996.612-1086.635.webm",
+      "start_source_seconds": 996.611976,
+      "end_source_seconds": 1086.634735,
+      "bytes": 3505333,
+      "sha256": "1becf89919d863b834ccc4969e3c873ad373f27e1ce7bfe5972dce71f4a8117a"
+    },
+    {
+      "file": "step3-capture/capture-1086.635-1093.641.webm",
+      "start_source_seconds": 1086.634735,
+      "end_source_seconds": 1093.641143,
+      "bytes": 260239,
+      "sha256": "9e616c505d13bc815e7049cc3d65d40ff0162887406277834170a309ae004949"
+    }
+  ]
+}

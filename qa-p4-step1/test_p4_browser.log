@@ -1,0 +1,8 @@
+PASS P4 zones remain available with no wave candidate
+PASS P4 source candles formula and jump-through visible
+PASS P4 refresh notices changed zone at unchanged analysis time
+PASS P4 handles legacy zone snapshots without guessing sources
+PASS P4 hides current zones on archived signal
+PASS P4 mobile panel fits viewport
+PASS P4 has no browser runtime errors
+7 P4 Chromium checks passed (offline).

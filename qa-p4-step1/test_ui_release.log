@@ -1,0 +1,15 @@
+PASS release title, labels, warmup and settings disclaimer
+PASS healthy loops and distinct accumulated/current counters
+PASS finalizer threshold is strictly greater than ten seconds
+PASS worker heartbeat is checked only with pending queue
+PASS stopped loops warn even when worker queue is empty
+PASS missing heartbeat is not interpreted as healthy
+PASS server time is used despite browser clock offset
+PASS heartbeat ages between status polls
+PASS reason dictionaries and counters reject HTML injection
+PASS empty dictionaries, zero counts and optional diagnostics are explicit
+PASS fresh status renders diagnostics immediately and keeps exact symbol reason
+PASS paused scanning still warns if background loops stop
+PASS lost service is not overwritten by cached diagnostic health
+
+13 offline release UI checks passed (no network).

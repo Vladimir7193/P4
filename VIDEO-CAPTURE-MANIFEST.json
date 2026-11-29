@@ -1,0 +1,29 @@
+{
+  "source": "https://www.youtube.com/watch?v=hXw-QoqodE4",
+  "source_range_seconds": [
+    452,
+    1094.344006
+  ],
+  "playback_rate": 2,
+  "semantically_reviewed": false,
+  "frame_exact_coverage_verified": false,
+  "player_samples": 1284,
+  "sampled_not_ready_or_paused": 0,
+  "files": [
+    {
+      "file": "review-hXw-QoqodE4-0732-1814-2x.webm",
+      "bytes": 48588602,
+      "sha256": "160a92da76a000de2f27c07f86663934e649f5ed92423893bb0c7672df674392"
+    },
+    {
+      "file": "capture-new-timing.json",
+      "bytes": 140477,
+      "sha256": "74a8edaec6db5f853b7c050385eb8de8d8acb85cf92c6b069977365310c64048"
+    },
+    {
+      "file": "VIDEO-CAPTURE-0732-1814-RU.md",
+      "bytes": 3736,
+      "sha256": "52b0bd0a138d140a81381b84c307bfc89ed5f72b30ab3e282b4a2abdbae8ab0d"
+    }
+  ]
+}

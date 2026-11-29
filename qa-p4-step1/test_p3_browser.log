@@ -1,0 +1,5 @@
+PASS P3 production data exposes arithmetic comparisons and unknown confirmation
+PASS P3 level provenance and publication time visible
+PASS P3 expanded conditions fit mobile viewport
+PASS P3 browser has no runtime errors
+4 P3 Chromium checks passed (offline).

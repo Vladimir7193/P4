@@ -1,0 +1,8 @@
+PASS own model only, no nonfinite price
+PASS formula, sources and degree visible
+PASS role and research limitations explicit
+PASS old snapshot missing metadata remains readable
+PASS empty and omitted level sets are explicit
+PASS all level strings escaped
+PASS rendering does not mutate model or levels
+7 level UI checks passed (offline).

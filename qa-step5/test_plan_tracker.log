@@ -1,0 +1,26 @@
+PASS creation freezes terms and model independently
+PASS direction, bounds, prices and lifetime validated
+PASS optional prices and default lifetime accepted
+PASS partial creation candle and not-yet-closed candles excluded
+PASS inclusive touch invalidates long
+PASS inclusive touch invalidates short
+PASS earlier breach cannot disappear on later recovery
+PASS confirmation uses close, not high
+PASS short confirmation uses close below or equal
+PASS cancellation takes precedence on ambiguous same candle
+PASS confirmed plan can still invalidate later
+PASS gap remains visible after continuous recovery
+PASS snapshot catchup evaluates all available subsequent bars
+PASS repeated snapshots do not duplicate events
+PASS zone entries and exits only record transitions
+PASS expiry evaluates breach before expiry first
+PASS post-expiry breach does not retroactively cancel plan
+PASS missing full candles at expiry produce coverage warning
+PASS manual stop is terminal and idempotent
+PASS JSON reload retains invalidation and fixed conditions
+PASS malformed or off-grid bars are not treated as covered
+PASS all five intervals and non-epoch alignment
+PASS bounded journal reports dropped events
+PASS reducer leaves original unchanged
+
+24 plan tracker checks passed (offline).

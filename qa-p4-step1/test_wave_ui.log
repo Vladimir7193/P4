@@ -1,0 +1,14 @@
+PASS five interval analyses and four separate research panels
+PASS real analyzer double/triple zigzags display their component tree
+PASS real ending diagonal shows unresolved root context and measured levels
+PASS real leading diagonal shows initial context, subset and measured levels
+PASS real expanding leading 33333 shows its form and unresolved root
+PASS real leading 53535 shows selected scheme and unsettled source definition
+PASS model selection renders only its own levels and changes labels
+PASS nested model tree expands and keeps unresolved leaves explicit
+PASS layer switches synchronize and persist browser preference
+PASS per-symbol timeframe plan persists and detects invalid zone
+PASS archive explicitly suppresses current overlays and plan evaluation
+PASS all selectable intervals, narrow layout and no runtime errors
+
+12 wave browser checks passed.

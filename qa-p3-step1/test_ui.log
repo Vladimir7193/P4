@@ -1,0 +1,17 @@
+PASS four charts have data, dimensions and rendered candles
+PASS video and entry layouts switch all intervals
+PASS drag right reveals older bars and double-click resets
+PASS settings save is reflected without a page reload
+PASS pause and resume change the actual local configuration
+PASS yatrader settings persist with explicit mode and source
+PASS independent divergence overlay and confirmation tooltip render without a setup
+PASS invalid yatrader range leaves saved settings unchanged
+PASS help contains the source and formalization warning
+PASS archive outside top-100 stays selected with an honest warning
+PASS rapid symbol changes never apply another symbol response
+PASS connection loss disables controls and removes ready indication
+PASS stale status and chart responses are visibly marked
+PASS narrow layout keeps four canvases and has no horizontal overflow
+PASS hung requests stop after 25 seconds with an explicit uncertainty warning
+
+15 browser checks passed. Output: /tasklet/threads/a_vwp4pmp35mh3aj18zh9j/work/p3/Bybit-Local-Scanner/qa-p3-step1/screenshots

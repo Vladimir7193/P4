@@ -1,0 +1,11 @@
+PASS old snapshots explicitly lack context
+PASS rank is display preference not chance
+PASS higher disagreement is not Elliott invalidation
+PASS time and degree limitations are visible
+PASS evolution does not cancel the prior publication
+PASS render does not mutate inputs
+PASS all dynamic context fields are escaped
+PASS new grammar families have Russian names
+PASS ending caveats and boundary are rendered
+PASS triangle parent remains unproven at root
+10 wave-context UI checks passed (offline).

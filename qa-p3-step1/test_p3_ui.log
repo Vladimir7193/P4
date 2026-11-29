@@ -1,0 +1,7 @@
+PASS old snapshot does not infer confirmation
+PASS policy distinguishes structure, stop and confirmation
+PASS measurements formulas anchors ratios visible
+PASS missing ratio does not format null as price
+PASS policy and measurement output escaped without mutations
+PASS levels display provenance and availability without verifying old sources
+6 P3 UI checks passed (offline).

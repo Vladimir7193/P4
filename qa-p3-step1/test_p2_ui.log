@@ -1,0 +1,9 @@
+PASS production API returns ranking, evolution and bounded higher context
+PASS selector uses the explainable production ranking
+PASS rank, history limits and no-probability disclaimer are visible
+PASS context refreshes even when the lower timestamp and model are unchanged
+PASS real OHLC grammar fixtures publish and render new families
+PASS archived signal hides current context and model controls still cannot start a plan
+PASS mobile panel stays inside the viewport
+PASS no browser errors
+8 P2 Chromium checks passed (offline).

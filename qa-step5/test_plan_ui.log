@@ -1,0 +1,15 @@
+PASS explicit start freezes draft and selected model
+PASS editing draft does not silently change running conditions
+PASS snapshot polling catches earlier breach, not just last candle
+PASS reload preserves terminal cancellation and edited draft separately
+PASS export is valid JSON with fixed model and conditions
+PASS monitor covers all five timeframes even when not displayed
+PASS missing candles leave a sticky visible coverage warning
+PASS draft preview treats an exact touch as cancellation too
+PASS event list stays expanded while chart redraws
+PASS manual stop and restart preserve previous plan in export history
+PASS archive disables lifecycle actions and never advances journal
+PASS storage failure is reported without claiming a successful start
+PASS narrow layout and runtime errors
+
+13 plan browser checks passed (offline).
