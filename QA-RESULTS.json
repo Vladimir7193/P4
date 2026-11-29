@@ -1,0 +1,43 @@
+{
+  "release": "1.1",
+  "environment": {
+    "time_utc": "2026-11-28T17:38:33.973976+00:00",
+    "python": "3.15.1",
+    "system": "Linux",
+    "checks": {
+      "python_3_11_plus": true,
+      "aiohttp": true,
+      "sqlite_unicode_path": true,
+      "occupied_port_fallback": true,
+      "regression_tests": true
+    },
+    "note": "Offline only: no live-market, Telegram or BAT execution validation.",
+    "aiohttp": "3.14.5",
+    "ok": true
+  },
+  "browser": {
+    "ok": true,
+    "passed": [
+      "four charts have data, dimensions and rendered candles",
+      "video and entry layouts switch all intervals",
+      "drag right reveals older bars and double-click resets",
+      "settings save is reflected without a page reload",
+      "pause and resume change the actual local configuration",
+      "help contains the source and formalization warning",
+      "archive outside top-100 stays selected with an honest warning",
+      "rapid symbol changes never apply another symbol response",
+      "connection loss disables controls and removes ready indication",
+      "stale status and chart responses are visibly marked",
+      "narrow layout keeps four canvases and has no horizontal overflow",
+      "hung requests stop after 25 seconds with an explicit uncertainty warning"
+    ],
+    "errors": [],
+    "fixture": "synthetic, no external requests"
+  },
+  "limitations": [
+    "No Windows/BAT execution test",
+    "No live Bybit or Telegram test",
+    "No 100-symbol endurance/load test",
+    "No trading-performance validation"
+  ]
+}

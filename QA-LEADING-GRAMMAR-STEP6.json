@@ -1,0 +1,191 @@
+{
+  "build": "1.3.1-leading-grammar-step6",
+  "date": "2026-11-29",
+  "scope": "synthetic/local-only; no live Bybit, Telegram, trades or Windows validation",
+  "baseline_python_tests": 170,
+  "checks": [
+    {
+      "command": [
+        "/tmp/scanner-step6-venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-v"
+      ],
+      "exit_code": 0,
+      "reported_counts": [
+        210
+      ],
+      "log": "python.log"
+    },
+    {
+      "command": [
+        "node",
+        "test_plan_tracker.cjs"
+      ],
+      "exit_code": 0,
+      "reported_counts": [
+        24
+      ],
+      "log": "test_plan_tracker.log"
+    },
+    {
+      "command": [
+        "node",
+        "test_ui_release.cjs"
+      ],
+      "exit_code": 0,
+      "reported_counts": [
+        13
+      ],
+      "log": "test_ui_release.log"
+    },
+    {
+      "command": [
+        "node",
+        "test_wave_levels_ui.cjs"
+      ],
+      "exit_code": 0,
+      "reported_counts": [
+        7
+      ],
+      "log": "test_wave_levels_ui.log"
+    },
+    {
+      "command": [
+        "node",
+        "test_wave_tree_ui.cjs"
+      ],
+      "exit_code": 0,
+      "reported_counts": [
+        14
+      ],
+      "log": "test_wave_tree_ui.log"
+    },
+    {
+      "command": [
+        "node",
+        "test_plan_ui.cjs"
+      ],
+      "exit_code": 0,
+      "reported_counts": [
+        13
+      ],
+      "log": "test_plan_ui.log"
+    },
+    {
+      "command": [
+        "node",
+        "test_ui.cjs"
+      ],
+      "exit_code": 0,
+      "reported_counts": [
+        15
+      ],
+      "log": "test_ui.log"
+    },
+    {
+      "command": [
+        "node",
+        "test_wave_ui.cjs"
+      ],
+      "exit_code": 0,
+      "reported_counts": [
+        12
+      ],
+      "log": "test_wave_ui.log"
+    },
+    {
+      "command": [
+        "/tmp/scanner-step6-venv/bin/python",
+        "self_check.py"
+      ],
+      "exit_code": 0,
+      "reported_counts": [
+        210
+      ],
+      "log": "self-check.log"
+    }
+  ],
+  "protected_files_unchanged": {
+    "AUTOSTART-OFF.bat": true,
+    "AUTOSTART-ON.bat": true,
+    "CHANGELOG-1.1.md": true,
+    "CHANGELOG-1.2.1.md": true,
+    "CHANGELOG-1.2.md": true,
+    "CHECK.bat": true,
+    "CONTINUE-HERE.md": true,
+    "ELLIOTT-SOURCE-FACTS.md": true,
+    "NEXT-SESSION-1.2.1.md": true,
+    "NEXT-SESSION-1.2.md": true,
+    "NEXT-SESSION-1.3.0-RU.md": true,
+    "NEXT-SESSION-1.3.1-RU.md": true,
+    "QA-ENDING-DIAGONAL-STEP4.json": true,
+    "QA-LEADING-DIAGONAL-STEP5.json": true,
+    "QA-RESULTS-1.2.1.json": true,
+    "QA-RESULTS-1.2.2.json": true,
+    "QA-RESULTS-1.2.json": true,
+    "QA-RESULTS-1.3.0.json": true,
+    "QA-RESULTS-1.3.1.json": true,
+    "QA-RESULTS.json": true,
+    "QA-TYPED-LEVELS-STEP3.json": true,
+    "QA-WAVE-TREE-STEP1.json": true,
+    "QA-WAVE-TREE-STEP2.json": true,
+    "README.md": true,
+    "SCANNER-HANDOFF-2026-11-29-RU.md": true,
+    "START.bat": true,
+    "THIRD-PARTY.md": true,
+    "UPDATE-1.2.2-RU.md": true,
+    "UPDATE-1.3.0-RU.md": true,
+    "UPDATE-1.3.1-RU.md": true,
+    "UPDATE-ENDING-DIAGONAL-STEP4-RU.md": true,
+    "UPDATE-LEADING-DIAGONAL-STEP5-RU.md": true,
+    "UPDATE-TYPED-LEVELS-RU.md": true,
+    "UPDATE-WAVE-TREE-STEP1-RU.md": true,
+    "UPDATE-WAVE-TREE-STEP2-RU.md": true,
+    "VIDEO-REVIEW-1.3.1-RU.md": true,
+    "VIDEO-RULES-hXw-QoqodE4.md": true,
+    "VIDEO-TRANSCRIPT-hXw-QoqodE4.txt": true,
+    "VIDEO-TRANSCRIPT.txt": true,
+    "divergence.py": true,
+    "engine.py": true,
+    "index.html": true,
+    "plan-tracker.js": true,
+    "requirements.txt": true,
+    "self_check.py": true,
+    "server.py": true,
+    "test_divergence.py": true,
+    "test_engine.py": true,
+    "test_engine_release.py": true,
+    "test_plan_tracker.cjs": true,
+    "test_plan_tracker.py": true,
+    "test_plan_ui.cjs": true,
+    "test_server.py": true,
+    "test_server_release.py": true,
+    "test_telegram_proxy.py": true,
+    "test_ui.cjs": true,
+    "test_ui_release.cjs": true,
+    "test_ui_server.py": true,
+    "test_wave_analysis.py": true,
+    "test_wave_complex.py": true,
+    "test_wave_ending.py": true,
+    "test_wave_integration.py": true,
+    "test_wave_levels.py": true,
+    "test_wave_levels_ui.cjs": true,
+    "test_wave_tree.py": true
+  },
+  "changed_existing_files": [
+    "PLAN-NEXT-IMPLEMENTATION-RU.md",
+    "REMAINING-WORK-RU.md",
+    "START-NEXT-SESSION-RU.md",
+    "test_wave_leading.py",
+    "test_wave_tree_ui.cjs",
+    "test_wave_ui.cjs",
+    "wave-ui.js",
+    "wave_analysis.py"
+  ],
+  "source": "source-evidence/LEADING-EXPANDING-53535-STEP6-RU.md",
+  "video_semantic_review_completed": false,
+  "fully_validated_elliott_models": false,
+  "all_checks_passed": true
+}

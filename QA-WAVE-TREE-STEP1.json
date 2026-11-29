@@ -1,0 +1,58 @@
+{
+  "build": "1.3.1-wave-tree-step1",
+  "date": "2026-11-29",
+  "base": "Uploaded Bybit-Local-Scanner-v1.3.1-handoff-private.zip; original preserved",
+  "python_tests": 119,
+  "self_check": {
+    "time_utc": "2026-11-29T11:40:43.239450+00:00",
+    "python": "3.15.1",
+    "system": "Linux",
+    "checks": {
+      "python_3_11_plus": true,
+      "aiohttp": true,
+      "sqlite_unicode_path": true,
+      "occupied_port_fallback": true,
+      "regression_tests": true
+    },
+    "note": "Offline only: no live-market, Telegram or BAT execution validation.",
+    "aiohttp": "3.14.5",
+    "ok": true
+  },
+  "javascript_checks": [
+    {
+      "file": "test_ui_release.cjs",
+      "passed": 13
+    },
+    {
+      "file": "test_plan_tracker.cjs",
+      "passed": 24
+    },
+    {
+      "file": "test_wave_tree_ui.cjs",
+      "passed": 7
+    }
+  ],
+  "chromium_checks": [
+    15,
+    7,
+    13
+  ],
+  "chromium_total": 35,
+  "unchanged_files": [
+    "engine.py",
+    "divergence.py",
+    "server.py",
+    "plan-tracker.js",
+    "START.bat"
+  ],
+  "not_tested": [
+    "Windows/BAT execution",
+    "Live Bybit/regional connectivity",
+    "Long-running load",
+    "Real Telegram delivery",
+    "Trading performance",
+    "Complete video-method correspondence"
+  ],
+  "github_modified": false,
+  "private_presets_in_output": false
+}

@@ -1,0 +1,110 @@
+{
+  "build": "1.3.1-p3-step1-measurements",
+  "scope": "P3 partial: measurements, provenance, explicit unresolved trade conditions",
+  "environment": "Linux, synthetic candles, offline Chromium",
+  "checks": [
+    {
+      "name": "python",
+      "exit_code": 0,
+      "reported_counts": [
+        273
+      ]
+    },
+    {
+      "name": "js-syntax",
+      "exit_code": 0,
+      "reported_counts": []
+    },
+    {
+      "name": "test_plan_tracker",
+      "exit_code": 0,
+      "reported_counts": [
+        24
+      ]
+    },
+    {
+      "name": "test_ui_release",
+      "exit_code": 0,
+      "reported_counts": [
+        13
+      ]
+    },
+    {
+      "name": "test_wave_levels_ui",
+      "exit_code": 0,
+      "reported_counts": [
+        7
+      ]
+    },
+    {
+      "name": "test_wave_tree_ui",
+      "exit_code": 0,
+      "reported_counts": [
+        14
+      ]
+    },
+    {
+      "name": "test_wave_context_ui",
+      "exit_code": 0,
+      "reported_counts": [
+        10
+      ]
+    },
+    {
+      "name": "test_p3_ui",
+      "exit_code": 0,
+      "reported_counts": [
+        6
+      ]
+    },
+    {
+      "name": "test_ui",
+      "exit_code": 0,
+      "reported_counts": [
+        15
+      ]
+    },
+    {
+      "name": "test_wave_ui",
+      "exit_code": 0,
+      "reported_counts": [
+        12
+      ]
+    },
+    {
+      "name": "test_plan_ui",
+      "exit_code": 0,
+      "reported_counts": [
+        13
+      ]
+    },
+    {
+      "name": "test_p2_ui",
+      "exit_code": 0,
+      "reported_counts": [
+        8
+      ]
+    },
+    {
+      "name": "test_p3_browser",
+      "exit_code": 0,
+      "reported_counts": [
+        4
+      ]
+    },
+    {
+      "name": "self-check",
+      "exit_code": 0,
+      "reported_counts": [
+        273
+      ]
+    }
+  ],
+  "all_checks_passed": true,
+  "P3_complete": false,
+  "author_rules_verified": false,
+  "Windows_tested": false,
+  "live_Bybit_tested": false,
+  "Telegram_sent": false,
+  "count_note": "Self-check repeats Python; Python includes 24 pure-plan JS checks. Counts are not independent."
+}

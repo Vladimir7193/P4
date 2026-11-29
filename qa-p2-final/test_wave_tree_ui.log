@@ -1,0 +1,15 @@
+PASS old snapshots have an explicit fallback
+PASS nested models and partial status are visible
+PASS higher context and research limitations are visible
+PASS all dynamic labels are escaped
+PASS renderer does not mutate the snapshot
+PASS unsupported is not presented as a globally invalid wave
+PASS rendering limit is explicit
+PASS double and triple zigzags have distinct user-facing names
+PASS insufficient resolution is explicitly unresolved
+PASS ending diagonal distinguishes supported local position from unknown root
+PASS leading diagonal distinguishes local initial position from unknown root
+PASS expanding leading 33333 is named without claiming full validation
+PASS 53535 shows the source caveat for either outline
+PASS untrusted form text cannot become markup
+14 wave-tree UI checks passed (offline).

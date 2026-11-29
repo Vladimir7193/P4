@@ -1,0 +1,13 @@
+{
+  "version": "1.3.0",
+  "date": "2026-11-29",
+  "platform": "Linux",
+  "python_unittest": {"passed": 105, "failed": 0},
+  "offline_release_ui_checks": {"passed": 13},
+  "chromium_existing_checks": {"passed": 15},
+  "chromium_wave_checks": {"passed": 6},
+  "javascript_syntax": "passed",
+  "archive_rendering_fix": "Guard absent divergence endpoints in archived fixture; regression checked in wave UI browser suite.",
+  "not_validated": ["Real Windows/BAT execution", "Live Bybit and regional access", "100-symbol endurance/load", "Real Telegram delivery", "Profitability/backtest", "Full video charts/audio correspondence", "Full recursive Elliott validation"],
+  "release_note": "Research build restored from 1.2.2; not a byte-identical recovery of the unavailable prior build. Private proxy preset retained; do not publish archive."
+}

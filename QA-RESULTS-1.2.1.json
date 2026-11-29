@@ -1,0 +1,11 @@
+{
+  "release": "1.2.1",
+  "offline_tests": 67,
+  "result": "OK",
+  "python_syntax": true,
+  "javascript_syntax": true,
+  "live_proxy_test": false,
+  "live_telegram_delivery": false,
+  "windows_execution": false,
+  "note": "UI syntax and local API tests only; browser checks in QA-RESULTS-1.2.json describe the previous release."
+}

@@ -1,0 +1,136 @@
+{
+  "build": "1.3.1-p2-complete-bounded",
+  "date": "2026-11-29",
+  "scope": "P2 finite research grammar, alternatives, ranking, cross-timeframe annotations and UI",
+  "environment": "Linux; synthetic closed candles; local offline Chromium",
+  "checks": [
+    {
+      "name": "python",
+      "exit_code": 0,
+      "reported_counts": [
+        263
+      ],
+      "log": "python.log"
+    },
+    {
+      "name": "js-syntax",
+      "exit_code": 0,
+      "reported_counts": [],
+      "log": "js-syntax.log"
+    },
+    {
+      "name": "test_plan_tracker",
+      "exit_code": 0,
+      "reported_counts": [
+        24
+      ],
+      "log": "test_plan_tracker.log"
+    },
+    {
+      "name": "test_ui_release",
+      "exit_code": 0,
+      "reported_counts": [
+        13
+      ],
+      "log": "test_ui_release.log"
+    },
+    {
+      "name": "test_wave_levels_ui",
+      "exit_code": 0,
+      "reported_counts": [
+        7
+      ],
+      "log": "test_wave_levels_ui.log"
+    },
+    {
+      "name": "test_wave_tree_ui",
+      "exit_code": 0,
+      "reported_counts": [
+        14
+      ],
+      "log": "test_wave_tree_ui.log"
+    },
+    {
+      "name": "test_wave_context_ui",
+      "exit_code": 0,
+      "reported_counts": [
+        10
+      ],
+      "log": "test_wave_context_ui.log"
+    },
+    {
+      "name": "test_ui",
+      "exit_code": 0,
+      "reported_counts": [
+        15
+      ],
+      "log": "test_ui.log"
+    },
+    {
+      "name": "test_wave_ui",
+      "exit_code": 0,
+      "reported_counts": [
+        12
+      ],
+      "log": "test_wave_ui.log"
+    },
+    {
+      "name": "test_plan_ui",
+      "exit_code": 0,
+      "reported_counts": [
+        13
+      ],
+      "log": "test_plan_ui.log"
+    },
+    {
+      "name": "test_p2_ui",
+      "exit_code": 0,
+      "reported_counts": [
+        8
+      ],
+      "log": "test_p2_ui.log"
+    },
+    {
+      "name": "self-check",
+      "exit_code": 0,
+      "reported_counts": [
+        263
+      ],
+      "log": "self-check.log"
+    }
+  ],
+  "protected_files_unchanged": {
+    "AUTOSTART-OFF.bat": true,
+    "AUTOSTART-ON.bat": true,
+    "CHECK.bat": true,
+    "START.bat": true,
+    "divergence.py": true,
+    "engine.py": true,
+    "index.html": true,
+    "plan-tracker.js": true,
+    "requirements.txt": true
+  },
+  "changed_existing_step6_files": [
+    "PLAN-NEXT-IMPLEMENTATION-RU.md",
+    "README.md",
+    "REMAINING-WORK-RU.md",
+    "SCANNER-CONTINUE-AFTER-P2-DRAFT-RU.md",
+    "START-NEXT-SESSION-RU.md",
+    "server.py",
+    "test_ui.cjs",
+    "test_wave_analysis.py",
+    "test_wave_complex.py",
+    "test_wave_ending.py",
+    "test_wave_expanding_leading.py",
+    "test_wave_tree.py",
+    "test_wave_ui.cjs",
+    "wave-ui.js",
+    "wave_analysis.py"
+  ],
+  "fully_validated_elliott_models": false,
+  "live_Bybit_tested": false,
+  "Windows_BAT_executed": false,
+  "Telegram_sent": false,
+  "all_checks_passed": true,
+  "count_note": "self-check repeats Python suite; 24 pure-plan JS checks also run within Python. Do not sum as independent checks."
+}

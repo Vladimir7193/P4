@@ -1,0 +1,54 @@
+{
+  "release": "1.2",
+  "environment": {
+    "time_utc": "2026-11-28T18:13:33.518712+00:00",
+    "python": "3.13.5",
+    "system": "Linux",
+    "checks": {
+      "python_3_11_plus": true,
+      "aiohttp": true,
+      "sqlite_unicode_path": true,
+      "occupied_port_fallback": true,
+      "regression_tests": true
+    },
+    "note": "Offline only: no live-market, Telegram or BAT execution validation.",
+    "aiohttp": "3.14.5",
+    "ok": true
+  },
+  "python_regression_count": 62,
+  "browser_check_count": 15,
+  "browser": {
+    "ok": true,
+    "passed": [
+      "four charts have data, dimensions and rendered candles",
+      "video and entry layouts switch all intervals",
+      "drag right reveals older bars and double-click resets",
+      "settings save is reflected without a page reload",
+      "pause and resume change the actual local configuration",
+      "yatrader settings persist with explicit mode and source",
+      "independent divergence overlay and confirmation tooltip render without a setup",
+      "invalid yatrader range leaves saved settings unchanged",
+      "help contains the source and formalization warning",
+      "archive outside top-100 stays selected with an honest warning",
+      "rapid symbol changes never apply another symbol response",
+      "connection loss disables controls and removes ready indication",
+      "stale status and chart responses are visibly marked",
+      "narrow layout keeps four canvases and has no horizontal overflow",
+      "hung requests stop after 25 seconds with an explicit uncertainty warning"
+    ],
+    "errors": [],
+    "fixture": "synthetic, no external requests"
+  },
+  "syntax": {
+    "python_ast": true,
+    "javascript_node_check": true
+  },
+  "review": "Post-gap CCI warmup issue found and fixed; regression added.",
+  "limitations": [
+    "No TradingView runtime parity certification or trader personal-settings confirmation",
+    "No Windows/BAT execution test",
+    "No live Bybit or Telegram test",
+    "No 100-symbol endurance/load test",
+    "No trading-performance validation"
+  ]
+}

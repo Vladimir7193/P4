@@ -1,0 +1,63 @@
+{
+  "version": "1.3.1",
+  "date": "2026-11-29",
+  "platform": "Linux",
+  "source_archive": "Bybit-Local-Scanner-v1.3.0-private.zip",
+  "python_unittest": {
+    "passed": 107,
+    "failed": 0
+  },
+  "plan_reducer_node": {
+    "passed": 24
+  },
+  "offline_release_ui": {
+    "passed": 13
+  },
+  "chromium_existing": {
+    "passed": 15
+  },
+  "chromium_wave": {
+    "passed": 6
+  },
+  "chromium_plan": {
+    "passed": 13
+  },
+  "counting_note": "24 Node reducer checks are also invoked by one of the Python unittest tests; totals should not be added as independent tests.",
+  "javascript_syntax": "passed: both external scripts and inline production script",
+  "self_check": {
+    "time_utc": "2026-11-29T10:06:49.517502+00:00",
+    "python": "3.15.1",
+    "system": "Linux",
+    "checks": {
+      "python_3_11_plus": true,
+      "aiohttp": true,
+      "sqlite_unicode_path": true,
+      "occupied_port_fallback": true,
+      "regression_tests": true
+    },
+    "note": "Offline only: no live-market, Telegram or BAT execution validation.",
+    "aiohttp": "3.14.5",
+    "ok": true
+  },
+  "unchanged_from_source": {
+    "engine.py": true,
+    "divergence.py": true,
+    "wave_analysis.py": true,
+    "START.bat": true,
+    "CHECK.bat": true,
+    "AUTOSTART-ON.bat": true,
+    "AUTOSTART-OFF.bat": true,
+    "telegram-proxy.private.json": true
+  },
+  "private_preset": "Retained without printing contents. Private ZIP, do not publish.",
+  "plan_storage": "Browser-local, selected pair, bounded journal, complete candles only, sticky gap warnings; not a server-side audited record or trade execution.",
+  "not_validated": [
+    "Real Windows/BAT execution",
+    "Live Bybit and regional connectivity",
+    "100-symbol endurance/load",
+    "Real Telegram delivery",
+    "Profitability/backtest",
+    "Full 2.5-hour video correspondence",
+    "Full recursive Elliott validation"
+  ]
+}

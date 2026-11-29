@@ -1,0 +1,13 @@
+{
+  "passed": [
+    "production API returns ranking, evolution and bounded higher context",
+    "selector uses the explainable production ranking",
+    "rank, history limits and no-probability disclaimer are visible",
+    "context refreshes even when the lower timestamp and model are unchanged",
+    "real OHLC grammar fixtures publish and render new families",
+    "archived signal hides current context and model controls still cannot start a plan",
+    "mobile panel stays inside the viewport",
+    "no browser errors"
+  ],
+  "errors": []
+}

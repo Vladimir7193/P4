@@ -1,0 +1,34 @@
+........................................./tasklet/threads/a_2g234gk81ej6149nny9z/work/Bybit-Local-Scanner/server.py:938: NotAppKeyWarning: It is recommended to use web.AppKey instances for keys.
+https://docs.aiohttp.org/en/stable/web_advanced.html#application-s-config
+  app["scanner"] = scanner
+/tmp/scanner-step6-venv/lib/python3.15/site-packages/aiohttp/web_urldispatcher.py:193: DeprecationWarning: Bare functions are deprecated, use async ones
+  warnings.warn(
+Executing <Task pending name='Task-1' coro=<HttpSecurityTests.asyncSetUp() running at /tasklet/threads/a_2g234gk81ej6149nny9z/work/Bybit-Local-Scanner/test_server.py:331> cb=[_run_until_complete_cb() at /usr/local/lib/python3.15/asyncio/base_events.py:183] created at /usr/local/lib/python3.15/asyncio/runners.py:110> took 0.152 seconds
+.........WARNING:root:TESTUSDT: Bybit не вернул закрытую минутную историю
+.........................WARNING:root:Свечи BADUSDT: KeyError; обработка продолжена
+....WARNING:root:Расчёт BADUSDT: ValueError; обработка продолжена
+...../tasklet/threads/a_2g234gk81ej6149nny9z/work/Bybit-Local-Scanner/server.py:635: DeprecationWarning: BasicAuth is deprecated and will be removed in aiohttp 4.0; use aiohttp.encode_basic_auth() with headers={'Authorization': ...} instead
+  proxy_args["proxy_auth"] = aiohttp.BasicAuth(url.user, url.password or "")
+......................................................F.............F.............................................................................
+======================================================================
+FAIL: test_contracting_outline_both_directions (test_wave_ending.EndingDiagonalTests.test_contracting_outline_both_directions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tasklet/threads/a_2g234gk81ej6149nny9z/work/Bybit-Local-Scanner/test_wave_ending.py", line 38, in test_contracting_outline_both_directions
+    self.assertFalse(_ending_shapes(points(values)))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: [('ending_diagonal', 'Expanding ending diagonal (partial research)', (3, 3, 3, 3, 3), False)] is not false
+
+======================================================================
+FAIL: test_expanding_ending_remains_excluded_even_at_terminal_position (test_wave_expanding_leading.ExpandingLeadingTests.test_expanding_ending_remains_excluded_even_at_terminal_position)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tasklet/threads/a_2g234gk81ej6149nny9z/work/Bybit-Local-Scanner/test_wave_expanding_leading.py", line 158, in test_expanding_ending_remains_excluded_even_at_terminal_position
+    self.assertFalse(_ending_shapes(parent))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: [('ending_diagonal', 'Expanding ending diagonal (partial research)', (3, 3, 3, 3, 3), False)] is not false
+
+----------------------------------------------------------------------
+Ran 230 tests in 4.403s
+
+FAILED (failures=2)

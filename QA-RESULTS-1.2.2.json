@@ -1,0 +1,7 @@
+{
+  "version": "1.2.2",
+  "python_unittest": {"tests": 84, "status": "passed"},
+  "scope": "Offline synthetic and regression tests; no live exchange or Telegram calls",
+  "windows_launcher": "Retained from original; not executed on Windows in this environment",
+  "live_overnight_validation": "Not performed"
+}
