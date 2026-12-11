@@ -1,0 +1,10 @@
+patching file engine.py
+patching file event_contract.py
+patching file index.html
+patching file manual_timeframes.py
+patching file run_offline_tests.py
+patching file server.py
+patching file test_event_contract.py
+patching file test_manual_candidates.py
+patching file test_manual_timeframes.py
+patching file verify_invariance.py

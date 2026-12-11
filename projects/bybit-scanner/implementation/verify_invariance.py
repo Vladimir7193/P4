@@ -5,6 +5,7 @@ Synthetic/prefix checks, not historical performance or live replay.
 import copy
 from dataclasses import replace
 import importlib.util
+import hashlib
 import json
 from pathlib import Path
 import random
@@ -67,4 +68,7 @@ for direction in ('long','short'):
     future=bars+[replace(bars[-1],t=bars[-1].t+15000,c=300,h=301)]
     assert engine.entry_15s(future[:len(bars)],setup,rules)==frozen
     counts['frozen_prefix_checks']+=1
-print(json.dumps({'result':'PASS','scope':'synthetic invariance only; original fields and rejection reasons identical after removing added evidence','counts':counts},indent=2))
+print(json.dumps({'result':'PASS','sources': {
+    'baseline_engine': {'path': str(Path(baseline.__file__).resolve()), 'sha256': hashlib.sha256(Path(baseline.__file__).read_bytes()).hexdigest()},
+    'current_engine': {'path': str(Path(engine.__file__).resolve()), 'sha256': hashlib.sha256(Path(engine.__file__).read_bytes()).hexdigest()},
+    'runner_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}, 'scope':'synthetic invariance only; original fields and rejection reasons identical after removing added evidence','counts':counts},indent=2))

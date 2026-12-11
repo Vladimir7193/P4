@@ -1,5 +1,9 @@
 # Bybit Scanner — checkpoint кода, 11.12.2026
 
+## Актуализация 18:17 UTC
+
+Финальная повторная проверка выполнена: **457 tests OK** без clock offset; повторный invariance текущего engine **PASS** с исходными/current SHA; baseline raw 3 stale-clock fixture failures, baseline test-only +1000 monotonic **440 OK**. Inline JS syntax PASS, пересобранный patch чисто применяется к original ZIP. Production overlay сохранён без новых изменений; verify_invariance.py дополнен provenance. Подробности и ограничения: [FINAL-VALIDATION-2026-12-11-RU.md](FINAL-VALIDATION-2026-12-11-RU.md), результаты `results/revalidated-2026-12-11/manifest.json`. Старый текст ниже — исторический checkpoint до повторной проверки; фраза о невыполненном 457-прогоне больше не актуальна. Пользователь разрешил подготовить публикацию docs/patch/results только в рабочую ветку; ожидается tool approval, никакого main/PR/merge/deploy/live. Сохранение сделано до пользовательского порога 300 credits.
+
 **Сохранение текущего кода по просьбе Владимира. Не выпуск и не deployment.**
 
 Рабочая ветка: `tasklet/event-semantics-latency-2026-12-11`. Main/PR/merge/deploy не изменять. Live Bybit/Telegram/прокси и autoorders запрещены. Разрешены этап A и измерительная часть C полного ТЗ, без изменения торговых правил.

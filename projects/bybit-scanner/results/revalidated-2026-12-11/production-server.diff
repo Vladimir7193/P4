@@ -1,0 +1,372 @@
+--- /tmp/bybit-original/Bybit-Scanner-MANUAL-MTF/server.py	2026-12-11 18:15:05.427317358 +0000
++++ /tmp/bybit-isolated/Bybit-Scanner-MANUAL-MTF/server.py	2026-12-11 18:14:56.883000000 +0000
+@@ -2,6 +2,7 @@
+ import argparse
+ import asyncio
+ from collections import Counter, deque
++from contextvars import ContextVar
+ from contextlib import suppress
+ import copy
+ import json
+@@ -26,6 +27,7 @@
+ from wave_context import enrich_timeframes
+ from manual_timeframes import ManualTimeframes, TF_LABELS, validate_timeframes
+ from mtf_liquidity import CLOSE_GRACE_MS, analyze_liquidity, format_liquidity
++from event_contract import freeze, project, code_hash, digest, percentiles, SCHEMA_VERSION
+ 
+ ROOT = Path(__file__).resolve().parent
+ DATA = ROOT / "data"
+@@ -37,6 +39,7 @@
+ STREAM = "wss://stream.bybit.com/v5/public/linear"
+ SUBSCRIPTION_ACK_TIMEOUT = 15
+ TELEGRAM_SEND_INTERVAL = 0.25
++TELEGRAM_OBSERVATION = ContextVar("telegram_observation", default=None)
+ VERSION = "1.3.4-manual-mtf-liquidity-alerts"
+ CONTINUITY_HISTORY_LIMIT = 20000
+ CONTINUITY_EXPORT_LIMIT = 2000
+@@ -94,6 +97,7 @@
+         self.save_config()
+         self.db = sqlite3.connect(self.data_dir / "scanner.sqlite3")
+         self.db.execute("PRAGMA busy_timeout=5000")
++        self.db.create_function("observation_now", 0, lambda: self.now() if hasattr(self, "offset") else int(time.time()*1000))
+         self.db.executescript("""
+           CREATE TABLE IF NOT EXISTS candles(
+             symbol TEXT, tf INTEGER, t INTEGER, o REAL,h REAL,l REAL,c REAL,v REAL,
+@@ -113,9 +117,31 @@
+             kind TEXT NOT NULL, symbol TEXT, cause TEXT NOT NULL,
+             start_t INTEGER, end_t INTEGER, boundary INTEGER, count INTEGER NOT NULL);
+         """)
++        self.db.execute("CREATE TABLE IF NOT EXISTS observation_journal(id INTEGER PRIMARY KEY, table_name TEXT, record_id INTEGER, kind TEXT, at INTEGER, payload TEXT)")
++        self.db.execute("CREATE TABLE IF NOT EXISTS observation_inputs(table_name TEXT, record_id INTEGER, payload TEXT, PRIMARY KEY(table_name,record_id))")
++        for table in ("signals", "manual_candidates"):
++            self.db.executescript(f"""
++            CREATE TRIGGER IF NOT EXISTS {table}_observed_delete AFTER DELETE ON {table}
++            BEGIN DELETE FROM observation_journal WHERE table_name='{table}' AND record_id=OLD.id;
++                  DELETE FROM observation_inputs WHERE table_name='{table}' AND record_id=OLD.id; END;
++            CREATE TRIGGER IF NOT EXISTS {table}_observed_insert AFTER INSERT ON {table}
++            BEGIN INSERT INTO observation_journal(table_name,record_id,kind,at,payload)
++            VALUES('{table}',NEW.id,'record_created',observation_now(),
++                json_object('state',NEW.delivery,'clock','corrected_estimate_or_local_if_unsynced',
++                    'queue_depth_signals',(SELECT count(*) FROM signals WHERE delivery='pending'),
++                    'queue_depth_candidates',(SELECT count(*) FROM manual_candidates WHERE delivery='pending'))); END;
++            CREATE TRIGGER IF NOT EXISTS {table}_observed_status AFTER UPDATE OF delivery ON {table}
++            WHEN OLD.delivery != NEW.delivery
++            BEGIN INSERT INTO observation_journal(table_name,record_id,kind,at,payload)
++            VALUES('{table}',NEW.id,'notification_transition',observation_now(),
++                json_object('previous',OLD.delivery,'current',NEW.delivery,'detail',NEW.detail,
++                    'clock','corrected_estimate_or_local_if_unsynced')); END;
++            """)
+         self.db.execute("UPDATE signals SET delivery='unknown',detail='Процесс завершился во время отправки' WHERE delivery='sending'")
+         self.db.execute("UPDATE manual_candidates SET delivery='unknown',detail='Процесс завершился во время отправки' WHERE delivery='sending'")
+         self.db.commit()
++        self.market_observations = {}
++        self.implementation_hash = code_hash()
+         self.init_timeframes()
+         self.session = None
+         self.csrf = secrets.token_urlsafe(32)
+@@ -172,6 +198,107 @@
+         self.journal_continuity("run_started")
+         self.db.commit()
+ 
++    def observe(self, table, ident, kind, **values):
++        self.db.execute("INSERT INTO observation_journal(table_name,record_id,kind,at,payload) VALUES(?,?,?,?,?)",
++                        (table, ident, kind, self.now(), json.dumps(values, ensure_ascii=False)))
++        self.db.commit()
++
++    def freeze_event(self, data, candidate, symbol, delivery, timeframe=7):
++        table = "manual_candidates" if candidate else "signals"
++        if self.db.execute(f"SELECT 1 FROM {table} WHERE symbol=? AND setup_id=?", (symbol, data["setup_id"])).fetchone():
++            return None
++        bars = (self.minutes.get(symbol, []) if timeframe == 7
++                else self.mtf_bars.get((symbol, timeframe), []))
++        prefix = {"setup_bars": [c.json() for c in bars],
++                  "bars15": [] if candidate else [c.json() for c in self.seconds.get(symbol, [])
++                      if c.t >= self.allowed_from.get(symbol, 0)]}
++        freeze(data, candidate, self.now(), self.market_observations.get(symbol),
++               digest(prefix), delivery == "pending", self.implementation_hash)
++        if candidate:
++            data["trigger_evidence"] = {"scope": "setup_only_no_entry_trigger",
++                "setup": copy.deepcopy(data["setup"]), "timeframe_m": timeframe,
++                "reason_codes": ["setup_detected", "entry_not_evaluated"]}
++            if bars:
++                reference = aggregate(bars, 7, data["rules"]["anchor_7m"]) if timeframe == 7 else bars
++                data["observed_times"]["bar_close_at"] = reference[-1].t + timeframe*60000 if reference else None
++        return prefix
++
++    def records(self, table, limit=None):
++        if table not in ("signals", "manual_candidates"):
++            raise ValueError("event table")
++        query = f"SELECT id,payload,delivery,detail FROM {table} ORDER BY id" + (" DESC LIMIT ?" if limit else "")
++        rows = [project(json.loads(payload), table, ident, delivery, detail)
++                for ident, payload, delivery, detail in self.db.execute(query, (limit,) if limit else ())]
++        for row in rows:
++            ack = self.db.execute("SELECT at,payload FROM observation_journal WHERE table_name=? AND record_id=? AND kind='send_finished' ORDER BY id DESC", (table,row["id"])).fetchall()
++            accepted = next(((at,json.loads(v)) for at,v in ack if json.loads(v).get("state") == "sent"), None)
++            row["notification"]["last_attempt"] = ({"observed_at": ack[0][0], **json.loads(ack[0][1])} if ack else None)
++            row["notification"]["lifecycle_status"] = row["notification"]["status"]
++            row["notification"]["telegram_ack_at"] = accepted[1].get("telegram_ack_at") if accepted else None
++            row["notification"]["api_acceptance"] = ("accepted" if accepted or row["delivery"] in ("sent","sent_revoked") else "unknown")
++            row["notification"]["acceptance_provenance"] = ("durable_attempt_journal" if accepted else "legacy_delivery_state" if row["delivery"] in ("sent","sent_revoked") else "unknown")
++            if accepted:
++                row["notification"]["status"] = "api_accepted_revoked" if "revoked" in row["delivery"] else "api_accepted"
++        return rows
++
++    async def observed_telegram(self, data, table, ident, text):
++        started = time.monotonic_ns()
++        at = self.now()
++        queue = {t: self.db.execute(f"SELECT count(*) FROM {t} WHERE delivery='pending'").fetchone()[0]
++                 for t in ("signals", "manual_candidates")}
++        self.observe(table, ident, "send_started", send_started=at, queue_depth=queue)
++        transport = {}
++        token = TELEGRAM_OBSERVATION.set(transport)
++        try:
++            state, detail, retry = await self.telegram(text)
++        except BaseException:
++            self.observe(table, ident, "send_interrupted", transport=transport, duration_ms=(time.monotonic_ns()-started)/1e6)
++            raise
++        finally:
++            TELEGRAM_OBSERVATION.reset(token)
++        self.observe(table, ident, "send_finished", state=state,
++                     outcome=transport.get("outcome", "override_result_uninstrumented"), retry_after_s=retry,
++                     telegram_ack_at=transport.get("telegram_ack_at", self.now() if state == "sent" else None),
++                     transport=transport, duration_ms=(time.monotonic_ns()-started)/1e6)
++        return state, detail, retry
++
++    def latency_report(self):
++        events = self.records("signals") + self.records("manual_candidates")
++        journal = [{"id": i, "table": t, "record_id": r, "kind": k, "at": at, **json.loads(v)}
++                   for i,t,r,k,at,v in self.db.execute("SELECT * FROM observation_journal ORDER BY id")]
++        close_detect, queue_send, sends, enrich = [], [], [], []
++        lookup = {( "manual_candidates" if e["event_type"] == "manual_candidate" else "signals", e["id"]): e for e in events}
++        invalid = 0
++        def add(dest, value):
++            nonlocal invalid
++            if value >= 0: dest.append(value)
++            else: invalid += 1
++        for e in events:
++            times = e["observed_times"]
++            if e["event_type"] == "baseline_code_entry" and times.get("bar_close_at") is not None and times.get("detected_at") is not None:
++                add(close_detect, times["detected_at"]-times["bar_close_at"])
++        for j in journal:
++            if j["kind"] == "send_finished": sends.append(j["duration_ms"])
++            if j["kind"] == "enrichment_finished": enrich.append(j["duration_ms"])
++            if j["kind"] == "send_started":
++                e = lookup.get((j["table"],j["record_id"]), {})
++                enqueued = e.get("observed_times",{}).get("enqueued_at")
++                if enqueued is not None: add(queue_send, j["at"]-enqueued)
++        return {"schema_version": SCHEMA_VERSION, "events": events, "journal": journal,
++            "summary": {"event_counts": dict(Counter(e["event_type"] for e in events)),
++                        "baseline_bar_close_to_detection": percentiles(close_detect), "queue_to_attempt": percentiles(queue_send),
++                        "attempt_duration": percentiles(sends), "enrichment_duration": percentiles(enrich),
++                        "api_request_duration": percentiles([j["transport"]["request_duration_ms"] for j in journal
++                            if j["kind"] == "send_finished" and "request_duration_ms" in j.get("transport", {})]),
++                        "notification_states": dict(Counter(e["notification"]["status"] for e in events)),
++                        "attempt_outcomes": dict(Counter(j["outcome"] for j in journal if j["kind"] == "send_finished")),
++                        "negative_wall_clock_deltas_excluded": invalid},
++            "limits": ["Offline/synthetic samples are not live latency estimates.",
++                "Wall times are corrected exchange-clock estimates in UTC ms; durations use process monotonic clock.",
++                "Latest market message is not proven causal to a bar/trigger; exact exchange_event_at/received_at remain null.",
++                "API acceptance is not human delivery, reading or fill; no bid/ask/depth or executable price.",
++                "Queue-to-attempt includes enrichment and retries; not pure scheduler wait."]}
++
+     def journal_continuity(self, kind, symbol=None, cause="unspecified",
+                            start_t=None, end_t=None, boundary=None, count=0):
+         """Only structured allowlisted fields; never copy logs or settings."""
+@@ -672,6 +799,7 @@
+                             if message.type in (aiohttp.WSMsgType.ERROR, aiohttp.WSMsgType.CLOSED):
+                                 break
+                             continue
++                        received_at = self.now()
+                         payload = json.loads(message.data)
+                         shard["last"] = time.monotonic()
+                         if payload.get("op") in ("subscribe", "unsubscribe"):
+@@ -689,6 +817,9 @@
+                         # retired-symbol memory or accept a not-yet-confirmed subscription.
+                         if symbol not in active or symbol not in symbols:
+                             continue
++                        self.market_observations[symbol] = {"received_at": received_at,
++                            "exchange_event_at": payload.get("ts"), "topic": topic,
++                            "clock": "corrected_exchange_clock_estimate_utc_ms"}
+                         if topic.startswith("publicTrade."):
+                             for trade in payload.get("data", []):
+                                 if trade.get("s") != symbol:
+@@ -842,8 +973,11 @@
+             delivery = "pending" if self.config["telegram_enabled"] else "off"
+             if not result["p3_eligible_at_detection"]:
+                 delivery = "p3_filtered"
++            inputs = self.freeze_event(result, False, symbol, delivery)
+             cursor = self.db.execute("INSERT OR IGNORE INTO signals(symbol,setup_id,t,payload,delivery) VALUES(?,?,?,?,?)",
+                 (symbol, result["setup_id"], result["time"], json.dumps(result, ensure_ascii=False), delivery))
++            if cursor.rowcount:
++                self.db.execute("INSERT INTO observation_inputs VALUES(?,?,?)", ("signals", cursor.lastrowid, json.dumps(inputs)))
+             self.db.commit()
+             if cursor.rowcount:
+                 self.event(f'{symbol}: {result["direction"].upper()}, подтверждённый пробой 15с')
+@@ -865,9 +999,12 @@
+                      else self.mtf_bars.get((symbol, timeframe), []))
+         payload["mtf_reference_price"] = reference[-1].c if reference else None
+         delivery = "pending" if self.config["telegram_enabled"] else "off"
++        inputs = self.freeze_event(payload, True, symbol, delivery, timeframe)
+         cursor = self.db.execute(
+             "INSERT OR IGNORE INTO manual_candidates(symbol,setup_id,t,payload,delivery) VALUES(?,?,?,?,?)",
+             (symbol, setup["id"], now, json.dumps(payload, ensure_ascii=False), delivery))
++        if cursor.rowcount:
++            self.db.execute("INSERT INTO observation_inputs VALUES(?,?,?)", ("manual_candidates", cursor.lastrowid, json.dumps(inputs)))
+         self.db.commit()
+         if cursor.rowcount:
+             self.event(f'{symbol}: {setup["direction"].upper()}, кандидат {TF_LABELS[timeframe]} для ручной проверки; вход не подтверждён')
+@@ -1037,8 +1174,14 @@
+ 
+     async def telegram(self, text):
+         token, chat = self.config["telegram_token"], self.config["telegram_chat_id"]
++        observation = TELEGRAM_OBSERVATION.get()
++        def observed(**values):
++            if observation is not None:
++                observation.update(values)
+         if not token or not chat:
++            observed(outcome="local_configuration_error", request_started_at=None, response_observed_at=None)
+             return "failed", "Укажите bot token и chat_id в настройках", 0
++        request_mono = None
+         try:
+             proxy = self.config.get("telegram_proxy", "")
+             proxy_args = {}
+@@ -1047,20 +1190,41 @@
+                 proxy_args["proxy"] = str(url.with_user(None))
+                 if url.user is not None:
+                     proxy_args["proxy_auth"] = aiohttp.BasicAuth(url.user, url.password or "")
++            request_mono = time.monotonic_ns()
++            observed(request_started_at=self.now(), request_start_semantics="session.post_invocation_not_proven_socket_write")
+             async with self.session.post(f"https://api.telegram.org/bot{token}/sendMessage",
+                 json={"chat_id":chat, "text":text, "disable_web_page_preview":True},
+                 timeout=aiohttp.ClientTimeout(total=15), **proxy_args) as response:
+                 body = await response.json(content_type=None)
++                observed(response_observed_at=self.now(), request_duration_ms=(time.monotonic_ns()-request_mono)/1e6,
++                         http_status=response.status, api_error_code=body.get("error_code") if type(body.get("error_code")) is int else None)
+                 if body.get("ok"):
+-                    return "sent", "Доставлено", 0
++                    observed(outcome="api_accepted", telegram_ack_at=self.now())
++                    return "sent", "Принято Telegram API; доставка и прочтение неизвестны", 0
+                 if body.get("error_code") == 429:
++                    observed(outcome="rate_limited")
+                     return "pending", "Telegram ограничил частоту", int(body.get("parameters", {}).get("retry_after", 10))
++                observed(outcome="api_rejected")
+                 return "failed", f'Telegram отклонил сообщение: код {body.get("error_code", response.status)}', 0
+-        except Exception:
++        except Exception as exc:
++            if request_mono is not None:
++                observed(request_duration_ms=(time.monotonic_ns()-request_mono)/1e6, request_duration_censored=True)
++            observed(outcome="timeout_unknown" if isinstance(exc, TimeoutError) else "transport_unknown")
+             # Do not log exceptions: aiohttp errors may contain bot token in URL.
+             return "unknown", "Нет подтверждения Telegram; автоматический повтор отключён, чтобы не дублировать", 0
+ 
+     async def enrich_notification_liquidity(self, data, table, ident):
++        if "mtf_liquidity" in data:
++            return
++        started = time.monotonic_ns()
++        self.observe(table, ident, "enrichment_started")
++        try:
++            return await self._enrich_notification_liquidity(data, table, ident)
++        finally:
++            self.observe(table, ident, "enrichment_finished", duration_ms=(time.monotonic_ns()-started)/1e6,
++                         status=data.get("mtf_liquidity", {}).get("status", "unknown"))
++
++    async def _enrich_notification_liquidity(self, data, table, ident):
+         """Informational only. No signal, setup, entry or delivery filter changes.
+ 
+         Fetch only for queued notifications, independently of enabled candidate
+@@ -1108,6 +1272,9 @@
+             info = {"status": "unavailable", "matches": [], "price": price,
+                     "as_of": as_of, "reason": "История 1ч/4ч недоступна или проверка превысила 8с"}
+         data["mtf_liquidity"] = info
++        data.setdefault("assessment_provenance", {})["mtf_liquidity"] = {
++            "version": "mtf-liquidity-closed-native-info-v1", "basis": "experimental_information_not_filter",
++            "code_hash": self.implementation_hash, "evaluated_at": self.now()}
+         self.db.execute(f"UPDATE {table} SET payload=? WHERE id=?",
+                         (json.dumps(data, ensure_ascii=False), ident))
+         self.db.commit()
+@@ -1181,7 +1348,7 @@
+             return
+         self.db.execute("UPDATE manual_candidates SET delivery='sending' WHERE id=?", (ident,))
+         self.db.commit()
+-        state, detail, retry = await self.telegram(self.manual_candidate_text(data))
++        state, detail, retry = await self.observed_telegram(data, "manual_candidates", ident, self.manual_candidate_text(data))
+         # A settings change or history repair can occur during the request.
+         minutes = self.minutes.get(symbol, [])
+         valid = (self.config["scan_enabled"] and self.config["manual_candidates_enabled"]
+@@ -1242,7 +1409,8 @@
+             zone = data["zone"]
+             p3 = data.get("p3") or unavailable()
+             text = (f'BYBIT · {data["symbol"]} · {data["direction"].upper()}\n'
+-                f'Исследовательский сигнал, не торговая рекомендация\n'
++                f'baseline_code_entry · кодовый триггер, не авторская сделка/исполнение\n'
++                f'Entry — прошлый close, не исполнимая цена. API ACK ≠ получение человеком.\n'
+                 f'Закрытие 15с: {time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime(timestamp/1000))}\n'
+                 f'CCI-дивергенция 7м + 5 волн + историческая зона + пробой 15с\n'
+                 f'Зона: {zone["low"]:.10g} — {zone["high"]:.10g}; допуск ±{zone["tolerance"]:.6g}\n'
+@@ -1256,7 +1424,7 @@
+                 f'https://www.bybit.com/trade/usdt/{data["symbol"]}')
+             self.db.execute("UPDATE signals SET delivery='sending' WHERE id=?", (ident,))
+             self.db.commit()
+-            state, detail, retry = await self.telegram(text)
++            state, detail, retry = await self.observed_telegram(data, "signals", ident, text)
+             invalidated = self.delivery_invalidated.pop(ident, None)
+             if invalidated:
+                 state = "sent_revoked" if state == "sent" else "unknown_revoked" if state == "unknown" else "revoked"
+@@ -1310,12 +1478,8 @@
+                 "last1m":minutes[-1].t+60000 if minutes else None,
+                 "ready":symbol in self.ready,
+                 "reason":self.reasons.get(symbol, "Загрузка истории / ожидание 15с")})
+-        signals = []
+-        for ident, payload, delivery, detail in self.db.execute("SELECT id,payload,delivery,detail FROM signals ORDER BY id DESC LIMIT 100"):
+-            signals.append({"id":ident, **json.loads(payload), "delivery":delivery, "detail":detail})
+-        candidates = [{"id":ident, **json.loads(payload), "delivery":delivery, "detail":detail}
+-                      for ident, payload, delivery, detail in self.db.execute(
+-                          "SELECT id,payload,delivery,detail FROM manual_candidates ORDER BY id DESC LIMIT 100")]
++        signals = self.records("signals", 100)
++        candidates = self.records("manual_candidates", 100)
+         events = [{"t":r[0], "level":r[1], "message":r[2]} for r in self.db.execute("SELECT t,level,message FROM events ORDER BY id DESC LIMIT 30")]
+         return {"now":now, "boot":boot, "scan_enabled":self.config["scan_enabled"],
+                 "p3_strict":self.config["rules"].get("p3_strict", False),
+@@ -1530,11 +1694,31 @@
+ 
+ async def export(request):
+     scanner = request.app["scanner"]
+-    rows = [json.loads(r[0]) for r in scanner.db.execute("SELECT payload FROM signals ORDER BY id")]
++    rows = scanner.records("signals")
+     return web.Response(text=json.dumps(rows, ensure_ascii=False, indent=2), content_type="application/json",
+         headers={"Content-Disposition":'attachment; filename="signals.json"'})
+ 
+ 
++async def export_events(request):
++    scanner = request.app["scanner"]
++    return web.json_response({"schema_version": SCHEMA_VERSION, "signals": scanner.records("signals"),
++        "manual_candidates": scanner.records("manual_candidates")},
++        headers={"Content-Disposition": 'attachment; filename="events.json"'})
++
++
++async def export_evidence(request):
++    scanner = request.app["scanner"]
++    inputs = [{"table": t, "record_id": i, "input_prefix": json.loads(v)}
++              for t,i,v in scanner.db.execute("SELECT * FROM observation_inputs ORDER BY table_name,record_id")]
++    return web.json_response({"schema_version": SCHEMA_VERSION, "inputs": inputs},
++        headers={"Content-Disposition": 'attachment; filename="event-evidence.json"'})
++
++
++async def export_latency(request):
++    return web.json_response(request.app["scanner"].latency_report(),
++        headers={"Content-Disposition": 'attachment; filename="latency.json"'})
++
++
+ async def export_diagnostics(request):
+     return web.json_response(request.app["scanner"].continuity_report(),
+         headers={"Content-Disposition":'attachment; filename="scanner-diagnostics.json"'})
+@@ -1553,6 +1737,9 @@
+     app.router.add_post("/api/context", context_chart)
+     app.router.add_post("/api/telegram-test", telegram_test)
+     app.router.add_get("/api/export", export)
++    app.router.add_get("/api/events-export", export_events)
++    app.router.add_get("/api/evidence-export", export_evidence)
++    app.router.add_get("/api/latency-export", export_latency)
+     app.router.add_get("/api/diagnostics-export", export_diagnostics)
+     return app
+ 

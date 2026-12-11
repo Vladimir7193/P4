@@ -1,0 +1,65 @@
+{
+  "source_commit": "ad983615a21c89685922ba2b85dcfeceb07b5d5b",
+  "baseline_commit": "b68017914d9ab689445f4c9de274b617609003f4",
+  "baseline_zip_sha256": "cc5ea2a5628a15d10ceedfb2a4aa2a703713484ad27f440de2d2dfcf2bc462ca",
+  "environment": {
+    "python": "3.13.5",
+    "aiohttp": "3.14.5",
+    "node": "v26.12.1"
+  },
+  "files": {
+    "engine.py": "f55f4fcfb4c8eb8f2cdc904460afb2341dca08a9353345cec3571614f7601f6e",
+    "event_contract.py": "0d8003be1b7734afa197885f6c219bf258b016968da77bb23e4b11d7f3c87810",
+    "index.html": "8e7c46323a659f8f78c15f26deab21720f8346bb4780c92a2b6b7f16a19ce6aa",
+    "manual_timeframes.py": "ad60d82131b87ae3ab7b2162c25e9c486160e5f3dc50ac58d36ed0934484d04f",
+    "run_offline_tests.py": "5207aee3afd8e92843438003bc1c1136a957372d7d549fb2b6fce84e6f8c3882",
+    "server.py": "7104f58595f001ed9012df5e6f8d8c3036ece74ac5247cc7a7f6148784bbd7f4",
+    "test_event_contract.py": "26c419e43f300c7b7cd73e8ae6d0d35387c2c49c5790cc0240774ef0735bdcbf",
+    "test_manual_candidates.py": "dd1a75d4b107d910369a6ac95da4c121332c2e5c091c180911094625f93b8e49",
+    "test_manual_timeframes.py": "6dcb5dcb1f424eedbdda9f4f70e307baf74aa58693b38906d0a2a4123325c125",
+    "verify_invariance.py": "ddced7307a0e07435fb27ae7af5eb99a4c1e274345048c7d9884221a466d25f7"
+  },
+  "patch_sha256": "2fd81200199ec7e49932a16ac79d69195aa9a2e498ad27c3e9c9d7d577f4309d",
+  "checks": {
+    "current_unittest": {
+      "tests": 457,
+      "result": "PASS",
+      "clock_offset": false
+    },
+    "baseline_raw": {
+      "tests": 440,
+      "failures": 3,
+      "reason": "low uptime stale_clock fixtures; one cascading subtest"
+    },
+    "baseline_test_only_monotonic_offset": {
+      "tests": 440,
+      "result": "PASS",
+      "offset_seconds": 1000
+    },
+    "invariance": {
+      "result": "PASS",
+      "sources": {
+        "baseline_engine": {
+          "path": "/tmp/bybit-original/Bybit-Scanner-MANUAL-MTF/engine.py",
+          "sha256": "cc4e84b53a06187b8967c00457e0525eab3776d8bf940d56ccf9131ccc7277f1"
+        },
+        "current_engine": {
+          "path": "/tmp/bybit-isolated/Bybit-Scanner-MANUAL-MTF/engine.py",
+          "sha256": "f55f4fcfb4c8eb8f2cdc904460afb2341dca08a9353345cec3571614f7601f6e"
+        },
+        "runner_sha256": "ddced7307a0e07435fb27ae7af5eb99a4c1e274345048c7d9884221a466d25f7"
+      },
+      "scope": "synthetic invariance only; original fields and rejection reasons identical after removing added evidence",
+      "counts": {
+        "entry_comparisons": 1490,
+        "positive_entries": 150,
+        "setup_comparisons": 864,
+        "full_prefix_comparisons": 680,
+        "frozen_prefix_checks": 2
+      }
+    },
+    "inline_js_syntax": "PASS",
+    "browser": "NOT_RUN",
+    "live_services": "NOT_RUN"
+  }
+}
