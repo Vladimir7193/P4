@@ -379,6 +379,126 @@
 +socket.getaddrinfo = resolve
 +result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.discover('.', pattern=sys.argv[1] if len(sys.argv)>1 else 'test*.py'))
 +sys.exit(not result.wasSuccessful())
+--- /dev/null
++++ b/scan_observation.py
+@@ -0,0 +1,117 @@
++"""Bounded process-local telemetry. Never decides eligibility or sends messages.
++No market requests, SQLite writes, background tasks or raw-input replay storage.
++"""
++from collections import Counter, OrderedDict, deque
++import hashlib
++import json
++import time
++
++
++class ScanObservation:
++    def __init__(self, capacity=4096, attempt_capacity=256):
++        self.capacity = capacity
++        self.rows = OrderedDict()
++        self.last = {}
++        self.generations = Counter()
++        self.totals = Counter()
++        self.attempts = deque(maxlen=attempt_capacity)
++        self.attempt_capacity = attempt_capacity
++
++    def reset(self, symbol):
++        if symbol not in self.generations and len(self.generations) >= self.capacity:
++            self.totals["generation_capacity_failures"] += 1
++            raise RuntimeError("symbol generation capacity exceeded")
++        self.generations[symbol] += 1
++        for row in self.rows.values():
++            if row['symbol'] == symbol and row['outcome'] in ('scheduled', 'started', 'computed'):
++                row['outcome'] = 'generation_ended'
++                self.totals['generation_ended'] += 1
++        # No unbounded per-symbol history after a reset.
++        self.last = {k: v for k, v in self.last.items() if k[0] != symbol}
++
++    def register(self, symbol, bars, rules, boundary, run_id, now):
++        rule_hash = hashlib.sha256(json.dumps(rules, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
++        scope = (symbol, self.generations[symbol], boundary, rule_hash)
++        eligible = [c for c in bars if c.t >= boundary and c.t+15000 <= now]
++        if not eligible:
++            return None
++        last = self.last.get(scope)
++        # First observation establishes a baseline, never invents past coverage.
++        new = [eligible[-1]] if last is None else [c for c in eligible if c.t > last]
++        if last is not None and new and new[0].t > last+15000:
++            self.totals["observed_time_gaps_unknown_closes"] += 1
++        if len(new) > self.capacity:
++            self.totals['unretained_new_prefixes'] += len(new)-self.capacity
++            new = new[-self.capacity:]
++        for c in new:
++            key = (run_id, *scope, c.t+15000)
++            if key not in self.rows:
++                self.rows[key] = dict(identity=list(key), symbol=symbol, bar_close_at=c.t+15000,
++                    stream_generation=scope[1], boundary=boundary, rules_hash=rule_hash,
++                    outcome='scheduled', evaluated=False, attempts=0, discard_reasons=[],
++                    scheduled_at=now, scheduled_monotonic=time.monotonic())
++                self.totals['expected_observed'] += 1
++        self.last[scope] = eligible[-1].t
++        # Bound auxiliary maps as well as records (rule edits / symbol churn).
++        while len(self.last) > self.capacity:
++            del self.last[next(iter(self.last))]
++            self.totals['scope_evictions'] += 1
++        latest_key = (run_id, *scope, eligible[-1].t+15000)
++        for key, row in self.rows.items():
++            if key[0:5] == latest_key[0:5] and row['bar_close_at'] < latest_key[-1] and row['outcome'] == 'scheduled':
++                row['outcome'] = 'superseded_before_start'
++                self.totals['superseded_before_start'] += 1
++        while len(self.rows) > self.capacity:
++            _, old = self.rows.popitem(last=False)
++            self.totals['evicted_records'] += 1
++            if old['outcome'] in ('scheduled', 'started', 'computed'):
++                self.totals['evicted_pending'] += 1
++        return latest_key
++
++    def mark(self, key, outcome, now, reasons=None, positive=None):
++        row = self.rows.get(key)
++        if row is None:
++            self.totals['unmatched_updates'] += 1
++            return
++        row['outcome'] = outcome
++        row['updated_at'] = now
++        self.totals[outcome] += 1
++        if outcome == 'started':
++            row['attempts'] += 1
++            row['last_start_age_ms'] = now-row['bar_close_at']
++            row['last_schedule_to_start_ms'] = max(0, (time.monotonic()-row['scheduled_monotonic'])*1000)
++        if outcome == 'computed':
++            row['evaluated'] = True
++            row['last_computed_positive'] = positive
++        if reasons:
++            row['discard_reasons'] = sorted(set(reasons))
++
++    def actionability(self, data, bars, now):
++        after = [c for c in bars if c.t >= data['time'] and c.t+15000 <= now]
++        closed = [c for c in bars if c.t+15000 <= now]
++        long = data['direction'] == 'long'
++        stop_seen = any(c.l <= data['stop'] if long else c.h >= data['stop'] for c in after)
++        target_seen = any(c.h >= data['target'] if long else c.l <= data['target'] for c in after)
++        if len(self.attempts) == self.attempt_capacity:
++            self.totals['actionability_evictions'] += 1
++        self.attempts.append(dict(symbol=data['symbol'], setup_id=data['setup_id'], at=now,
++            trigger_close_at=data['time'], trigger_age_ms=now-data['time'],
++            latest_closed_reference=closed[-1].c if closed else None,
++            latest_closed_at=closed[-1].t+15000 if closed else None,
++            observed_post_trigger_bars=len(after),
++            stop_traversed_in_observed_closed_bars=True if stop_seen else None,
++            target_traversed_in_observed_closed_bars=True if target_seen else None,
++            semantics='observed closed OHLC only; null means unknown, never actionable/fill; no rejection'))
++
++    def snapshot(self):
++        rows = [{k:v for k,v in r.items() if k != 'scheduled_monotonic'} for r in self.rows.values()]
++        return dict(version='scan-observation-v1', storage='bounded_process_local_not_persisted',
++            capacity=self.capacity, cumulative=dict(self.totals), retained=len(rows),
++            outcomes=dict(Counter(r['outcome'] for r in rows)),
++            evaluated_retained=sum(r['evaluated'] for r in rows), rows=rows,
++            actionability_attempts=list(self.attempts),
++            limits=['Expected universe starts at first observed latest prefix per scope, then observed newer closed bars at scheduling/start; not all exchange closes.',
++                    'No causal replay, no recall/precision; computed positive is not persisted baseline or author entry.',
++                    'Outcomes are latest attempt per identity; cumulative stage counters are attempts, not unique identity denominators.',
++                    'Restart clears telemetry; eviction/scope loss counters limit coverage claims; no claim of full history.',
++                    'Actionability uses only retained completed OHLC, not ticks, executable quote, fill or new filter.'])
 --- a/server.py
 +++ b/server.py
 @@ -2,6 +2,7 @@
@@ -389,16 +509,17 @@
  from contextlib import suppress
  import copy
  import json
-@@ -26,6 +27,8 @@
+@@ -26,6 +27,9 @@
  from wave_context import enrich_timeframes
  from manual_timeframes import ManualTimeframes, TF_LABELS, validate_timeframes
  from mtf_liquidity import CLOSE_GRACE_MS, analyze_liquidity, format_liquidity
 +import mtf_snapshot
++from scan_observation import ScanObservation
 +from event_contract import freeze, project, code_hash, digest, percentiles, SCHEMA_VERSION
  
  ROOT = Path(__file__).resolve().parent
  DATA = ROOT / "data"
-@@ -37,6 +40,7 @@
+@@ -37,6 +41,7 @@
  STREAM = "wss://stream.bybit.com/v5/public/linear"
  SUBSCRIPTION_ACK_TIMEOUT = 15
  TELEGRAM_SEND_INTERVAL = 0.25
@@ -406,7 +527,7 @@
  VERSION = "1.3.4-manual-mtf-liquidity-alerts"
  CONTINUITY_HISTORY_LIMIT = 20000
  CONTINUITY_EXPORT_LIMIT = 2000
-@@ -94,6 +98,7 @@
+@@ -94,6 +99,7 @@
          self.save_config()
          self.db = sqlite3.connect(self.data_dir / "scanner.sqlite3")
          self.db.execute("PRAGMA busy_timeout=5000")
@@ -414,7 +535,7 @@
          self.db.executescript("""
            CREATE TABLE IF NOT EXISTS candles(
              symbol TEXT, tf INTEGER, t INTEGER, o REAL,h REAL,l REAL,c REAL,v REAL,
-@@ -113,9 +118,32 @@
+@@ -113,9 +119,32 @@
              kind TEXT NOT NULL, symbol TEXT, cause TEXT NOT NULL,
              start_t INTEGER, end_t INTEGER, boundary INTEGER, count INTEGER NOT NULL);
          """)
@@ -447,11 +568,10 @@
          self.init_timeframes()
          self.session = None
          self.csrf = secrets.token_urlsafe(32)
-@@ -171,6 +199,128 @@
-         self.continuity_writes = 0
+@@ -172,8 +201,172 @@
          self.journal_continuity("run_started")
          self.db.commit()
-+
+ 
 +    def observe(self, table, ident, kind, **values):
 +        self.db.execute("INSERT INTO observation_journal(table_name,record_id,kind,at,payload) VALUES(?,?,?,?,?)",
 +                        (table, ident, kind, self.now(), json.dumps(values, ensure_ascii=False)))
@@ -537,6 +657,45 @@
 +                     transport=transport, duration_ms=(time.monotonic_ns()-started)/1e6)
 +        return state, detail, retry
 +
++    def scan_observe(self, action, symbol=None, key=None, reasons=None, positive=None, data=None):
++        """Best-effort diagnostics only: never change eligibility/queue/delivery."""
++        try:
++            if not hasattr(self, "scan_observation"):
++                self.scan_observation = ScanObservation()
++            observation = self.scan_observation
++            if action == "snapshot":
++                report = observation.snapshot()
++                report["instrumentation_errors"] = getattr(self, "scan_observation_errors", 0)
++                return report
++            if action == "reset":
++                observation.reset(symbol)
++            elif action in ("schedule", "start"):
++                key = observation.register(symbol, self.seconds.get(symbol, []), self.config["rules"],
++                    self.allowed_from.get(symbol, 0), self.run_id, self.now())
++                if action == "start" and key is not None:
++                    observation.mark(key, "started", self.now())
++                    if not hasattr(self, "scan_observation_active"):
++                        self.scan_observation_active = {}
++                    self.scan_observation_active[symbol] = key
++                return key
++            elif action == "actionability":
++                observation.actionability(data, self.seconds.get(data["symbol"], []), self.now())
++            else:
++                if key is None and action in ("error", "cancelled"):
++                    key = getattr(self, "scan_observation_active", {}).get(symbol)
++                if key is not None:
++                    observation.mark(key, action, self.now(), reasons, positive)
++                if action in ("guard_blocked", "discarded_after_compute", "accepted_current", "error", "cancelled"):
++                    active = getattr(self, "scan_observation_active", {})
++                    for active_symbol in list(active):
++                        if active[active_symbol] == key:
++                            del active[active_symbol]
++        except Exception:
++            self.scan_observation_errors = getattr(self, "scan_observation_errors", 0)+1
++            if action == "snapshot":
++                return {"unavailable": True, "instrumentation_errors": self.scan_observation_errors}
++        return None
++
 +    def latency_report(self):
 +        events = self.records("signals") + self.records("manual_candidates")
 +        journal = [{"id": i, "table": t, "record_id": r, "kind": k, "at": at, **json.loads(v)}
@@ -560,6 +719,7 @@
 +                enqueued = e.get("observed_times",{}).get("enqueued_at")
 +                if enqueued is not None: add(queue_send, j["at"]-enqueued)
 +        return {"schema_version": SCHEMA_VERSION, "events": events, "journal": journal,
++            "scan_accounting": self.scan_observe("snapshot"),
 +            "summary": {"event_counts": dict(Counter(e["event_type"] for e in events)),
 +                        "baseline_bar_close_to_detection": percentiles(close_detect), "queue_to_attempt": percentiles(queue_send),
 +                        "attempt_duration": percentiles(sends), "enrichment_duration": percentiles(enrich),
@@ -573,10 +733,15 @@
 +                "Latest market message is not proven causal to a bar/trigger; exact exchange_event_at/received_at remain null.",
 +                "API acceptance is not human delivery, reading or fill; no bid/ask/depth or executable price.",
 +                "Queue-to-attempt includes enrichment and retries; not pure scheduler wait."]}
- 
++
      def journal_continuity(self, kind, symbol=None, cause="unspecified",
                             start_t=None, end_t=None, boundary=None, count=0):
-@@ -672,6 +822,7 @@
++        if kind == "stream_reset":
++            self.scan_observe("reset", symbol)
+         """Only structured allowlisted fields; never copy logs or settings."""
+         if kind not in CONTINUITY_KINDS or cause not in CONTINUITY_CAUSES:
+             raise ValueError("continuity code")
+@@ -672,6 +865,7 @@
                              if message.type in (aiohttp.WSMsgType.ERROR, aiohttp.WSMsgType.CLOSED):
                                  break
                              continue
@@ -584,7 +749,7 @@
                          payload = json.loads(message.data)
                          shard["last"] = time.monotonic()
                          if payload.get("op") in ("subscribe", "unsubscribe"):
-@@ -689,6 +840,9 @@
+@@ -689,6 +883,9 @@
                          # retired-symbol memory or accept a not-yet-confirmed subscription.
                          if symbol not in active or symbol not in symbols:
                              continue
@@ -594,7 +759,7 @@
                          if topic.startswith("publicTrade."):
                              for trade in payload.get("data", []):
                                  if trade.get("s") != symbol:
-@@ -842,8 +996,11 @@
+@@ -842,8 +1039,11 @@
              delivery = "pending" if self.config["telegram_enabled"] else "off"
              if not result["p3_eligible_at_detection"]:
                  delivery = "p3_filtered"
@@ -606,7 +771,7 @@
              self.db.commit()
              if cursor.rowcount:
                  self.event(f'{symbol}: {result["direction"].upper()}, подтверждённый пробой 15с')
-@@ -865,9 +1022,12 @@
+@@ -865,9 +1065,12 @@
                       else self.mtf_bars.get((symbol, timeframe), []))
          payload["mtf_reference_price"] = reference[-1].c if reference else None
          delivery = "pending" if self.config["telegram_enabled"] else "off"
@@ -619,7 +784,69 @@
          self.db.commit()
          if cursor.rowcount:
              self.event(f'{symbol}: {setup["direction"].upper()}, кандидат {TF_LABELS[timeframe]} для ручной проверки; вход не подтверждён')
-@@ -1037,8 +1197,14 @@
+@@ -885,11 +1088,13 @@
+         return (key, setup, setup_reason), (setup, setup_reason, result, entry_reason)
+ 
+     async def evaluate_async(self, symbol):
++        observation_key = self.scan_observe("start", symbol)
+         # Cheap guards stay on the event loop. Indicator calculations do not.
+         if (not self.config["scan_enabled"] or symbol not in self.ready
+                 or symbol in self.history_pending
+                 or symbol in getattr(self, "candle_pending", {}) or not self.synchronized()):
+             self.evaluate(symbol)
++            self.scan_observe("guard_blocked", key=observation_key)
+             return
+         minutes = list(self.minutes.get(symbol, []))
+         boundary = self.allowed_from.get(symbol, 0)
+@@ -899,10 +1104,12 @@
+                 or not 0 <= now-(minutes[-1].t+60000) <= 90000
+                 or not 0 <= now-(bars15[-1].t+15000) <= 20000):
+             self.evaluate(symbol)
++            self.scan_observe("guard_blocked", key=observation_key)
+             return
+         rules = copy.deepcopy(self.config["rules"])
+         cached, analysis = await asyncio.to_thread(self.calculate_snapshot, minutes, bars15, rules,
+                                                    self.async_setup_cache.get(symbol))
++        self.scan_observe("computed", key=observation_key, positive=analysis[2] is not None)
+         # Reconnects, repairs, rule changes and newer closed bars invalidate work
+         # in flight. Never persist a signal calculated against a stale snapshot.
+         current_minutes = self.minutes.get(symbol, [])
+@@ -911,14 +1118,23 @@
+         if (symbol not in self.symbols or self.allowed_from.get(symbol, 0) != boundary
+                 or self.config["rules"] != rules or current_minutes != minutes
+                 or current_seconds != bars15):
++            reasons = [name for name, changed in (
++                ("symbol_removed", symbol not in self.symbols),
++                ("stream_generation", self.allowed_from.get(symbol, 0) != boundary),
++                ("rules_change", self.config["rules"] != rules),
++                ("minute_update", current_minutes != minutes),
++                ("newer_seconds_or_repair", current_seconds != bars15)) if changed]
++            self.scan_observe("discarded_after_compute", key=observation_key, reasons=reasons)
+             self.reason(symbol, "Данные обновились во время расчёта: назначен повторный проход")
+             if symbol in self.symbols and self.config["scan_enabled"]:
+                 self.queue_symbol(symbol)
+             return
+         self.async_setup_cache[symbol] = cached
+         self.evaluate(symbol, analysis)
++        self.scan_observe("accepted_current", key=observation_key)
+ 
+     def queue_symbol(self, symbol):
++        self.scan_observe("schedule", symbol)
+         if symbol not in self.scan_queued:
+             self.scan_queued.add(symbol)
+             self.scan_queue.put_nowait(symbol)
+@@ -935,8 +1151,10 @@
+                 if symbol in self.symbols:
+                     await self.evaluate_async(symbol)
+             except asyncio.CancelledError:
++                self.scan_observe("cancelled", symbol)
+                 raise
+             except Exception as exc:
++                self.scan_observe("error", symbol)
+                 self.reason(symbol, "Ошибка расчёта: см. журнал диагностики")
+                 self.runtime_error(f"Расчёт {symbol}", exc)
+             finally:
+@@ -1037,8 +1255,14 @@
  
      async def telegram(self, text):
          token, chat = self.config["telegram_token"], self.config["telegram_chat_id"]
@@ -634,7 +861,7 @@
          try:
              proxy = self.config.get("telegram_proxy", "")
              proxy_args = {}
-@@ -1047,20 +1213,41 @@
+@@ -1047,20 +1271,41 @@
                  proxy_args["proxy"] = str(url.with_user(None))
                  if url.user is not None:
                      proxy_args["proxy_auth"] = aiohttp.BasicAuth(url.user, url.password or "")
@@ -678,7 +905,7 @@
          """Informational only. No signal, setup, entry or delivery filter changes.
  
          Fetch only for queued notifications, independently of enabled candidate
-@@ -1075,21 +1262,33 @@
+@@ -1075,21 +1320,33 @@
          as_of = data.get("detected_at", data["time"])
          price = data.get("mtf_reference_price") if candidate else data.get("entry")
          symbol = data["symbol"]
@@ -715,7 +942,7 @@
              self.liquidity_history[(symbol, tf)] = bars
              # Bound memory to the current universe, while keeping enabled/native
              # candidate caches completely independent from liquidity diagnostics.
-@@ -1098,19 +1297,53 @@
+@@ -1098,19 +1355,53 @@
                      self.liquidity_history.pop(key, None)
              return bars
  
@@ -776,7 +1003,7 @@
  
      @staticmethod
      def manual_candidate_text(data):
-@@ -1181,7 +1414,7 @@
+@@ -1181,7 +1472,7 @@
              return
          self.db.execute("UPDATE manual_candidates SET delivery='sending' WHERE id=?", (ident,))
          self.db.commit()
@@ -785,7 +1012,7 @@
          # A settings change or history repair can occur during the request.
          minutes = self.minutes.get(symbol, [])
          valid = (self.config["scan_enabled"] and self.config["manual_candidates_enabled"]
-@@ -1242,7 +1475,8 @@
+@@ -1242,7 +1533,8 @@
              zone = data["zone"]
              p3 = data.get("p3") or unavailable()
              text = (f'BYBIT · {data["symbol"]} · {data["direction"].upper()}\n'
@@ -795,16 +1022,17 @@
                  f'Закрытие 15с: {time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime(timestamp/1000))}\n'
                  f'CCI-дивергенция 7м + 5 волн + историческая зона + пробой 15с\n'
                  f'Зона: {zone["low"]:.10g} — {zone["high"]:.10g}; допуск ±{zone["tolerance"]:.6g}\n'
-@@ -1256,7 +1490,7 @@
+@@ -1256,7 +1548,8 @@
                  f'https://www.bybit.com/trade/usdt/{data["symbol"]}')
              self.db.execute("UPDATE signals SET delivery='sending' WHERE id=?", (ident,))
              self.db.commit()
 -            state, detail, retry = await self.telegram(text)
++            self.scan_observe("actionability", data=data)
 +            state, detail, retry = await self.observed_telegram(data, "signals", ident, text)
              invalidated = self.delivery_invalidated.pop(ident, None)
              if invalidated:
                  state = "sent_revoked" if state == "sent" else "unknown_revoked" if state == "unknown" else "revoked"
-@@ -1310,12 +1544,8 @@
+@@ -1310,12 +1603,8 @@
                  "last1m":minutes[-1].t+60000 if minutes else None,
                  "ready":symbol in self.ready,
                  "reason":self.reasons.get(symbol, "Загрузка истории / ожидание 15с")})
@@ -819,7 +1047,7 @@
          events = [{"t":r[0], "level":r[1], "message":r[2]} for r in self.db.execute("SELECT t,level,message FROM events ORDER BY id DESC LIMIT 30")]
          return {"now":now, "boot":boot, "scan_enabled":self.config["scan_enabled"],
                  "p3_strict":self.config["rules"].get("p3_strict", False),
-@@ -1530,9 +1760,32 @@
+@@ -1530,9 +1819,32 @@
  
  async def export(request):
      scanner = request.app["scanner"]
@@ -853,7 +1081,7 @@
  
  
  async def export_diagnostics(request):
-@@ -1553,6 +1806,9 @@
+@@ -1553,6 +1865,9 @@
      app.router.add_post("/api/context", context_chart)
      app.router.add_post("/api/telegram-test", telegram_test)
      app.router.add_get("/api/export", export)
@@ -1135,7 +1363,7 @@
              self.s.config['manual_candidates_enabled']=mode!='master'
 --- /dev/null
 +++ b/test_mtf_snapshot.py
-@@ -0,0 +1,259 @@
+@@ -0,0 +1,266 @@
 +"""Offline observational integration. Synthetic fixtures, no strategy tuning."""
 +import asyncio
 +import copy
@@ -1294,6 +1522,8 @@
 +
 +    def create(self):
 +        h, now=fixture(); self.clock=now
++        # Keep the inherited candidate minute guard valid after changing fixture time.
++        self.s.minutes['EULUSDT'] = [Candle(now//60000*60000-60000, 100, 110, 90, 100)]
 +        self.s.liquidity_history={('EULUSDT',tf):list(bars) for tf,bars in h.items()}
 +        self.s.record_manual_candidate('EULUSDT',self.setup)
 +        ident,payload=self.s.db.execute('SELECT id,payload FROM manual_candidates').fetchone()
@@ -1385,16 +1615,73 @@
 +
 +    async def test_evidence_only_storage_failure_does_not_kill_notification(self):
 +        ident,data=self.create()
-+        self.s.db.execute("CREATE TRIGGER inject_evidence_failure BEFORE INSERT ON mtf_assessment_inputs BEGIN SELECT RAISE(ABORT,'injected evidence only'); END;")
++        # Python witness survives SQLite ABORT/rollback and proves the INSERT path was reached.
++        fault_reached = []
++        self.s.db.create_function('record_evidence_fault', 0, lambda: fault_reached.append(True) or 0)
++        self.s.db.execute("CREATE TRIGGER inject_evidence_failure BEFORE INSERT ON mtf_assessment_inputs BEGIN SELECT record_evidence_fault(); SELECT RAISE(ABORT,'injected evidence only'); END;")
 +        with patch('server.asyncio.sleep',new=AsyncMock()):
 +            await self.s.notify_manual_candidate()
 +        payload,delivery=self.s.db.execute('SELECT payload,delivery FROM manual_candidates WHERE id=?',(ident,)).fetchone()
 +        stored=json.loads(payload)
++        self.assertEqual(fault_reached, [True], 'injected evidence INSERT fault must be reached exactly once')
++        self.s.telegram.assert_awaited_once()
 +        self.assertEqual(delivery,'sent')
 +        self.assertEqual(stored['mtf_assessment']['capture'],'not_stored_observation_failure')
 +        self.assertIsNone(stored['mtf_assessment']['input_sha256'])
 +        self.assertEqual(snap.export_rows(self.s.db),[])
 +        self.assertEqual(self.s.records('manual_candidates')[0]['mtf_evidence_availability'],'not_stored_observation_failure')
+--- /dev/null
++++ b/test_scan_observation.py
+@@ -0,0 +1,49 @@
++"""Pure offline observational contracts; no server/network/process startup."""
++import unittest
++from types import SimpleNamespace as Bar
++from scan_observation import ScanObservation
++
++class ObservationTests(unittest.TestCase):
++    def setUp(self): self.o=ScanObservation(capacity=3,attempt_capacity=2)
++    def reg(self,t,rule=1):
++        return self.o.register('X',[Bar(t=x) for x in range(0,t+1,15000)],{'r':rule},0,'run',t+18000)
++    def test_duplicate_scope_and_attempts_are_not_expected_duplicates(self):
++        k=self.reg(0); self.o.mark(k,'started',18000); self.o.mark(k,'computed',18000,positive=True)
++        self.reg(0); self.o.mark(k,'started',18000)
++        self.assertEqual(self.o.totals['expected_observed'],1)
++        self.assertEqual(self.o.rows[k]['attempts'],2)
++    def test_supersession_and_bounded_retention(self):
++        self.reg(0); self.reg(60000)
++        self.assertEqual(len(self.o.rows),3)
++        self.assertEqual(self.o.totals['evicted_records'],1)
++        self.assertEqual(self.o.totals['unretained_new_prefixes'],1)
++    def test_first_observation_never_invents_historical_expected(self):
++        self.reg(90000); self.assertEqual(len(self.o.rows),1)
++    def test_reset_and_rule_hash_separate_identity(self):
++        a=self.reg(0); self.o.reset('X'); b=self.reg(0); c=self.reg(0,2)
++        self.assertNotEqual(a,b); self.assertNotEqual(b,c)
++        self.assertEqual(self.o.rows[a]['outcome'],'generation_ended')
++    def test_error_cancelled_outcomes_and_unmatched_eviction(self):
++        k=self.reg(0); self.o.mark(k,'error',18000); self.assertEqual(self.o.rows[k]['outcome'],'error')
++        self.o.mark(k,'cancelled',18000); self.assertEqual(self.o.rows[k]['outcome'],'cancelled')
++        self.o.mark(('unknown',),'computed',18000); self.assertEqual(self.o.totals['unmatched_updates'],1)
++    def test_actionability_uses_closed_posttrigger_bars_and_null_unknown(self):
++        d=dict(symbol='X',setup_id='a',time=15000,direction='long',stop=90,target=110)
++        bars=[Bar(t=0,c=100,l=80,h=120),Bar(t=15000,c=95,l=89,h=101),Bar(t=30000,c=100,l=80,h=120)]
++        self.o.actionability(d,bars,31000); a=self.o.attempts[-1]
++        self.assertTrue(a['stop_traversed_in_observed_closed_bars'])
++        self.assertIsNone(a['target_traversed_in_observed_closed_bars'])
++        self.assertEqual(a['observed_post_trigger_bars'],1)
++        self.assertEqual(a['latest_closed_reference'],95)
++        self.assertEqual(a['trigger_age_ms'],16000)
++    def test_short_and_attempt_retention(self):
++        d=dict(symbol='X',setup_id='a',time=0,direction='short',stop=110,target=90)
++        for _ in range(3): self.o.actionability(d,[Bar(t=0,c=100,l=89,h=111)],18000)
++        self.assertEqual(len(self.o.attempts),2);self.assertEqual(self.o.totals['actionability_evictions'],1)
++        self.assertTrue(self.o.attempts[-1]['target_traversed_in_observed_closed_bars'])
++    def test_snapshot_detached_serializable(self):
++        import json
++        self.reg(0); report=self.o.snapshot(); json.dumps(report)
++        self.assertNotIn('scheduled_monotonic',report['rows'][0])
++
++if __name__=='__main__': unittest.main()
 --- /dev/null
 +++ b/verify_invariance.py
 @@ -0,0 +1,74 @@

@@ -1,0 +1,1761 @@
+--- a/engine.py
++++ b/engine.py
+@@ -310,7 +310,25 @@
+             "zone": zone, "divergence": setup["divergence"],
+             "waves_7m": setup["points"], "line_15s": [a, b],
+             "method": "Экспериментальная формализация; не точная копия авторских скриптов"}
++    signal["trigger_evidence"] = {
++        "scope": "experimental_code_trigger_not_author_verified_not_fill",
++        "reason_codes": ["setup_available", "continuous_15s_suffix", "confirmed_local_pivots",
++                         "directional_line", "fresh_close_cross", "distance_gate", "zone_gate", "risk_reward_gate"],
++        "local_line": {"timeframe_s": 15, "degree": None, "role": "local", "anchors": [a.copy(), b.copy()],
++            "pivot_confirmed_at_semantics": "open_time_of_right_wing_bar; available_at=confirmed_at+15000",
++            "available_at": [a["confirmed_at"]+15000, b["confirmed_at"]+15000],
++            "scale": "linear", "time_axis": "utc_elapsed_ms", "projection_at": "bar_open",
++            "previous": {"t": previous.t, "close": previous.c, "line_price": level(previous.t)},
++            "reference": {"t": last.t, "close_at": last.t+15000, "close": last.c, "line_price": level(last.t)}},
++        "setup": {"timeframe_m": 7, "degree": None, "role": "setup", "points": [p.copy() for p in setup["points"]],
++            "confirmed_at": setup["confirmed_at"], "line_2_4": [setup["points"][2].copy(), setup["points"][4].copy()],
++            "line_scope": "experimental_p3_not_required_fresh_breakout"}}
+     signal["p3"] = assess_p3(signal, setup, data)
++    signal["trigger_evidence"]["setup"].update({
++        "scale": "linear", "time_axis": "utc_elapsed_ms", "projection_at": "bar_open",
++        "line_scope": "experimental_p3_not_required_fresh_breakout",
++        "reference": {"t": last.t, "close": last.c, "line_price": signal["p3"].get("line_price")},
++        "line_2_4_available_at": [setup["points"][i]["confirmed_at"]+420000 for i in (2,4)]})
+     return signal, "Пробой подтверждён закрытием 15с"
+ 
+ 
+--- /dev/null
++++ b/event_contract.py
+@@ -0,0 +1,75 @@
++"""Observational metadata only: never used by trading or delivery gates."""
++import copy
++import hashlib
++import json
++import math
++from pathlib import Path
++
++SCHEMA_VERSION = "event-observation-v1"
++RULES_VERSION = "scanner-rules-observation-v1"
++STATUS = {"off": "disabled", "pending": "queued", "sending": "sending",
++          "sent": "api_accepted", "sent_revoked": "api_accepted_revoked",
++          "unknown": "acceptance_unknown", "unknown_revoked": "acceptance_unknown_revoked",
++          "failed": "send_failed", "expired": "expired", "revoked": "revoked",
++          "p3_filtered": "experimental_p3_filtered"}
++
++def digest(value):
++    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
++
++def code_hash():
++    root = Path(__file__).parent
++    return digest({name: hashlib.sha256((root/name).read_bytes()).hexdigest()
++                   for name in ("engine.py", "divergence.py", "p3_assessment.py", "manual_timeframes.py", "mtf_liquidity.py", "mtf_snapshot.py", "event_contract.py", "server.py")})
++
++def freeze(data, candidate, now, market, prefix_hash, pending, implementation):
++    data["event_type"] = "manual_candidate" if candidate else "baseline_code_entry"
++    data["schema_version"] = SCHEMA_VERSION
++    data["provenance"] = {"state": "captured_at_detection", "rules_version": RULES_VERSION,
++        "rules_hash": digest(data["rules"]), "code_hash": implementation,
++        "input_prefix_hash": prefix_hash, "timezone": "UTC",
++        "anchor_7m": data["rules"].get("anchor_7m"),
++        "author_rule_verified": None, "actual_fill": None}
++    data["observed_times"] = {"detected_at": data["time"] if candidate else data.get("detected_at"),
++        "bar_close_at": None if candidate else data.get("time"),
++        "exchange_event_at": None, "received_at": None,
++        "enqueued_at": now if pending else None}
++    data["market_observation"] = copy.deepcopy(market) if market else None
++    data["market_observation_scope"] = "latest_observed_message_for_symbol_not_proven_causal_to_trigger"
++    data["price_semantics"] = {"entry": "not_calculated" if candidate else "closed_15s_confirmation_price_not_executable",
++        "executable_entry": None, "bid": None, "ask": None, "depth": None,
++        "actual_fill": None, "execution_assessment": "unknown"}
++    data["assessment_provenance"] = {"p3": {"version": data.get("p3", {}).get("version"),
++        "code_hash": implementation, "evaluated_at": now} if "p3" in data else None}
++    return data
++
++def project(data, table, ident, delivery, detail):
++    out = copy.deepcopy(data)
++    # Table identity establishes the stream, not the missing historical evidence.
++    out.setdefault("event_type", "manual_candidate" if table == "manual_candidates" else "baseline_code_entry")
++    out.setdefault("schema_version", "legacy_unknown")
++    out.setdefault("provenance", {"state": "legacy_unknown_not_reconstructed", "rules_version": None,
++        "rules_hash": None, "code_hash": None, "input_prefix_hash": None,
++        "timezone": None, "anchor_7m": None, "author_rule_verified": None, "actual_fill": None})
++    out.setdefault("observed_times", {k: None for k in ("detected_at", "bar_close_at", "exchange_event_at", "received_at", "enqueued_at")})
++    out.setdefault("setup_timeframe_m", None)
++    out.setdefault("setup_last_complete_bar_close_at", None)
++    out.setdefault("mtf_reference", None)
++    out.setdefault("mtf_assessment", None)
++    out.setdefault("trigger_evidence", None)
++    out.setdefault("price_semantics", {"entry": "legacy_unknown", "executable_entry": None,
++        "bid": None, "ask": None, "depth": None, "actual_fill": None, "execution_assessment": "unknown"})
++    out["id"], out["delivery"], out["detail"] = ident, delivery, detail
++    out["notification"] = {"status": STATUS.get(delivery, "unknown"), "legacy_status": delivery,
++        "human_delivery": "unknown", "read": "unknown", "execution": "unknown"}
++    out["assessments"] = {"p3": {"provenance": "stored_experimental" if "p3" in data else "unknown", "version": data.get("p3", {}).get("version"), "evaluation": data.get("assessment_provenance", {}).get("p3"), "value": out.get("p3")},
++        "mtf_liquidity": {"provenance": "stored_experimental" if "mtf_liquidity" in data else "unknown", "version": data.get("assessment_provenance", {}).get("mtf_liquidity", {}).get("version"), "evaluation": data.get("assessment_provenance", {}).get("mtf_liquidity"), "value": out.get("mtf_liquidity")}}
++    return out
++
++def percentiles(values):
++    values = sorted(values)
++    def at(q):
++        if not values: return None
++        x = (len(values)-1)*q
++        lo, hi = math.floor(x), math.ceil(x)
++        return values[lo] + (values[hi]-values[lo])*(x-lo)
++    return {"n": len(values), "p50_ms": at(.5), "p95_ms": at(.95), "p99_ms": at(.99)}
+--- a/index.html
++++ b/index.html
+@@ -17,7 +17,7 @@
+ <div id="diagnosticsWarning" class="notice diag-warning hidden" role="status" aria-live="polite"></div>
+ <details class="panel diagnostics" id="diagnosticsPanel"><summary>Техническая диагностика · v1.3.4 <span id="diagnosticsSummary">· ожидание данных</span></summary><div class="diag-body"><p><a class="smallbtn" id="diagnosticsExport" href="/api/diagnostics-export" download>Скачать диагностику без секретов</a></p><div class="fine">Журнал сохраняется после перезапуска. В файл входят последние 2000 структурированных событий; наличие более ранних записей отмечено в экспорте. Токены, настройки прокси и текст журналов не включаются.</div><div class="diag-health" id="diagnosticsHealth">Диагностика ещё не получена.</div><div class="diag-grid"><section><h3>Проверок с момента запуска</h3><div class="diag-counts" id="reasonCounts">—</div><div class="fine">Накопленные результаты проверок по причинам. Это не длительность и не статистика за час; одна пара может проверяться многократно.</div></section><section><h3>Блокировки сейчас · число символов</h3><div class="diag-counts" id="blockedNow">—</div><div class="fine">Точная причина выбранной пары — под графиками; причины остальных пар — при наведении в списке рынка.</div></section></div><div class="diag-health" id="diagnosticsCounters"></div><div class="fine">Фиксированное ожидание 50 свечей 15с отключено. Нужны минимум 2 закрытые непрерывные свечи; локальные волны и другие условия требуют собственной истории. Защита свежести и непрерывности сохранена.</div></div></details>
+ <main class="workspace"><aside class="panel watch"><div class="panel-title">Рынок <small>Оборот 24ч ↓</small></div><input class="search" id="search" placeholder="Поиск пары…" aria-label="Поиск пары"><div class="watchlist" id="pairs"><div class="empty">Ожидание списка Bybit…</div></div></aside><section class="chart-area"><div class="chart-toolbar"><div class="symbol-title" id="symbolTitle">BTCUSDT <span>USDT PERPETUAL</span></div><div class="actions"><button class="smallbtn" id="entryLayout">Вход 15с</button><button class="smallbtn" id="videoLayout">Раскладка начала видео</button><button class="smallbtn" id="live">К текущему рынку</button><label class="check"><input type="checkbox" id="showDiv" checked>Дивергенции CCI · yatrader2</label></div></div><div class="charts" id="charts"></div><div class="setup-reason" id="reason">Загружаю историю. Свечи 15с появятся только после полного интервала при подключённом потоке.</div></section></main>
+-<section class="panel" style="margin:14px 20px"><div class="panel-title">Кандидаты 7м / 15м / 1ч / 2ч / 4ч · НЕ готовые входы</div><div class="fine" style="padding-top:10px">Условия сетапа пройдены на указанном таймфрейме по закрытым свечам. Подтверждение входа для кандидата НЕ проверяется. <span id="mtfStatus"></span> Стоп, цель и R/R входа не рассчитаны. Строгий P3 применяется только к полноценным сигналам ниже.</div><div class="table-wrap"><table><thead><tr><th>Обнаружен · UTC</th><th>Пара / сторона</th><th>Таймфрейм</th><th>Статус</th><th>Telegram</th></tr></thead><tbody id="manualCandidates"></tbody></table></div></section><section class="bottom"><div class="panel"><div class="panel-title"><span>Базовые LONG/SHORT <small id="signalCount"></small></span><a class="smallbtn" href="/api/export" download>Экспорт JSON</a></div><label class="check" style="padding:8px 13px"><input type="checkbox" id="showP3Filtered">Показать также скрытые строгим P3 (архив сохраняет все базовые сигналы)</label><div class="table-wrap"><table><thead><tr><th>Время UTC</th><th>Пара / сторона</th><th>Вход / стоп / цель</th><th>R/R</th><th>P3 · эксперимент</th><th>Telegram</th></tr></thead><tbody id="signals"></tbody></table></div><div id="signalDetail" class="hidden signal-detail"></div><div class="fine">Один сигнал на один сетап. Цена закрытия — не гарантированная цена исполнения. Стоп и цель расчётные; комиссии и проскальзывание не учтены.</div></div><div class="panel"><div class="panel-title"><span>Исторические аналоги · 7м</span><small>Форма последних 24 свечей</small></div><div class="analog-grid" id="analogs"></div><div class="fine">Корреляция формы — не вероятность успеха. Показано последующее изменение цены за 8 свечей (56 минут) у старых непересекающихся примеров. Это не бэктест стратегии.</div><details><summary class="fine" style="cursor:pointer">Журнал работы</summary><div id="logs"></div></details></div></section>
++<section class="panel" style="margin:14px 20px"><div class="panel-title">Кандидаты 7м / 15м / 1ч / 2ч / 4ч · НЕ готовые входы</div><div class="fine" style="padding-top:10px">Условия сетапа пройдены на указанном таймфрейме по закрытым свечам. Подтверждение входа для кандидата НЕ проверяется. <span id="mtfStatus"></span> Стоп, цель и R/R входа не рассчитаны. Строгий P3 применяется только к полноценным сигналам ниже.</div><div class="table-wrap"><table><thead><tr><th>Обнаружен · UTC</th><th>Пара / сторона</th><th>Таймфрейм</th><th>Статус</th><th>Telegram</th></tr></thead><tbody id="manualCandidates"></tbody></table></div></section><section class="bottom"><div class="panel"><div class="panel-title"><span>Базовые LONG/SHORT <small id="signalCount"></small></span><a class="smallbtn" href="/api/events-export" download>Экспорт JSON</a></div><label class="check" style="padding:8px 13px"><input type="checkbox" id="showP3Filtered">Показать также скрытые строгим P3 (архив сохраняет все базовые сигналы)</label><div class="table-wrap"><table><thead><tr><th>Время UTC</th><th>Пара / сторона</th><th>Вход / стоп / цель</th><th>R/R</th><th>P3 · эксперимент</th><th>Telegram</th></tr></thead><tbody id="signals"></tbody></table></div><div id="signalDetail" class="hidden signal-detail"></div><div class="fine">Один сигнал на один сетап. Цена закрытия — не гарантированная цена исполнения. Стоп и цель расчётные; комиссии и проскальзывание не учтены.</div></div><div class="panel"><div class="panel-title"><span>Исторические аналоги · 7м</span><small>Форма последних 24 свечей</small></div><div class="analog-grid" id="analogs"></div><div class="fine">Корреляция формы — не вероятность успеха. Показано последующее изменение цены за 8 свечей (56 минут) у старых непересекающихся примеров. Это не бэктест стратегии.</div><details><summary class="fine" style="cursor:pointer">Журнал работы</summary><div id="logs"></div></details></div></section>
+ <footer class="footer"><span>Локальный сервер 127.0.0.1 · без торговых ключей · только публичные данные Bybit</span><span>Колесо: масштаб · перетаскивание: история · двойной щелчок: сброс · часы UTC</span></footer>
+ <dialog id="settingsDialog"><div class="dialog-head">Настройки сканера<button class="smallbtn" data-close="settingsDialog">Закрыть</button></div><form id="settingsForm"><div class="dialog-body"><div class="section-label">Доставка в Telegram</div><div class="settings-grid"><label class="field">Токен бота<input id="token" type="password" autocomplete="new-password" placeholder="Оставьте пустым, чтобы сохранить текущий"><small id="tokenHint">Хранится только в data/settings.json на компьютере.</small></label><label class="field">chat_id<input id="chat" autocomplete="off" placeholder="Например, 123456789 или -100…"><small>Откройте своего бота в Telegram и нажмите Start.</small></label></div><label class="field">Прокси Telegram (HTTP / HTTPS)<input id="telegramProxy" type="password" autocomplete="new-password" placeholder="http://login:password@host:port"><small id="proxyHint">Пустое поле сохраняет текущий прокси. Только для Telegram, не для Bybit.</small></label><label class="check"><input type="checkbox" id="clearProxy">Удалить прокси (Telegram напрямую)</label><label class="check"><input type="checkbox" id="telegramEnabled">Telegram: отправлять новые сигналы и включённые кандидаты</label><label class="check"><input type="checkbox" id="manualCandidatesEnabled">Кандидаты для ручной проверки (без подтверждения входа)</label><div class="fine">Таймфреймы кандидатов (не меняют подтверждённые входы 7м → 15с):</div><div id="manualTfOptions"><label class="check"><input type="checkbox" data-manual-tf="7" checked>7м</label><label class="check"><input type="checkbox" data-manual-tf="15" checked>15м</label><label class="check"><input type="checkbox" data-manual-tf="60" checked>1ч</label><label class="check"><input type="checkbox" data-manual-tf="120" checked>2ч</label><label class="check"><input type="checkbox" data-manual-tf="240" checked>4ч</label></div><label class="check"><input type="checkbox" id="clearToken">Удалить сохранённый токен</label><div class="fine" style="padding:0">Токен не встраивается в HTML и не возвращается браузеру. Локальный файл настроек содержит секрет открытым текстом: не передавайте папку data другим людям.</div><div class="section-label">Формализованные правила — не настройки авторских скриптов</div><div class="settings-grid"><label class="field">Режим обязательной дивергенции 7м<select id="divMode"><option value="price_waves">1.1 · CCI на ценовых волнах 3 и 5</option><option value="oscillator_pivots">yatrader2 · пивоты CCI на тех же волнах 3 и 5</option></select></label><label class="field">Источник CCI<select id="cciSource"><option value="hlc3">Типичная цена (H+L+C)/3</option><option value="close">Закрытие</option><option value="ohlc4">Средняя (O+H+L+C)/4</option></select></label></div><p>Параметры yatrader2 ниже: стандартные из открытого кода (5 / 5 / 5 / 60), НЕ подтверждённые личные настройки трейдера. Они не заменяют пивоты ценовых волн. Скрытые дивергенции — только для просмотра, не для сигналов.</p><div class="section-label">P3 · дополнительная оценка</div><p>По умолчанию все базовые сигналы сохраняются и выдаются независимо от P3. Решение принимать сигнал без P3 — ваше. Авторские правила не верифицированы; оценка по линии 2–4 на 7м — наше экспериментальное допущение, SHORT — зеркальное расширение.</p><label class="check"><input type="checkbox" id="p3Strict">Строгий P3 · эксперимент: скрывать неподтверждённые и не отправлять их в Telegram</label><p class="warntext">Рекомендуется оставить выключенным до проверки на реальной истории с издержками. «Недостаточно данных» тоже не проходит строгий режим. Все базовые сигналы остаются в архиве и экспорте; ранее отфильтрованные не отправляются задним числом.</p><div class="settings-grid" id="ruleFields"></div><label class="check"><input type="checkbox" id="hiddenDiv">Показывать также скрытые дивергенции CCI (H Bull / H Bear)</label><label class="check"><input type="checkbox" id="localFive">Требовать также локальные 5 волн на 15с</label><label class="field">Начало сетки 7м<select id="anchor"><option value="utc_day">00:00 UTC каждого дня (последние 5м дня пропускаются)</option><option value="epoch">Непрерывная сетка Unix epoch</option></select><small>Сетка может отличаться от настроек TradingView. Выберите и сверяйте временные метки свечей.</small></label><p class="warntext">Пивоты подтверждаются только после закрытия правых свечей. Для ценовых пивотов 2 — минимум 14 минут; для пивотов CCI с 5 правыми свечами — минимум 35 минут. Диапазон yatrader2 считается как расстояние между пивотами минус 1 (особенность исходного кода). Сигнал не дорисовывается задним числом.</p></div><div class="dialog-footer"><button type="button" id="testTelegram">Тест Telegram</button><span id="saveStatus" class="status-msg"></span><button type="submit" class="primary">Сохранить</button></div></form></dialog>
+ <dialog id="helpDialog"><div class="dialog-head">Что перенесено из видео<button class="smallbtn" data-close="helpDialog">Закрыть</button></div><div class="dialog-body"><p><b>Аналитический слой 1.3:</b> волны, субволны, геометрические фигуры, проекции, FVG и аналоги доступны в каждом графике. Они не меняют входные фильтры. Новое видео: <a href="https://www.youtube.com/watch?v=hXw-QoqodE4" target="_blank" rel="noopener">эфир hXw-QoqodE4</a>. Полная сверка этого эфира не завершена; не путайте его со старым источником ниже. Третья волна не должна быть самой короткой из 1/3/5; чередование — ориентир, не запрет двух зигзагов.</p><p><b>Источник:</b> «Торгуем золото», Igor_Kripta. В видео обсуждается XAUUSD у FxPro; здесь метод адаптирован к USDT perpetual Bybit, где цены, объёмы и сетка свечей отличаются.</p><ul><li><a href="https://www.youtube.com/watch?v=DnVzKVdBuY0&t=1233s" target="_blank" rel="noopener">20:33–21:05</a> — 5 волн и пробой наклонной вместо входа вслепую.</li><li><a href="https://www.youtube.com/watch?v=DnVzKVdBuY0&t=3967s" target="_blank" rel="noopener">1:06:07</a> и <a href="https://www.youtube.com/watch?v=DnVzKVdBuY0&t=5389s" target="_blank" rel="noopener">1:29:49–1:30:30</a> — детализация на 15с, локальные волны и наклонная.</li><li><a href="https://www.youtube.com/watch?v=DnVzKVdBuY0&t=6950s" target="_blank" rel="noopener">1:55:50–1:56:14</a> — CCI + Divergence Indicator (any oscillator), yatrader2. Период и чувствительность в эфире не раскрыты.</li><li><a href="https://www.youtube.com/watch?v=DnVzKVdBuY0&t=8087s" target="_blank" rel="noopener">2:14:47</a> — проверка дивергенции на 7м. Обязательность дивергенции для каждого нашего сигнала добавлена по вашему требованию.</li></ul><p><b>Новый режим 1.2:</b> <a href="https://www.tradingview.com/script/sxZRzQzQ-Divergence-Indicator-any-oscillator/" target="_blank" rel="noopener">открытый алгоритм yatrader2</a> сравнивает последовательные однотипные пивоты осциллятора. Все найденные дивергенции можно видеть без полного сетапа. Это ещё не сигнал входа. В режиме yatrader2 для входа обе точки регулярной дивергенции должны точно совпасть с концами ценовых волн 3 и 5; фильтры зоны и пробоя не отменяются. Скрытые дивергенции не разрешают вход. Старый режим 1.1 сохранён по умолчанию. Совпадение с TradingView на эталонном графике пока не проверено.</p><p><b>Условие сигнала:</b> подтверждённые 5 волн на 7м → классическая CCI-дивергенция между волнами 3 и 5 → касание старой непробитой зоны → локальные 5 волн на 15с (если включены) → закрытый пробой наклонной → закрытие остаётся внутри зоны с заданным допуском → выполнен минимальный R/R. Обе стороны, long и short.</p><p><b>Наши допущения:</b> CCI(20) от типичной цены; строгие локальные экстремумы с двумя свечами слева/справа; простая импульсная пятиволновка без диагоналей; историческая зона от тени до тела старого пивота 7м; допуск 0,30 ATR; стоп за экстремумом с буфером 0,15 ATR; цель у волны 4; минимальный R/R 1,5. Это не параметры из видео, а открытая формализация в engine.py.</p><p><b>Четыре окна:</b> в начале видео видны 2ч / 30с / 1м / 7м; дальше автор переключает интервалы, включая 10с и 15с. Кнопка «Раскладка начала видео» воспроизводит эти четыре интервала. По умолчанию здесь 2ч / 7м / 1м / 15с, чтобы видеть ваш вход.</p><p><b>Данные:</b> топ-100 торгуемых USDT perpetual по turnover24h, обновление состава раз в час. Это приближение ликвидности по обороту, не оценка глубины стакана. 7м строится только из семи полных минут. 15с — из реальных сделок после запуска; начальный неполный интервал отбрасывается. 30с — из двух полных 15с. Разрывы не заполняются выдуманными сделками, вход при разрыве запрещён. После перезапуска накопленные 15с сохраняются; пропущенное время не восстанавливается.</p><p><b>Закрытие:</b> минутные свечи берутся с confirm=true или из уже завершённой REST-истории. У 15с есть 3 секунды ожидания поздних сделок. Задержка сверх этого срока инвалидирует окно; абсолютную финальность интернет-потока гарантировать невозможно. Уже выданные сигналы сохраняют исходный снимок.</p><p><b>Работа в фоне:</b> закрыть вкладку можно, окно START.bat — нет. Спящий / выключенный компьютер не сканирует. Автозапуск при входе в Windows включается отдельно AUTOSTART-ON.bat. Сервер не открывается в интернет.</p></div></dialog>
+@@ -106,17 +106,20 @@
+ $('search').oninput=renderPairs;$('pairs').onclick=e=>{let pair=e.target.closest('[data-pair]');if(pair)selectSymbol(pair.dataset.pair)};
+ function selectSymbol(s,signal=null){symbol=s;focusSignal=signal;chartData=null;chartGeneration++;lastContext='';lastChartAt=0;sharedTime=null;charts.forEach(c=>{c.offset=0;c.draw()});$('symbolTitle').innerHTML=esc(s)+' <span>USDT PERPETUAL</span>';$('signalDetail').classList.toggle('hidden',!signal);if(signal){$('signalDetail').textContent=`АРХИВНЫЙ СНИМОК · ${date(signal.time)} UTC\nЗона: ${fmt(signal.zone.low)} — ${fmt(signal.zone.high)} · допуск ±${fmt(signal.zone.tolerance)}\nЗакрытие: ${fmt(signal.entry)} · Стоп: ${fmt(signal.stop)} · Цель: ${fmt(signal.target)}\n${p3Info(signal).label} · эксперимент: ${p3Info(signal).reason}\nАвторские условия P3 не верифицированы.\n${(signal.p3?.assumptions||[]).join('\n')}\n${signal.detail||''}\nНаклонная и уровни показаны из сохранённого сигнала; текущий рынок может быть уже в другом месте.`}renderPairs();fetchCharts()}
+ $('live').onclick=()=>{focusSignal=null;$('signalDetail').classList.add('hidden');charts.forEach(c=>{c.offset=0;c.draw()})};
+-const deliveryText={off:'выключен',pending:'в очереди',sending:'отправка…',sent:'доставлен',failed:'ошибка',unknown:'не подтверждено',expired:'пропущен / устарел',revoked:'отменён: данные отозваны',sent_revoked:'доставлен; данные отозваны',unknown_revoked:'доставка неизвестна; данные отозваны'};
++// API acceptance is not delivery/read/execution. Legacy wire states remain compatible.
++const notificationText={disabled:'выключен',queued:'в очереди',sending:'отправка…',api_accepted:'принят Telegram API',api_accepted_revoked:'API принял; данные отозваны',acceptance_unknown:'приём API неизвестен',acceptance_unknown_revoked:'приём API неизвестен; отозван',send_failed:'ошибка отправки',expired:'истёк срок',revoked:'отозван',experimental_p3_filtered:'скрыт экспериментальным P3'};
++function notificationLabel(s){return notificationText[s.notification?.status]||deliveryText[s.delivery]||s.delivery}
++const deliveryText={off:'выключен',pending:'в очереди',sending:'отправка…',sent:'принят Telegram API',failed:'ошибка',unknown:'не подтверждено',expired:'пропущен / устарел',revoked:'отменён: данные отозваны',sent_revoked:'API принял; данные отозваны',unknown_revoked:'доставка неизвестна; данные отозваны'};
+ function p3Info(s){return s.p3||{status:'insufficient_data',label:'недостаточно данных',reason:'Старый снимок: P3 не рассчитывался; задним числом не восстановлен.',author_reason:'Авторские условия не верифицированы.'}}
+ function renderSignals(){
+  const tfLabels={7:'7м',15:'15м',60:'1ч',120:'2ч',240:'4ч'};
+  const mtf=state.manual_timeframe_status||[];
+  $('mtfStatus').textContent=mtf.map(t=>`${t.label}: ${t.disabled?'выкл.':`${t.loaded}/${t.total} загружено, ${t.gaps} с пропусками, ${t.errors} ошибок`}`).join(' · ');
+  const candidates=state.manual_candidates||[];
+- $('manualCandidates').innerHTML=candidates.length?candidates.map(c=>`<tr data-candidate="${c.id}"><td class="mono">${date(c.time)}</td><td>${esc(c.symbol)} <span class="${esc(c.direction)}">${esc(c.direction.toUpperCase())}</span></td><td>${esc(tfLabels[c.timeframe||7]||String(c.timeframe))}</td><td>Архивный кандидат · вход не подтверждён</td><td title="${esc(c.detail||'')}">${deliveryText[c.delivery]||esc(c.delivery)}</td></tr>`).join(''):'<tr><td colspan="5" class="quiet">Кандидатов пока нет</td></tr>';
++ $('manualCandidates').innerHTML=candidates.length?candidates.map(c=>`<tr data-candidate="${c.id}"><td class="mono">${date(c.time)}</td><td>${esc(c.symbol)} <span class="${esc(c.direction)}">${esc(c.direction.toUpperCase())}</span></td><td>${esc(tfLabels[c.timeframe||7]||String(c.timeframe))}</td><td>manual_candidate · вход не подтверждён</td><td title="${esc(c.detail||'')}">${esc(notificationLabel(c))}</td></tr>`).join(''):'<tr><td colspan="5" class="quiet">Кандидатов пока нет</td></tr>';
+  const all=state.signals,rows=all.filter(s=>!state.p3_strict||$('showP3Filtered').checked||p3Info(s).status==='confirmed');
+  $('signalCount').textContent='· '+rows.length+' из '+all.length+' последних · '+(state.p3_strict?'строгий P3':'P3 информационно');
+- $('signals').innerHTML=rows.length?rows.map(s=>{const p=p3Info(s);return `<tr data-signal="${s.id}"><td class="mono">${date(s.time).slice(5)}</td><td>${esc(s.symbol)} <span class="${esc(s.direction)}">${esc(s.direction.toUpperCase())}</span></td><td class="mono">${fmt(s.entry)} / ${fmt(s.stop)} / ${fmt(s.target)}</td><td>${s.rr.toFixed(2)}</td><td title="${esc(p.author_reason)}" style="white-space:normal;min-width:220px"><b class="${p.status==='confirmed'?'long':p.status==='not_confirmed'?'warntext':'quiet'}">${esc(p.label)}</b><br><small>${esc(p.reason)}<br>Эксперимент · не подтверждение авторских правил</small></td><td title="${esc(s.detail)}">${s.delivery==='p3_filtered'?'Скрыт строгим P3':deliveryText[s.delivery]||esc(s.delivery)}</td></tr>`}).join(''):'<tr><td colspan="6" class="quiet" style="white-space:normal;padding:25px">Нет сигналов в выбранном режиме. Экспорт содержит все базовые сигналы, включая не прошедшие строгий P3.</td></tr>';
++ $('signals').innerHTML=rows.length?rows.map(s=>{const p=p3Info(s);return `<tr data-signal="${s.id}"><td class="mono">${date(s.time).slice(5)}</td><td>${esc(s.symbol)} <span class="${esc(s.direction)}">${esc(s.direction.toUpperCase())}</span></td><td class="mono" title="baseline_code_entry: кодовый триггер, не авторская сделка и не исполнение">${fmt(s.entry)} / ${fmt(s.stop)} / ${fmt(s.target)}<br><small>Кодовый триггер · не сделка</small></td><td>${s.rr.toFixed(2)}</td><td title="${esc(p.author_reason)}" style="white-space:normal;min-width:220px"><b class="${p.status==='confirmed'?'long':p.status==='not_confirmed'?'warntext':'quiet'}">${esc(p.label)}</b><br><small>${esc(p.reason)}<br>Эксперимент · не подтверждение авторских правил</small></td><td title="${esc(s.detail)}">${esc(notificationLabel(s))}</td></tr>`}).join(''):'<tr><td colspan="6" class="quiet" style="white-space:normal;padding:25px">Нет сигналов в выбранном режиме. Экспорт содержит все базовые сигналы, включая не прошедшие строгий P3.</td></tr>';
+ }
+ $('showP3Filtered').onchange=()=>{if(state)renderSignals()};
+ $('manualCandidates').onclick=e=>{const row=e.target.closest('[data-candidate]');const c=(state.manual_candidates||[]).find(c=>c.id===Number(row?.dataset.candidate));if(c){selectSymbol(c.symbol);$('signalDetail').classList.remove('hidden');$('signalDetail').textContent='АРХИВНЫЙ КАНДИДАТ '+({7:'7м',15:'15м',60:'1ч',120:'2ч',240:'4ч'}[c.timeframe||7])+' · '+date(c.time)+' UTC\n'+c.symbol+' '+c.direction.toUpperCase()+'\nЗона: '+fmt(c.setup.zone.low)+' — '+fmt(c.setup.zone.high)+'\nЭто не готовый вход. Подтверждение входа не проверялось. График выше сохраняет прежние интервалы и не переключается на таймфрейм кандидата. Текущая ситуация могла измениться.\nВолны сетапа (UTC):\n'+c.setup.points.map((p,i)=>i+': '+date(p.t)+' · '+fmt(p.p)).join('\n')}};
+@@ -150,4 +153,5 @@
+ $('help').onclick=()=>$('helpDialog').showModal();document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());
+ if(location.protocol==='file:'){toast('Откройте START.bat, а не HTML двойным щелчком. Для данных нужен локальный сервер.');$('reason').textContent='Для работы запустите START.bat. HTML подключается к локальному серверу, который собирает свечи и отправляет Telegram.'}else{fetchStatus();setInterval(fetchStatus,4000);setInterval(fetchCharts,6000);setInterval(checkFreshness,1000)}
+ </script>
++<p>Кодовый вход ≠ авторски подтверждённая сделка. Entry — прошлый close, не исполнимая цена. Telegram API ≠ доставка/прочтение/исполнение. <a href="/api/events-export">Все события JSON</a> · <a href="/api/latency-export">Задержки JSON</a></p>
+ </body></html>
+--- a/manual_timeframes.py
++++ b/manual_timeframes.py
+@@ -219,7 +219,7 @@
+             return
+         self.db.execute("UPDATE manual_candidates SET delivery='sending' WHERE id=?", (ident,))
+         self.db.commit()
+-        state, detail, retry = await self.telegram(self.timeframe_candidate_text(data))
++        state, detail, retry = await self.observed_telegram(data, "manual_candidates", ident, self.timeframe_candidate_text(data))
+         if not self.native_delivery_valid(data):
+             state = "sent_revoked" if state == "sent" else "unknown_revoked" if state == "unknown" else "revoked"
+             detail = "Сетап изменился во время отправки; " + detail
+--- /dev/null
++++ b/mtf_snapshot.py
+@@ -0,0 +1,183 @@
++"""Observational exact-call evidence; never a trading/delivery gate.
++
++Only local trusted artifacts are accepted by replay (not a hostile JSON parser).
++No secrets, network, pickle/eval or inferred historic availability. Snapshot rows
++are immutable while retained; bounded eviction is explicit, not replay success.
++"""
++import hashlib
++import json
++import math
++from pathlib import Path
++import platform
++import sqlite3
++from types import SimpleNamespace
++import mtf_liquidity
++
++SCHEMA = 'mtf-assessment-exact-call-v1'
++MAX_ROWS = 256
++MAX_PAYLOAD_BYTES = 2097152  # 2 MiB; logical JSON bound, not SQLite/WAL bound
++_CONSTANTS = ('TIMEFRAMES', 'LEFT', 'RIGHT', 'ATR_PERIOD', 'MAX_POOLS', 'CLOSE_GRACE_MS')
++
++
++def pack(value):
++    if isinstance(value, float) and not math.isfinite(value):
++        return {'$float': 'nan' if math.isnan(value) else 'inf' if value > 0 else '-inf'}
++    if isinstance(value, dict):
++        return {str(k): pack(v) for k, v in value.items()}
++    if isinstance(value, (list, tuple)):
++        return [pack(v) for v in value]
++    return value
++
++
++def unpack(value):
++    if isinstance(value, dict):
++        if set(value) == {'$float'}:
++            return float(value['$float'])
++        return {k: unpack(v) for k, v in value.items()}
++    if isinstance(value, list):
++        return [unpack(v) for v in value]
++    return value
++
++
++def canonical(value):
++    return json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=False, allow_nan=False)
++
++
++def digest(value):
++    return hashlib.sha256(canonical(value).encode()).hexdigest()
++
++
++def algorithm_identity():
++    return {'module_sha256': hashlib.sha256(Path(mtf_liquidity.__file__).read_bytes()).hexdigest(),
++            'constants': pack({k: getattr(mtf_liquidity, k) for k in _CONSTANTS})}
++
++
++def capture(histories, price, direction, as_of, recent_bars, *, reference, acquisition,
++            recent_sources, captured_at):
++    """Detach exact arguments synchronously BEFORE executor scheduling.
++
++    Preserve all native/recent order, invalid and future bars: algorithm owns
++    filtering. Only participating t/o/h/l/c are used by unchanged formula; v is
++    irrelevant. Recent durations/sources are caller evidence, never inferred.
++    """
++    if any(type(tf) is not int for tf in histories):
++        raise ValueError('integer timeframe keys required')
++    if len(recent_sources) != len(recent_bars):
++        raise ValueError('recent source metadata mismatch')
++    def bar(b): return {k: getattr(b, k) for k in ('t', 'o', 'h', 'l', 'c')}
++    inputs = pack({'histories': {str(tf): [bar(b) for b in bars] for tf, bars in histories.items()},
++                   'price': price, 'direction': direction, 'as_of': as_of,
++                   'recent_bars': [bar(b) for b in recent_bars]})
++    # Canonical round trip freezes nested metadata too (no cache references).
++    identity = json.loads(canonical({'schema': SCHEMA, 'algorithm': algorithm_identity(),
++        'inputs': inputs, 'reference': pack(reference), 'acquisition': pack(acquisition),
++        'recent_sources': pack(recent_sources), 'captured_at': captured_at,
++        'clock_basis': 'corrected_estimate_or_local_if_unsynced',
++        'availability_claim': 'observed_at_assessment_not_proven_available_at_detection',
++        'runtime': {'python': platform.python_version(), 'implementation': platform.python_implementation()}}))
++    return {**identity, 'input_sha256': digest(identity)}
++
++
++def call_arguments(snapshot):
++    """Fresh detached objects for the actual formula, never mutable caches."""
++    p = unpack(snapshot['inputs'])
++    return ({int(tf): [SimpleNamespace(**b) for b in bars] for tf, bars in p['histories'].items()},
++            p['price'], p['direction'], p['as_of'],
++            [SimpleNamespace(**b) for b in p['recent_bars']])
++
++
++def assessment(snapshot, result, outcome, *, completed_at, partial=None):
++    """Operational failures have no exact formula call/replay claim."""
++    body = {'schema': SCHEMA, 'snapshot': snapshot, 'result': pack(result), 'outcome': outcome,
++            'completed_at': completed_at, 'partial_acquisition': pack(partial) if partial else None}
++    return {**body, 'assessment_sha256': digest(body)}
++
++
++def verify(evidence):
++    if evidence.get('schema') != SCHEMA:
++        raise ValueError('unsupported assessment schema')
++    if digest({k: v for k, v in evidence.items() if k != 'assessment_sha256'}) != evidence.get('assessment_sha256'):
++        raise ValueError('assessment integrity mismatch')
++    snap = evidence.get('snapshot')
++    if snap is not None:
++        if snap.get('schema') != SCHEMA or digest({k: v for k, v in snap.items() if k != 'input_sha256'}) != snap.get('input_sha256'):
++            raise ValueError('input integrity mismatch')
++    return evidence
++
++
++def replay(evidence):
++    verify(evidence)
++    if evidence['outcome'] != 'calculated' or evidence['snapshot'] is None:
++        raise ValueError('operational outcome has no reproducible formula result')
++    if evidence['snapshot']['algorithm'] != algorithm_identity():
++        raise ValueError('algorithm identity mismatch')
++    result = mtf_liquidity.analyze_liquidity(*call_arguments(evidence['snapshot']))
++    if pack(result) != evidence['result']:
++        raise ValueError('replay result mismatch')
++    return result
++
++
++def init_schema(db):
++    """Additive, idempotent migration; no legacy payload reconstruction."""
++    db.executescript('''
++      CREATE TABLE IF NOT EXISTS mtf_assessment_inputs(
++        seq INTEGER PRIMARY KEY, table_name TEXT NOT NULL, record_id INTEGER NOT NULL,
++        assessment_sha256 TEXT NOT NULL, payload TEXT NOT NULL,
++        UNIQUE(table_name,record_id));
++      CREATE TRIGGER IF NOT EXISTS mtf_assessment_no_update BEFORE UPDATE ON mtf_assessment_inputs
++      BEGIN SELECT RAISE(ABORT,'immutable MTF assessment'); END;
++    ''')
++    for table in ('signals', 'manual_candidates'):
++        db.executescript(f'''
++          CREATE TRIGGER IF NOT EXISTS {table}_mtf_assessment_delete AFTER DELETE ON {table}
++          BEGIN DELETE FROM mtf_assessment_inputs WHERE table_name='{table}' AND record_id=OLD.id; END;
++        ''')
++
++
++def persist(db, table, ident, data, evidence):
++    """One transaction for result/reference/evidence/eviction; no inner commit.
++
++    Existing row cannot be overwritten, even with a different hash. Caller must
++    commit only after success; savepoint rolls back injected failures cleanly.
++    Oversize keeps result+hash but explicitly stores no replayable inputs.
++    """
++    if table not in ('signals', 'manual_candidates'):
++        raise ValueError('event table')
++    verify(evidence)
++    encoded = canonical(evidence)
++    retained = len(encoded.encode()) <= MAX_PAYLOAD_BYTES
++    new = dict(data)
++    new['mtf_assessment'] = {'schema': SCHEMA, 'assessment_sha256': evidence['assessment_sha256'],
++        'input_sha256': (evidence['snapshot'] or {}).get('input_sha256'),
++        'outcome': evidence['outcome'],
++        'capture': 'stored_subject_to_retention' if retained else 'not_stored_size_limit',
++        'retention': {'max_rows': MAX_ROWS, 'max_payload_bytes': MAX_PAYLOAD_BYTES}}
++    own_transaction = not db.in_transaction
++    if own_transaction:
++        db.execute('BEGIN')
++    db.execute('SAVEPOINT mtf_evidence')
++    try:
++        # Do not create orphan evidence if a parent disappeared in a test/tool.
++        if not db.execute(f'SELECT 1 FROM {table} WHERE id=?', (ident,)).fetchone():
++            raise ValueError('assessment parent missing')
++        if db.execute('SELECT 1 FROM mtf_assessment_inputs WHERE table_name=? AND record_id=?', (table,ident)).fetchone():
++            raise ValueError('assessment already persisted')
++        if retained:
++            db.execute('INSERT INTO mtf_assessment_inputs(table_name,record_id,assessment_sha256,payload) VALUES(?,?,?,?)',
++                       (table,ident,evidence['assessment_sha256'],encoded))
++        db.execute(f'UPDATE {table} SET payload=? WHERE id=?',
++                   (json.dumps(new, ensure_ascii=False), ident))
++        db.execute('DELETE FROM mtf_assessment_inputs WHERE seq NOT IN (SELECT seq FROM mtf_assessment_inputs ORDER BY seq DESC LIMIT ?)', (MAX_ROWS,))
++        db.execute('RELEASE mtf_evidence')
++    except BaseException:
++        db.execute('ROLLBACK TO mtf_evidence')
++        db.execute('RELEASE mtf_evidence')
++        if own_transaction:
++            db.rollback()
++        raise
++    return new
++
++
++def export_rows(db):
++    return [{'table': t, 'record_id': ident, 'evidence': json.loads(payload)}
++            for t,ident,payload in db.execute('SELECT table_name,record_id,payload FROM mtf_assessment_inputs ORDER BY seq')]
+--- /dev/null
++++ b/run_offline_tests.py
+@@ -0,0 +1,34 @@
++"""Deny non-loopback networking for unittest runs. Not application code."""
++import ipaddress
++import socket
++import sys
++import unittest
++
++original_connect = socket.socket.connect
++original_connect_ex = socket.socket.connect_ex
++original_resolve = socket.getaddrinfo
++
++def allowed(address):
++    if not isinstance(address, tuple): return True  # local AF_UNIX/socketpair
++    host = address[0]
++    if host == 'localhost': return True
++    try: return ipaddress.ip_address(host).is_loopback
++    except ValueError: return False
++
++def connect(self, address):
++    if not allowed(address): raise AssertionError('offline suite blocked non-loopback socket')
++    return original_connect(self,address)
++
++def connect_ex(self, address):
++    if not allowed(address): raise AssertionError('offline suite blocked non-loopback socket')
++    return original_connect_ex(self,address)
++
++def resolve(host,*args,**kwargs):
++    if host is not None and not allowed((host,)): raise AssertionError('offline suite blocked external DNS')
++    return original_resolve(host,*args,**kwargs)
++
++socket.socket.connect = connect
++socket.socket.connect_ex = connect_ex
++socket.getaddrinfo = resolve
++result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.discover('.', pattern=sys.argv[1] if len(sys.argv)>1 else 'test*.py'))
++sys.exit(not result.wasSuccessful())
+--- /dev/null
++++ b/scan_observation.py
+@@ -0,0 +1,117 @@
++"""Bounded process-local telemetry. Never decides eligibility or sends messages.
++No market requests, SQLite writes, background tasks or raw-input replay storage.
++"""
++from collections import Counter, OrderedDict, deque
++import hashlib
++import json
++import time
++
++
++class ScanObservation:
++    def __init__(self, capacity=4096, attempt_capacity=256):
++        self.capacity = capacity
++        self.rows = OrderedDict()
++        self.last = {}
++        self.generations = Counter()
++        self.totals = Counter()
++        self.attempts = deque(maxlen=attempt_capacity)
++        self.attempt_capacity = attempt_capacity
++
++    def reset(self, symbol):
++        if symbol not in self.generations and len(self.generations) >= self.capacity:
++            self.totals["generation_capacity_failures"] += 1
++            raise RuntimeError("symbol generation capacity exceeded")
++        self.generations[symbol] += 1
++        for row in self.rows.values():
++            if row['symbol'] == symbol and row['outcome'] in ('scheduled', 'started', 'computed'):
++                row['outcome'] = 'generation_ended'
++                self.totals['generation_ended'] += 1
++        # No unbounded per-symbol history after a reset.
++        self.last = {k: v for k, v in self.last.items() if k[0] != symbol}
++
++    def register(self, symbol, bars, rules, boundary, run_id, now):
++        rule_hash = hashlib.sha256(json.dumps(rules, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
++        scope = (symbol, self.generations[symbol], boundary, rule_hash)
++        eligible = [c for c in bars if c.t >= boundary and c.t+15000 <= now]
++        if not eligible:
++            return None
++        last = self.last.get(scope)
++        # First observation establishes a baseline, never invents past coverage.
++        new = [eligible[-1]] if last is None else [c for c in eligible if c.t > last]
++        if last is not None and new and new[0].t > last+15000:
++            self.totals["observed_time_gaps_unknown_closes"] += 1
++        if len(new) > self.capacity:
++            self.totals['unretained_new_prefixes'] += len(new)-self.capacity
++            new = new[-self.capacity:]
++        for c in new:
++            key = (run_id, *scope, c.t+15000)
++            if key not in self.rows:
++                self.rows[key] = dict(identity=list(key), symbol=symbol, bar_close_at=c.t+15000,
++                    stream_generation=scope[1], boundary=boundary, rules_hash=rule_hash,
++                    outcome='scheduled', evaluated=False, attempts=0, discard_reasons=[],
++                    scheduled_at=now, scheduled_monotonic=time.monotonic())
++                self.totals['expected_observed'] += 1
++        self.last[scope] = eligible[-1].t
++        # Bound auxiliary maps as well as records (rule edits / symbol churn).
++        while len(self.last) > self.capacity:
++            del self.last[next(iter(self.last))]
++            self.totals['scope_evictions'] += 1
++        latest_key = (run_id, *scope, eligible[-1].t+15000)
++        for key, row in self.rows.items():
++            if key[0:5] == latest_key[0:5] and row['bar_close_at'] < latest_key[-1] and row['outcome'] == 'scheduled':
++                row['outcome'] = 'superseded_before_start'
++                self.totals['superseded_before_start'] += 1
++        while len(self.rows) > self.capacity:
++            _, old = self.rows.popitem(last=False)
++            self.totals['evicted_records'] += 1
++            if old['outcome'] in ('scheduled', 'started', 'computed'):
++                self.totals['evicted_pending'] += 1
++        return latest_key
++
++    def mark(self, key, outcome, now, reasons=None, positive=None):
++        row = self.rows.get(key)
++        if row is None:
++            self.totals['unmatched_updates'] += 1
++            return
++        row['outcome'] = outcome
++        row['updated_at'] = now
++        self.totals[outcome] += 1
++        if outcome == 'started':
++            row['attempts'] += 1
++            row['last_start_age_ms'] = now-row['bar_close_at']
++            row['last_schedule_to_start_ms'] = max(0, (time.monotonic()-row['scheduled_monotonic'])*1000)
++        if outcome == 'computed':
++            row['evaluated'] = True
++            row['last_computed_positive'] = positive
++        if reasons:
++            row['discard_reasons'] = sorted(set(reasons))
++
++    def actionability(self, data, bars, now):
++        after = [c for c in bars if c.t >= data['time'] and c.t+15000 <= now]
++        closed = [c for c in bars if c.t+15000 <= now]
++        long = data['direction'] == 'long'
++        stop_seen = any(c.l <= data['stop'] if long else c.h >= data['stop'] for c in after)
++        target_seen = any(c.h >= data['target'] if long else c.l <= data['target'] for c in after)
++        if len(self.attempts) == self.attempt_capacity:
++            self.totals['actionability_evictions'] += 1
++        self.attempts.append(dict(symbol=data['symbol'], setup_id=data['setup_id'], at=now,
++            trigger_close_at=data['time'], trigger_age_ms=now-data['time'],
++            latest_closed_reference=closed[-1].c if closed else None,
++            latest_closed_at=closed[-1].t+15000 if closed else None,
++            observed_post_trigger_bars=len(after),
++            stop_traversed_in_observed_closed_bars=True if stop_seen else None,
++            target_traversed_in_observed_closed_bars=True if target_seen else None,
++            semantics='observed closed OHLC only; null means unknown, never actionable/fill; no rejection'))
++
++    def snapshot(self):
++        rows = [{k:v for k,v in r.items() if k != 'scheduled_monotonic'} for r in self.rows.values()]
++        return dict(version='scan-observation-v1', storage='bounded_process_local_not_persisted',
++            capacity=self.capacity, cumulative=dict(self.totals), retained=len(rows),
++            outcomes=dict(Counter(r['outcome'] for r in rows)),
++            evaluated_retained=sum(r['evaluated'] for r in rows), rows=rows,
++            actionability_attempts=list(self.attempts),
++            limits=['Expected universe starts at first observed latest prefix per scope, then observed newer closed bars at scheduling/start; not all exchange closes.',
++                    'No causal replay, no recall/precision; computed positive is not persisted baseline or author entry.',
++                    'Outcomes are latest attempt per identity; cumulative stage counters are attempts, not unique identity denominators.',
++                    'Restart clears telemetry; eviction/scope loss counters limit coverage claims; no claim of full history.',
++                    'Actionability uses only retained completed OHLC, not ticks, executable quote, fill or new filter.'])
+--- a/server.py
++++ b/server.py
+@@ -2,6 +2,7 @@
+ import argparse
+ import asyncio
+ from collections import Counter, deque
++from contextvars import ContextVar
+ from contextlib import suppress
+ import copy
+ import json
+@@ -26,6 +27,9 @@
+ from wave_context import enrich_timeframes
+ from manual_timeframes import ManualTimeframes, TF_LABELS, validate_timeframes
+ from mtf_liquidity import CLOSE_GRACE_MS, analyze_liquidity, format_liquidity
++import mtf_snapshot
++from scan_observation import ScanObservation
++from event_contract import freeze, project, code_hash, digest, percentiles, SCHEMA_VERSION
+ 
+ ROOT = Path(__file__).resolve().parent
+ DATA = ROOT / "data"
+@@ -37,6 +41,7 @@
+ STREAM = "wss://stream.bybit.com/v5/public/linear"
+ SUBSCRIPTION_ACK_TIMEOUT = 15
+ TELEGRAM_SEND_INTERVAL = 0.25
++TELEGRAM_OBSERVATION = ContextVar("telegram_observation", default=None)
+ VERSION = "1.3.4-manual-mtf-liquidity-alerts"
+ CONTINUITY_HISTORY_LIMIT = 20000
+ CONTINUITY_EXPORT_LIMIT = 2000
+@@ -94,6 +99,7 @@
+         self.save_config()
+         self.db = sqlite3.connect(self.data_dir / "scanner.sqlite3")
+         self.db.execute("PRAGMA busy_timeout=5000")
++        self.db.create_function("observation_now", 0, lambda: self.now() if hasattr(self, "offset") else int(time.time()*1000))
+         self.db.executescript("""
+           CREATE TABLE IF NOT EXISTS candles(
+             symbol TEXT, tf INTEGER, t INTEGER, o REAL,h REAL,l REAL,c REAL,v REAL,
+@@ -113,9 +119,32 @@
+             kind TEXT NOT NULL, symbol TEXT, cause TEXT NOT NULL,
+             start_t INTEGER, end_t INTEGER, boundary INTEGER, count INTEGER NOT NULL);
+         """)
++        self.db.execute("CREATE TABLE IF NOT EXISTS observation_journal(id INTEGER PRIMARY KEY, table_name TEXT, record_id INTEGER, kind TEXT, at INTEGER, payload TEXT)")
++        self.db.execute("CREATE TABLE IF NOT EXISTS observation_inputs(table_name TEXT, record_id INTEGER, payload TEXT, PRIMARY KEY(table_name,record_id))")
++        for table in ("signals", "manual_candidates"):
++            self.db.executescript(f"""
++            CREATE TRIGGER IF NOT EXISTS {table}_observed_delete AFTER DELETE ON {table}
++            BEGIN DELETE FROM observation_journal WHERE table_name='{table}' AND record_id=OLD.id;
++                  DELETE FROM observation_inputs WHERE table_name='{table}' AND record_id=OLD.id; END;
++            CREATE TRIGGER IF NOT EXISTS {table}_observed_insert AFTER INSERT ON {table}
++            BEGIN INSERT INTO observation_journal(table_name,record_id,kind,at,payload)
++            VALUES('{table}',NEW.id,'record_created',observation_now(),
++                json_object('state',NEW.delivery,'clock','corrected_estimate_or_local_if_unsynced',
++                    'queue_depth_signals',(SELECT count(*) FROM signals WHERE delivery='pending'),
++                    'queue_depth_candidates',(SELECT count(*) FROM manual_candidates WHERE delivery='pending'))); END;
++            CREATE TRIGGER IF NOT EXISTS {table}_observed_status AFTER UPDATE OF delivery ON {table}
++            WHEN OLD.delivery != NEW.delivery
++            BEGIN INSERT INTO observation_journal(table_name,record_id,kind,at,payload)
++            VALUES('{table}',NEW.id,'notification_transition',observation_now(),
++                json_object('previous',OLD.delivery,'current',NEW.delivery,'detail',NEW.detail,
++                    'clock','corrected_estimate_or_local_if_unsynced')); END;
++            """)
++        mtf_snapshot.init_schema(self.db)
+         self.db.execute("UPDATE signals SET delivery='unknown',detail='Процесс завершился во время отправки' WHERE delivery='sending'")
+         self.db.execute("UPDATE manual_candidates SET delivery='unknown',detail='Процесс завершился во время отправки' WHERE delivery='sending'")
+         self.db.commit()
++        self.market_observations = {}
++        self.implementation_hash = code_hash()
+         self.init_timeframes()
+         self.session = None
+         self.csrf = secrets.token_urlsafe(32)
+@@ -172,8 +201,172 @@
+         self.journal_continuity("run_started")
+         self.db.commit()
+ 
++    def observe(self, table, ident, kind, **values):
++        self.db.execute("INSERT INTO observation_journal(table_name,record_id,kind,at,payload) VALUES(?,?,?,?,?)",
++                        (table, ident, kind, self.now(), json.dumps(values, ensure_ascii=False)))
++        self.db.commit()
++
++    def freeze_event(self, data, candidate, symbol, delivery, timeframe=7):
++        table = "manual_candidates" if candidate else "signals"
++        if self.db.execute(f"SELECT 1 FROM {table} WHERE symbol=? AND setup_id=?", (symbol, data["setup_id"])).fetchone():
++            return None
++        bars = (self.minutes.get(symbol, []) if timeframe == 7
++                else self.mtf_bars.get((symbol, timeframe), []))
++        prefix = {"setup_bars": [c.json() for c in bars],
++                  "bars15": [] if candidate else [c.json() for c in self.seconds.get(symbol, [])
++                      if c.t >= self.allowed_from.get(symbol, 0)]}
++        freeze(data, candidate, self.now(), self.market_observations.get(symbol),
++               digest(prefix), delivery == "pending", self.implementation_hash)
++        if candidate:
++            data["trigger_evidence"] = {"scope": "setup_only_no_entry_trigger",
++                "setup": copy.deepcopy(data["setup"]), "timeframe_m": timeframe,
++                "reason_codes": ["setup_detected", "entry_not_evaluated"]}
++            if bars:
++                reference = aggregate(bars, 7, data["rules"]["anchor_7m"]) if timeframe == 7 else bars
++                data["observed_times"]["bar_close_at"] = reference[-1].t + timeframe*60000 if reference else None
++        setup_bars = aggregate(bars, 7, data["rules"]["anchor_7m"]) if timeframe == 7 else bars
++        data["setup_timeframe_m"] = timeframe
++        data["setup_last_complete_bar_close_at"] = (setup_bars[-1].t + timeframe*60000 if setup_bars else None)
++        if candidate:
++            reference_bar = bars[-1] if bars else None
++            ref_tf = 1 if timeframe == 7 else timeframe
++            data["mtf_reference"] = {"price": data.get("mtf_reference_price"), "timeframe_m": ref_tf,
++                "bar_open_at": reference_bar.t if reference_bar else None,
++                "bar_close_at": reference_bar.t + ref_tf*60000 if reference_bar else None,
++                "basis": "last_closed_1m_at_detection" if timeframe == 7 else "last_closed_native_at_detection",
++                "captured_at": self.now()}
++        else:
++            data["mtf_reference"] = {"price": data.get("entry"), "timeframe_m": 0.25,
++                "bar_open_at": data.get("bar_time"), "bar_close_at": data.get("time"),
++                "basis": "closed_15s_confirmation_not_executable", "captured_at": self.now()}
++        return prefix
++
++    def records(self, table, limit=None):
++        if table not in ("signals", "manual_candidates"):
++            raise ValueError("event table")
++        query = f"SELECT id,payload,delivery,detail FROM {table} ORDER BY id" + (" DESC LIMIT ?" if limit else "")
++        rows = [project(json.loads(payload), table, ident, delivery, detail)
++                for ident, payload, delivery, detail in self.db.execute(query, (limit,) if limit else ())]
++        for row in rows:
++            ref = row.get("mtf_assessment")
++            row["mtf_evidence_availability"] = ("retained" if ref and self.db.execute(
++                "SELECT 1 FROM mtf_assessment_inputs WHERE table_name=? AND record_id=? AND assessment_sha256=?",
++                (table,row["id"],ref["assessment_sha256"])).fetchone() else
++                ref["capture"] if ref and ref["capture"].startswith("not_stored_") else
++                "not_retained" if ref else "legacy_or_not_assessed_unknown")
++            ack = self.db.execute("SELECT at,payload FROM observation_journal WHERE table_name=? AND record_id=? AND kind='send_finished' ORDER BY id DESC", (table,row["id"])).fetchall()
++            accepted = next(((at,json.loads(v)) for at,v in ack if json.loads(v).get("state") == "sent"), None)
++            row["notification"]["last_attempt"] = ({"observed_at": ack[0][0], **json.loads(ack[0][1])} if ack else None)
++            row["notification"]["lifecycle_status"] = row["notification"]["status"]
++            row["notification"]["telegram_ack_at"] = accepted[1].get("telegram_ack_at") if accepted else None
++            row["notification"]["api_acceptance"] = ("accepted" if accepted or row["delivery"] in ("sent","sent_revoked") else "unknown")
++            row["notification"]["acceptance_provenance"] = ("durable_attempt_journal" if accepted else "legacy_delivery_state" if row["delivery"] in ("sent","sent_revoked") else "unknown")
++            if accepted:
++                row["notification"]["status"] = "api_accepted_revoked" if "revoked" in row["delivery"] else "api_accepted"
++        return rows
++
++    async def observed_telegram(self, data, table, ident, text):
++        started = time.monotonic_ns()
++        at = self.now()
++        queue = {t: self.db.execute(f"SELECT count(*) FROM {t} WHERE delivery='pending'").fetchone()[0]
++                 for t in ("signals", "manual_candidates")}
++        self.observe(table, ident, "send_started", send_started=at, queue_depth=queue)
++        transport = {}
++        token = TELEGRAM_OBSERVATION.set(transport)
++        try:
++            state, detail, retry = await self.telegram(text)
++        except BaseException:
++            self.observe(table, ident, "send_interrupted", transport=transport, duration_ms=(time.monotonic_ns()-started)/1e6)
++            raise
++        finally:
++            TELEGRAM_OBSERVATION.reset(token)
++        self.observe(table, ident, "send_finished", state=state,
++                     outcome=transport.get("outcome", "override_result_uninstrumented"), retry_after_s=retry,
++                     telegram_ack_at=transport.get("telegram_ack_at", self.now() if state == "sent" else None),
++                     transport=transport, duration_ms=(time.monotonic_ns()-started)/1e6)
++        return state, detail, retry
++
++    def scan_observe(self, action, symbol=None, key=None, reasons=None, positive=None, data=None):
++        """Best-effort diagnostics only: never change eligibility/queue/delivery."""
++        try:
++            if not hasattr(self, "scan_observation"):
++                self.scan_observation = ScanObservation()
++            observation = self.scan_observation
++            if action == "snapshot":
++                report = observation.snapshot()
++                report["instrumentation_errors"] = getattr(self, "scan_observation_errors", 0)
++                return report
++            if action == "reset":
++                observation.reset(symbol)
++            elif action in ("schedule", "start"):
++                key = observation.register(symbol, self.seconds.get(symbol, []), self.config["rules"],
++                    self.allowed_from.get(symbol, 0), self.run_id, self.now())
++                if action == "start" and key is not None:
++                    observation.mark(key, "started", self.now())
++                    if not hasattr(self, "scan_observation_active"):
++                        self.scan_observation_active = {}
++                    self.scan_observation_active[symbol] = key
++                return key
++            elif action == "actionability":
++                observation.actionability(data, self.seconds.get(data["symbol"], []), self.now())
++            else:
++                if key is None and action in ("error", "cancelled"):
++                    key = getattr(self, "scan_observation_active", {}).get(symbol)
++                if key is not None:
++                    observation.mark(key, action, self.now(), reasons, positive)
++                if action in ("guard_blocked", "discarded_after_compute", "accepted_current", "error", "cancelled"):
++                    active = getattr(self, "scan_observation_active", {})
++                    for active_symbol in list(active):
++                        if active[active_symbol] == key:
++                            del active[active_symbol]
++        except Exception:
++            self.scan_observation_errors = getattr(self, "scan_observation_errors", 0)+1
++            if action == "snapshot":
++                return {"unavailable": True, "instrumentation_errors": self.scan_observation_errors}
++        return None
++
++    def latency_report(self):
++        events = self.records("signals") + self.records("manual_candidates")
++        journal = [{"id": i, "table": t, "record_id": r, "kind": k, "at": at, **json.loads(v)}
++                   for i,t,r,k,at,v in self.db.execute("SELECT * FROM observation_journal ORDER BY id")]
++        close_detect, queue_send, sends, enrich = [], [], [], []
++        lookup = {( "manual_candidates" if e["event_type"] == "manual_candidate" else "signals", e["id"]): e for e in events}
++        invalid = 0
++        def add(dest, value):
++            nonlocal invalid
++            if value >= 0: dest.append(value)
++            else: invalid += 1
++        for e in events:
++            times = e["observed_times"]
++            if e["event_type"] == "baseline_code_entry" and times.get("bar_close_at") is not None and times.get("detected_at") is not None:
++                add(close_detect, times["detected_at"]-times["bar_close_at"])
++        for j in journal:
++            if j["kind"] == "send_finished": sends.append(j["duration_ms"])
++            if j["kind"] == "enrichment_finished": enrich.append(j["duration_ms"])
++            if j["kind"] == "send_started":
++                e = lookup.get((j["table"],j["record_id"]), {})
++                enqueued = e.get("observed_times",{}).get("enqueued_at")
++                if enqueued is not None: add(queue_send, j["at"]-enqueued)
++        return {"schema_version": SCHEMA_VERSION, "events": events, "journal": journal,
++            "scan_accounting": self.scan_observe("snapshot"),
++            "summary": {"event_counts": dict(Counter(e["event_type"] for e in events)),
++                        "baseline_bar_close_to_detection": percentiles(close_detect), "queue_to_attempt": percentiles(queue_send),
++                        "attempt_duration": percentiles(sends), "enrichment_duration": percentiles(enrich),
++                        "api_request_duration": percentiles([j["transport"]["request_duration_ms"] for j in journal
++                            if j["kind"] == "send_finished" and "request_duration_ms" in j.get("transport", {})]),
++                        "notification_states": dict(Counter(e["notification"]["status"] for e in events)),
++                        "attempt_outcomes": dict(Counter(j["outcome"] for j in journal if j["kind"] == "send_finished")),
++                        "negative_wall_clock_deltas_excluded": invalid},
++            "limits": ["Offline/synthetic samples are not live latency estimates.",
++                "Wall times are corrected exchange-clock estimates in UTC ms; durations use process monotonic clock.",
++                "Latest market message is not proven causal to a bar/trigger; exact exchange_event_at/received_at remain null.",
++                "API acceptance is not human delivery, reading or fill; no bid/ask/depth or executable price.",
++                "Queue-to-attempt includes enrichment and retries; not pure scheduler wait."]}
++
+     def journal_continuity(self, kind, symbol=None, cause="unspecified",
+                            start_t=None, end_t=None, boundary=None, count=0):
++        if kind == "stream_reset":
++            self.scan_observe("reset", symbol)
+         """Only structured allowlisted fields; never copy logs or settings."""
+         if kind not in CONTINUITY_KINDS or cause not in CONTINUITY_CAUSES:
+             raise ValueError("continuity code")
+@@ -672,6 +865,7 @@
+                             if message.type in (aiohttp.WSMsgType.ERROR, aiohttp.WSMsgType.CLOSED):
+                                 break
+                             continue
++                        received_at = self.now()
+                         payload = json.loads(message.data)
+                         shard["last"] = time.monotonic()
+                         if payload.get("op") in ("subscribe", "unsubscribe"):
+@@ -689,6 +883,9 @@
+                         # retired-symbol memory or accept a not-yet-confirmed subscription.
+                         if symbol not in active or symbol not in symbols:
+                             continue
++                        self.market_observations[symbol] = {"received_at": received_at,
++                            "exchange_event_at": payload.get("ts"), "topic": topic,
++                            "clock": "corrected_exchange_clock_estimate_utc_ms"}
+                         if topic.startswith("publicTrade."):
+                             for trade in payload.get("data", []):
+                                 if trade.get("s") != symbol:
+@@ -842,8 +1039,11 @@
+             delivery = "pending" if self.config["telegram_enabled"] else "off"
+             if not result["p3_eligible_at_detection"]:
+                 delivery = "p3_filtered"
++            inputs = self.freeze_event(result, False, symbol, delivery)
+             cursor = self.db.execute("INSERT OR IGNORE INTO signals(symbol,setup_id,t,payload,delivery) VALUES(?,?,?,?,?)",
+                 (symbol, result["setup_id"], result["time"], json.dumps(result, ensure_ascii=False), delivery))
++            if cursor.rowcount:
++                self.db.execute("INSERT INTO observation_inputs VALUES(?,?,?)", ("signals", cursor.lastrowid, json.dumps(inputs)))
+             self.db.commit()
+             if cursor.rowcount:
+                 self.event(f'{symbol}: {result["direction"].upper()}, подтверждённый пробой 15с')
+@@ -865,9 +1065,12 @@
+                      else self.mtf_bars.get((symbol, timeframe), []))
+         payload["mtf_reference_price"] = reference[-1].c if reference else None
+         delivery = "pending" if self.config["telegram_enabled"] else "off"
++        inputs = self.freeze_event(payload, True, symbol, delivery, timeframe)
+         cursor = self.db.execute(
+             "INSERT OR IGNORE INTO manual_candidates(symbol,setup_id,t,payload,delivery) VALUES(?,?,?,?,?)",
+             (symbol, setup["id"], now, json.dumps(payload, ensure_ascii=False), delivery))
++        if cursor.rowcount:
++            self.db.execute("INSERT INTO observation_inputs VALUES(?,?,?)", ("manual_candidates", cursor.lastrowid, json.dumps(inputs)))
+         self.db.commit()
+         if cursor.rowcount:
+             self.event(f'{symbol}: {setup["direction"].upper()}, кандидат {TF_LABELS[timeframe]} для ручной проверки; вход не подтверждён')
+@@ -885,11 +1088,13 @@
+         return (key, setup, setup_reason), (setup, setup_reason, result, entry_reason)
+ 
+     async def evaluate_async(self, symbol):
++        observation_key = self.scan_observe("start", symbol)
+         # Cheap guards stay on the event loop. Indicator calculations do not.
+         if (not self.config["scan_enabled"] or symbol not in self.ready
+                 or symbol in self.history_pending
+                 or symbol in getattr(self, "candle_pending", {}) or not self.synchronized()):
+             self.evaluate(symbol)
++            self.scan_observe("guard_blocked", key=observation_key)
+             return
+         minutes = list(self.minutes.get(symbol, []))
+         boundary = self.allowed_from.get(symbol, 0)
+@@ -899,10 +1104,12 @@
+                 or not 0 <= now-(minutes[-1].t+60000) <= 90000
+                 or not 0 <= now-(bars15[-1].t+15000) <= 20000):
+             self.evaluate(symbol)
++            self.scan_observe("guard_blocked", key=observation_key)
+             return
+         rules = copy.deepcopy(self.config["rules"])
+         cached, analysis = await asyncio.to_thread(self.calculate_snapshot, minutes, bars15, rules,
+                                                    self.async_setup_cache.get(symbol))
++        self.scan_observe("computed", key=observation_key, positive=analysis[2] is not None)
+         # Reconnects, repairs, rule changes and newer closed bars invalidate work
+         # in flight. Never persist a signal calculated against a stale snapshot.
+         current_minutes = self.minutes.get(symbol, [])
+@@ -911,14 +1118,23 @@
+         if (symbol not in self.symbols or self.allowed_from.get(symbol, 0) != boundary
+                 or self.config["rules"] != rules or current_minutes != minutes
+                 or current_seconds != bars15):
++            reasons = [name for name, changed in (
++                ("symbol_removed", symbol not in self.symbols),
++                ("stream_generation", self.allowed_from.get(symbol, 0) != boundary),
++                ("rules_change", self.config["rules"] != rules),
++                ("minute_update", current_minutes != minutes),
++                ("newer_seconds_or_repair", current_seconds != bars15)) if changed]
++            self.scan_observe("discarded_after_compute", key=observation_key, reasons=reasons)
+             self.reason(symbol, "Данные обновились во время расчёта: назначен повторный проход")
+             if symbol in self.symbols and self.config["scan_enabled"]:
+                 self.queue_symbol(symbol)
+             return
+         self.async_setup_cache[symbol] = cached
+         self.evaluate(symbol, analysis)
++        self.scan_observe("accepted_current", key=observation_key)
+ 
+     def queue_symbol(self, symbol):
++        self.scan_observe("schedule", symbol)
+         if symbol not in self.scan_queued:
+             self.scan_queued.add(symbol)
+             self.scan_queue.put_nowait(symbol)
+@@ -935,8 +1151,10 @@
+                 if symbol in self.symbols:
+                     await self.evaluate_async(symbol)
+             except asyncio.CancelledError:
++                self.scan_observe("cancelled", symbol)
+                 raise
+             except Exception as exc:
++                self.scan_observe("error", symbol)
+                 self.reason(symbol, "Ошибка расчёта: см. журнал диагностики")
+                 self.runtime_error(f"Расчёт {symbol}", exc)
+             finally:
+@@ -1037,8 +1255,14 @@
+ 
+     async def telegram(self, text):
+         token, chat = self.config["telegram_token"], self.config["telegram_chat_id"]
++        observation = TELEGRAM_OBSERVATION.get()
++        def observed(**values):
++            if observation is not None:
++                observation.update(values)
+         if not token or not chat:
++            observed(outcome="local_configuration_error", request_started_at=None, response_observed_at=None)
+             return "failed", "Укажите bot token и chat_id в настройках", 0
++        request_mono = None
+         try:
+             proxy = self.config.get("telegram_proxy", "")
+             proxy_args = {}
+@@ -1047,20 +1271,41 @@
+                 proxy_args["proxy"] = str(url.with_user(None))
+                 if url.user is not None:
+                     proxy_args["proxy_auth"] = aiohttp.BasicAuth(url.user, url.password or "")
++            request_mono = time.monotonic_ns()
++            observed(request_started_at=self.now(), request_start_semantics="session.post_invocation_not_proven_socket_write")
+             async with self.session.post(f"https://api.telegram.org/bot{token}/sendMessage",
+                 json={"chat_id":chat, "text":text, "disable_web_page_preview":True},
+                 timeout=aiohttp.ClientTimeout(total=15), **proxy_args) as response:
+                 body = await response.json(content_type=None)
++                observed(response_observed_at=self.now(), request_duration_ms=(time.monotonic_ns()-request_mono)/1e6,
++                         http_status=response.status, api_error_code=body.get("error_code") if type(body.get("error_code")) is int else None)
+                 if body.get("ok"):
+-                    return "sent", "Доставлено", 0
++                    observed(outcome="api_accepted", telegram_ack_at=self.now())
++                    return "sent", "Принято Telegram API; доставка и прочтение неизвестны", 0
+                 if body.get("error_code") == 429:
++                    observed(outcome="rate_limited")
+                     return "pending", "Telegram ограничил частоту", int(body.get("parameters", {}).get("retry_after", 10))
++                observed(outcome="api_rejected")
+                 return "failed", f'Telegram отклонил сообщение: код {body.get("error_code", response.status)}', 0
+-        except Exception:
++        except Exception as exc:
++            if request_mono is not None:
++                observed(request_duration_ms=(time.monotonic_ns()-request_mono)/1e6, request_duration_censored=True)
++            observed(outcome="timeout_unknown" if isinstance(exc, TimeoutError) else "transport_unknown")
+             # Do not log exceptions: aiohttp errors may contain bot token in URL.
+             return "unknown", "Нет подтверждения Telegram; автоматический повтор отключён, чтобы не дублировать", 0
+ 
+     async def enrich_notification_liquidity(self, data, table, ident):
++        if "mtf_liquidity" in data:
++            return
++        started = time.monotonic_ns()
++        self.observe(table, ident, "enrichment_started")
++        try:
++            return await self._enrich_notification_liquidity(data, table, ident)
++        finally:
++            self.observe(table, ident, "enrichment_finished", duration_ms=(time.monotonic_ns()-started)/1e6,
++                         status=data.get("mtf_liquidity", {}).get("status", "unknown"))
++
++    async def _enrich_notification_liquidity(self, data, table, ident):
+         """Informational only. No signal, setup, entry or delivery filter changes.
+ 
+         Fetch only for queued notifications, independently of enabled candidate
+@@ -1075,21 +1320,33 @@
+         as_of = data.get("detected_at", data["time"])
+         price = data.get("mtf_reference_price") if candidate else data.get("entry")
+         symbol = data["symbol"]
+-        recent = [c for c in self.minutes.get(symbol, []) if c.t + 60000 <= as_of]
+-        recent += [c for c in self.seconds.get(symbol, []) if c.t + 15000 <= as_of]
++        recent1 = [c for c in self.minutes.get(symbol, []) if c.t + 60000 <= as_of]
++        recent15 = [c for c in self.seconds.get(symbol, []) if c.t + 15000 <= as_of]
++        recent = recent1 + recent15
++        recent_sources = ([{"source": "minutes_cache", "duration_ms": 60000}] * len(recent1)
++                          + [{"source": "seconds_cache", "duration_ms": 15000}] * len(recent15))
++        acquisition = {}
++        partial_histories = {}
+ 
+         async def history(tf):
+             step = tf * 60000
+             expected = ((as_of - CLOSE_GRACE_MS) // step - 1) * step
+             candidates = (self.liquidity_history.get((symbol, tf), []),
+                           self.mtf_bars.get((symbol, tf), []))
+-            for bars in candidates:
++            for source, bars in zip(("liquidity_history_cache", "native_candidate_cache"), candidates):
+                 closed = [c for c in bars if c.t + step <= as_of - CLOSE_GRACE_MS]
+                 if len(closed) >= 50 and closed[-1].t == expected:
++                    acquisition[str(tf)] = {"source": source, "observed_at": self.now()}
++                    partial_histories[tf] = closed
+                     return closed
+             if self.session is None:
++                acquisition[str(tf)] = {"source": "no_session", "observed_at": self.now()}
++                partial_histories[tf] = []
+                 return []
++            acquisition[str(tf)] = {"source": "fetch_started", "observed_at": self.now()}
+             bars = await self.fetch_klines(symbol, interval=str(tf), limit=600)
++            acquisition[str(tf)] = {"source": "fetch_returned", "observed_at": self.now()}
++            partial_histories[tf] = bars
+             self.liquidity_history[(symbol, tf)] = bars
+             # Bound memory to the current universe, while keeping enabled/native
+             # candidate caches completely independent from liquidity diagnostics.
+@@ -1098,19 +1355,53 @@
+                     self.liquidity_history.pop(key, None)
+             return bars
+ 
++        snapshot = None
++        outcome = "calculated"
+         try:
+             async with asyncio.timeout(8):
+                 bars60, bars240 = await asyncio.gather(history(60), history(240))
++            arguments = ({60: bars60, 240: bars240}, price, data["direction"], as_of, recent)
++            try:
++                snapshot = mtf_snapshot.capture(*arguments, reference=data.get("mtf_reference"),
++                    acquisition=acquisition, recent_sources=recent_sources, captured_at=self.now())
++            except Exception:
++                # Recording must not turn a computable annotation into failure.
++                # No exception text: malformed objects can carry sensitive data.
++                outcome = "calculated_inputs_not_captured"
+             info = await asyncio.to_thread(analyze_liquidity,
+-                {60: bars60, 240: bars240}, price, data["direction"], as_of, recent)
+-        except Exception:
+-            # Do not leak network credentials/URLs into payloads or messages.
++                *(mtf_snapshot.call_arguments(snapshot) if snapshot is not None else arguments))
++        except Exception as exc:
++            # Exception strings may contain credentials/URLs: store only category.
++            outcome = "operational_timeout" if isinstance(exc, TimeoutError) else "operational_error"
+             info = {"status": "unavailable", "matches": [], "price": price,
+                     "as_of": as_of, "reason": "История 1ч/4ч недоступна или проверка превысила 8с"}
+-        data["mtf_liquidity"] = info
+-        self.db.execute(f"UPDATE {table} SET payload=? WHERE id=?",
+-                        (json.dumps(data, ensure_ascii=False), ident))
+-        self.db.commit()
++        updated = copy.deepcopy(data)
++        updated["mtf_liquidity"] = info
++        updated.setdefault("assessment_provenance", {})["mtf_liquidity"] = {
++            "version": "mtf-liquidity-closed-native-info-v1", "basis": "experimental_information_not_filter",
++            "code_hash": self.implementation_hash, "evaluated_at": self.now()}
++        partial = None
++        if outcome != "calculated":
++            partial = {"acquisition": acquisition, "completed_native_timeframes": sorted(partial_histories),
++                       "note": "partial_fetch_observations_not_formula_replay"}
++        try:
++            evidence = mtf_snapshot.assessment(snapshot, info, outcome, completed_at=self.now(), partial=partial)
++            updated = mtf_snapshot.persist(self.db, table, ident, updated, evidence)
++            self.db.commit()
++        except Exception:
++            # Evidence-only storage failure must not become a new delivery gate.
++            # Roll back its entire transaction, then use the prior small result
++            # write path with an explicit NO-evidence marker. A global DB failure
++            # may still fail this pre-existing write; never pretend persistence.
++            self.db.rollback()
++            updated["mtf_assessment"] = {"schema": mtf_snapshot.SCHEMA,
++                "assessment_sha256": None, "input_sha256": None, "outcome": outcome,
++                "capture": "not_stored_observation_failure"}
++            self.db.execute(f"UPDATE {table} SET payload=? WHERE id=?",
++                            (json.dumps(updated, ensure_ascii=False), ident))
++            self.db.commit()
++        data.clear()
++        data.update(updated)
+ 
+     @staticmethod
+     def manual_candidate_text(data):
+@@ -1181,7 +1472,7 @@
+             return
+         self.db.execute("UPDATE manual_candidates SET delivery='sending' WHERE id=?", (ident,))
+         self.db.commit()
+-        state, detail, retry = await self.telegram(self.manual_candidate_text(data))
++        state, detail, retry = await self.observed_telegram(data, "manual_candidates", ident, self.manual_candidate_text(data))
+         # A settings change or history repair can occur during the request.
+         minutes = self.minutes.get(symbol, [])
+         valid = (self.config["scan_enabled"] and self.config["manual_candidates_enabled"]
+@@ -1242,7 +1533,8 @@
+             zone = data["zone"]
+             p3 = data.get("p3") or unavailable()
+             text = (f'BYBIT · {data["symbol"]} · {data["direction"].upper()}\n'
+-                f'Исследовательский сигнал, не торговая рекомендация\n'
++                f'baseline_code_entry · кодовый триггер, не авторская сделка/исполнение\n'
++                f'Entry — прошлый close, не исполнимая цена. API ACK ≠ получение человеком.\n'
+                 f'Закрытие 15с: {time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime(timestamp/1000))}\n'
+                 f'CCI-дивергенция 7м + 5 волн + историческая зона + пробой 15с\n'
+                 f'Зона: {zone["low"]:.10g} — {zone["high"]:.10g}; допуск ±{zone["tolerance"]:.6g}\n'
+@@ -1256,7 +1548,8 @@
+                 f'https://www.bybit.com/trade/usdt/{data["symbol"]}')
+             self.db.execute("UPDATE signals SET delivery='sending' WHERE id=?", (ident,))
+             self.db.commit()
+-            state, detail, retry = await self.telegram(text)
++            self.scan_observe("actionability", data=data)
++            state, detail, retry = await self.observed_telegram(data, "signals", ident, text)
+             invalidated = self.delivery_invalidated.pop(ident, None)
+             if invalidated:
+                 state = "sent_revoked" if state == "sent" else "unknown_revoked" if state == "unknown" else "revoked"
+@@ -1310,12 +1603,8 @@
+                 "last1m":minutes[-1].t+60000 if minutes else None,
+                 "ready":symbol in self.ready,
+                 "reason":self.reasons.get(symbol, "Загрузка истории / ожидание 15с")})
+-        signals = []
+-        for ident, payload, delivery, detail in self.db.execute("SELECT id,payload,delivery,detail FROM signals ORDER BY id DESC LIMIT 100"):
+-            signals.append({"id":ident, **json.loads(payload), "delivery":delivery, "detail":detail})
+-        candidates = [{"id":ident, **json.loads(payload), "delivery":delivery, "detail":detail}
+-                      for ident, payload, delivery, detail in self.db.execute(
+-                          "SELECT id,payload,delivery,detail FROM manual_candidates ORDER BY id DESC LIMIT 100")]
++        signals = self.records("signals", 100)
++        candidates = self.records("manual_candidates", 100)
+         events = [{"t":r[0], "level":r[1], "message":r[2]} for r in self.db.execute("SELECT t,level,message FROM events ORDER BY id DESC LIMIT 30")]
+         return {"now":now, "boot":boot, "scan_enabled":self.config["scan_enabled"],
+                 "p3_strict":self.config["rules"].get("p3_strict", False),
+@@ -1530,9 +1819,32 @@
+ 
+ async def export(request):
+     scanner = request.app["scanner"]
+-    rows = [json.loads(r[0]) for r in scanner.db.execute("SELECT payload FROM signals ORDER BY id")]
++    rows = scanner.records("signals")
+     return web.Response(text=json.dumps(rows, ensure_ascii=False, indent=2), content_type="application/json",
+         headers={"Content-Disposition":'attachment; filename="signals.json"'})
++
++
++async def export_events(request):
++    scanner = request.app["scanner"]
++    return web.json_response({"schema_version": SCHEMA_VERSION, "signals": scanner.records("signals"),
++        "manual_candidates": scanner.records("manual_candidates")},
++        headers={"Content-Disposition": 'attachment; filename="events.json"'})
++
++
++async def export_evidence(request):
++    scanner = request.app["scanner"]
++    inputs = [{"table": t, "record_id": i, "input_prefix": json.loads(v)}
++              for t,i,v in scanner.db.execute("SELECT * FROM observation_inputs ORDER BY table_name,record_id")]
++    return web.json_response({"schema_version": SCHEMA_VERSION, "inputs": inputs,
++        "mtf_assessments": mtf_snapshot.export_rows(scanner.db),
++        "mtf_retention": {"max_rows": mtf_snapshot.MAX_ROWS, "max_payload_bytes": mtf_snapshot.MAX_PAYLOAD_BYTES,
++                          "scope": "logical_JSON_not_database_WAL_size"}},
++        headers={"Content-Disposition": 'attachment; filename="event-evidence.json"'})
++
++
++async def export_latency(request):
++    return web.json_response(request.app["scanner"].latency_report(),
++        headers={"Content-Disposition": 'attachment; filename="latency.json"'})
+ 
+ 
+ async def export_diagnostics(request):
+@@ -1553,6 +1865,9 @@
+     app.router.add_post("/api/context", context_chart)
+     app.router.add_post("/api/telegram-test", telegram_test)
+     app.router.add_get("/api/export", export)
++    app.router.add_get("/api/events-export", export_events)
++    app.router.add_get("/api/evidence-export", export_evidence)
++    app.router.add_get("/api/latency-export", export_latency)
+     app.router.add_get("/api/diagnostics-export", export_diagnostics)
+     return app
+ 
+--- /dev/null
++++ b/test_event_contract.py
+@@ -0,0 +1,245 @@
++"""Offline synthetic tests. No exchange/Telegram/proxy access."""
++import asyncio
++import copy
++import json
++from types import SimpleNamespace
++import unittest
++from unittest.mock import AsyncMock, patch
++import server
++from event_contract import digest, percentiles
++import test_manual_candidates as fixture_module
++
++
++class ObservationTests(unittest.IsolatedAsyncioTestCase):
++    async def asyncSetUp(self):
++        await fixture_module.ManualCandidateTests.asyncSetUp(self)
++
++    async def asyncTearDown(self):
++        await fixture_module.ManualCandidateTests.asyncTearDown(self)
++
++    async def send(self):
++        with patch('server.asyncio.sleep', new=AsyncMock()):
++            await self.s.notify_manual_candidate()
++
++    def events(self, table='manual_candidates'):
++        return self.s.records(table)
++
++    def journal(self, kind):
++        return [j for j in self.s.latency_report()['journal'] if j['kind'] == kind]
++
++    def create(self):
++        self.s.evaluate('EULUSDT')
++        return self.events()[0]
++
++    async def test_new_types_evidence_and_frozen_hash(self):
++        c = self.create()
++        b = self.events('signals')[0]
++        self.assertEqual(c['event_type'], 'manual_candidate')
++        self.assertNotIn('entry', c)
++        self.assertFalse(c['entry_confirmed'])
++        self.assertEqual(b['event_type'], 'baseline_code_entry')
++        self.assertEqual(b['provenance']['rules_hash'], digest(b['rules']))
++        self.assertIsNone(b['provenance']['actual_fill'])
++        self.assertIsNone(b['observed_times']['exchange_event_at'])
++        self.assertIsNone(b['observed_times']['received_at'])
++        self.assertEqual(b['observed_times']['bar_close_at'], b['time'])
++        self.assertIn('fresh_close_cross', b['trigger_evidence']['reason_codes'])
++        line = b['trigger_evidence']['local_line']
++        self.assertEqual(line['available_at'], [a['confirmed_at']+15000 for a in line['anchors']])
++        self.assertIsNone(b['price_semantics']['executable_entry'])
++
++    async def test_legacy_unknown_no_reconstruction_or_db_mutation(self):
++        for table in ('signals','manual_candidates'):
++            payload = {'symbol':'OLD','setup_id':'old','time':1,'rules':{'p3_strict':False}}
++            raw = json.dumps(payload)
++            self.s.db.execute(f'INSERT INTO {table}(symbol,setup_id,t,payload,delivery) VALUES(?,?,?,?,?)', ('OLD','old',1,raw,'off'))
++            self.s.db.commit()
++            e = self.events(table)[0]
++            self.assertEqual(e['schema_version'],'legacy_unknown')
++            self.assertIsNone(e['trigger_evidence'])
++            self.assertIsNone(e['provenance']['rules_hash'])
++            self.assertTrue(all(x is None for x in e['observed_times'].values()))
++            self.assertIsNone(e['assessments']['p3']['value'])
++            self.assertEqual(self.s.db.execute(f'SELECT payload FROM {table}').fetchone()[0], raw)
++
++    async def test_api_ui_exports_share_projection(self):
++        self.create()
++        await self.send()
++        req = SimpleNamespace(app={'scanner':self.s})
++        exported = json.loads((await server.export_events(req)).text)
++        status = self.s.status()
++        self.assertEqual(exported['manual_candidates'], status['manual_candidates'])
++        self.assertEqual(exported['signals'], status['signals'])
++        self.assertEqual(json.loads((await server.export(req)).text), exported['signals'])
++        latency = json.loads((await server.export_latency(req)).text)
++        self.assertEqual(latency['events'][1]['notification']['api_acceptance'], 'accepted')
++        self.assertEqual(self.events()[0]['notification']['status'], 'api_accepted')
++        self.assertEqual(self.events()[0]['notification']['human_delivery'], 'unknown')
++        self.assertIn('notificationLabel', (server.ROOT/'index.html').read_text())
++
++    async def test_429_then_success_retains_both_attempts_and_retry(self):
++        self.create()
++        self.s.telegram.side_effect = [('pending','rate limit',7),('sent','accepted',0)]
++        await self.send()
++        self.assertEqual(self.events()[0]['delivery'], 'pending')
++        await self.send()
++        attempts = self.journal('send_finished')
++        self.assertEqual([j['state'] for j in attempts], ['pending','sent'])
++        self.assertEqual(attempts[0]['outcome'], 'override_result_uninstrumented')
++        self.assertEqual(attempts[0]['retry_after_s'], 7)
++        self.assertIsNone(attempts[0]['telegram_ack_at'])
++        self.assertIsNotNone(attempts[1]['telegram_ack_at'])
++        self.assertEqual(len(self.journal('send_started')),2)
++        self.assertEqual(self.s.latency_report()['summary']['attempt_duration']['n'],2)
++
++    async def test_failures_and_unknown_do_not_create_ack(self):
++        for state in ('failed','unknown'):
++            with self.subTest(state=state):
++                self.setup['id'] = 'case:'+state
++                c = self.create()
++                self.s.telegram.return_value = (state,'safe reason',0)
++                await self.send()
++                self.assertEqual(self.events()[-1]['notification']['api_acceptance'],'unknown')
++                self.assertIsNone(self.journal('send_finished')[-1]['telegram_ack_at'])
++
++    async def test_restart_sending_unknown_preserves_metadata(self):
++        c = self.create()
++        for table in ('signals','manual_candidates'):
++            self.s.db.execute(f"UPDATE {table} SET delivery='sending'")
++        self.s.db.commit()
++        reopened = server.Scanner(self.temp.name)
++        try:
++            e = reopened.records('manual_candidates')[0]
++            self.assertEqual(e['delivery'],'unknown')
++            self.assertEqual(e['notification']['api_acceptance'],'unknown')
++            self.assertEqual(e['provenance'],c['provenance'])
++            self.assertTrue(any(j['kind']=='notification_transition' and j.get('current')=='unknown' for j in reopened.latency_report()['journal']))
++        finally:
++            await reopened.close()
++
++    async def test_crash_after_durable_ack_before_delivery_update(self):
++        c = self.create()
++        self.s.db.execute("UPDATE manual_candidates SET delivery='sending'")
++        self.s.db.commit()
++        await self.s.observed_telegram(c,'manual_candidates',c['id'],'synthetic')
++        reopened = server.Scanner(self.temp.name)
++        try:
++            e = reopened.records('manual_candidates')[0]
++            self.assertEqual(e['delivery'],'unknown')  # original recovery policy unchanged
++            self.assertEqual(e['notification']['status'],'api_accepted')
++            self.assertEqual(e['notification']['lifecycle_status'],'acceptance_unknown')
++            self.assertEqual(e['notification']['acceptance_provenance'],'durable_attempt_journal')
++        finally:
++            await reopened.close()
++
++    async def test_input_snapshot_hash_and_history_immutable(self):
++        c = self.create()
++        req = SimpleNamespace(app={'scanner':self.s})
++        evidence = json.loads((await server.export_evidence(req)).text)['inputs']
++        self.assertEqual(len(evidence),2)
++        stored = next(e for e in evidence if e['table']=='manual_candidates')
++        self.assertEqual(digest(stored['input_prefix']),c['provenance']['input_prefix_hash'])
++        self.s.minutes['EULUSDT'] = []
++        self.s.seconds['EULUSDT'] = []
++        self.s.config['rules']['p3_strict']=True
++        self.assertEqual(self.events()[0], c)
++        self.assertEqual(json.loads((await server.export_evidence(req)).text)['inputs'],evidence)
++
++    async def test_enrichment_failure_records_end_without_blocking(self):
++        c = self.create()
++        self.s.session = AsyncMock()
++        self.s.fetch_klines = AsyncMock(side_effect=TimeoutError('must not be stored'))
++        data = json.loads(self.s.db.execute('SELECT payload FROM manual_candidates').fetchone()[0])
++        await self.s.enrich_notification_liquidity(data,'manual_candidates',c['id'])
++        self.assertEqual(data['mtf_liquidity']['status'],'unavailable')
++        self.assertEqual(len(self.journal('enrichment_finished')),1)
++        self.assertNotIn('must not be stored',json.dumps(self.s.latency_report()))
++        self.assertEqual(self.events()[0]['delivery'],'pending')
++
++    async def test_cancelled_attempt_not_auto_retried(self):
++        c = self.create()
++        self.s.telegram.side_effect = asyncio.CancelledError()
++        with self.assertRaises(asyncio.CancelledError):
++            await self.s.observed_telegram(c,'manual_candidates',c['id'],'synthetic')
++        self.assertEqual(len(self.journal('send_interrupted')),1)
++        self.assertEqual(len(self.journal('send_finished')),0)
++
++    async def test_negative_wall_deltas_not_silently_zeroed(self):
++        self.create()
++        self.clock -= 100000
++        c = self.events()[0]
++        await self.s.observed_telegram(c,'manual_candidates',c['id'],'synthetic')
++        summary = self.s.latency_report()['summary']
++        self.assertGreater(summary['negative_wall_clock_deltas_excluded'],0)
++        self.assertEqual(summary['queue_to_attempt']['n'],0)
++
++    async def test_terminal_statuses_project_without_fill(self):
++        c = self.create()
++        for state, status in [('expired','expired'),('revoked','revoked'),('p3_filtered','experimental_p3_filtered'),('sent_revoked','api_accepted_revoked')]:
++            self.s.db.execute('UPDATE manual_candidates SET delivery=? WHERE id=?',(state,c['id']))
++            self.s.db.commit()
++            n = self.events()[0]['notification']
++            self.assertEqual(n['status'], status)
++            self.assertEqual(n['execution'],'unknown')
++
++    async def test_real_telegram_method_mocked_transport_acceptance_429_timeout(self):
++        self.s.config['telegram_token']='dummy-offline-token'
++        self.s.config['telegram_chat_id']='dummy'
++        class Response:
++            status=200
++            def __init__(self, body): self.body=body
++            async def __aenter__(self): return self
++            async def __aexit__(self,*args): pass
++            async def json(self,**kwargs): return self.body
++        class Session:
++            def __init__(self, body): self.body=body
++            def post(self,*args,**kwargs):
++                if isinstance(self.body,Exception): raise self.body
++                return Response(self.body)
++            async def close(self): pass
++        for body, expected in [({'ok':True},'sent'),({'ok':False,'error_code':429,'parameters':{'retry_after':13}},'pending'),({'ok':False,'error_code':403},'failed'),(TimeoutError('dummy-offline-token'),'unknown')]:
++            self.s.session=Session(body)
++            state,detail,retry=await server.Scanner.telegram(self.s,'offline')
++            self.assertEqual(state,expected)
++            self.assertNotIn('dummy-offline-token',detail)
++            if state=='pending': self.assertEqual(retry,13)
++
++    async def test_local_configuration_failure_not_api_request(self):
++        c = self.create()
++        self.s.telegram = server.Scanner.telegram.__get__(self.s)
++        self.s.config['telegram_token']=''
++        self.s.config['telegram_chat_id']=''
++        await self.send()
++        attempt = self.journal('send_finished')[-1]
++        self.assertEqual(attempt['outcome'],'local_configuration_error')
++        self.assertIsNone(attempt['transport']['request_started_at'])
++        self.assertIsNone(attempt['telegram_ack_at'])
++        self.assertEqual(self.events()[0]['notification']['status'],'send_failed')
++        self.assertEqual(self.s.latency_report()['summary']['api_request_duration']['n'],0)
++
++    async def test_deleted_row_cannot_inherit_old_ack_or_inputs(self):
++        c = self.create()
++        await self.send()
++        self.s.db.execute('DELETE FROM manual_candidates')
++        self.s.db.commit()
++        self.assertEqual(self.s.db.execute("SELECT count(*) FROM observation_inputs WHERE table_name='manual_candidates'").fetchone()[0],0)
++        self.setup['id'] += ':replacement'
++        replacement = self.create()
++        self.assertEqual(replacement['id'],c['id'])  # SQLite reuses the now-empty table's id
++        self.assertEqual(replacement['notification']['api_acceptance'],'unknown')
++        self.assertIsNone(replacement['notification']['last_attempt'])
++
++    async def test_loopback_http_exports_only_no_external_services(self):
++        from aiohttp.test_utils import TestClient, TestServer
++        self.create()
++        async with TestClient(TestServer(server.application(self.s))) as client:
++            for route, key in [('/api/events-export','signals'),('/api/latency-export','journal'),('/api/evidence-export','inputs')]:
++                response = await client.get(route)
++                self.assertEqual(response.status,200)
++                self.assertIn(key,await response.json())
++                self.assertEqual(response.headers['Cache-Control'],'no-store')
++                self.assertIn('attachment',response.headers['Content-Disposition'])
++
++    def test_percentiles_empty_and_sample(self):
++        self.assertIsNone(percentiles([])['p95_ms'])
++        self.assertEqual(percentiles([10,20,30])['p50_ms'],20)
+--- a/test_manual_candidates.py
++++ b/test_manual_candidates.py
+@@ -111,7 +111,7 @@
+                 s.config['scan_enabled'] = mode != 'scan_off'
+                 s.ready = set() if mode == 'not_ready' else {'EULUSDT'}
+                 s.history_pending = {'EULUSDT': 1} if mode == 'history_pending' else {}
+-                s.last_sync = 0 if mode == 'stale_clock' else time.monotonic()
++                s.last_sync = time.monotonic()-1000 if mode == 'stale_clock' else time.monotonic()
+                 self.clock = 99999999 if mode == 'stale_minutes' else 903000
+                 s.evaluate('EULUSDT')
+                 self.assertEqual(self.rows(), [])
+--- a/test_manual_timeframes.py
++++ b/test_manual_timeframes.py
+@@ -144,7 +144,7 @@
+ 
+     async def test_clock_and_history_guard(self):
+         for mode in ('clock','repair','scan','master','universe'):
+-            self.s.last_sync=0 if mode=='clock' else time.monotonic()
++            self.s.last_sync=time.monotonic()-1000 if mode=='clock' else time.monotonic()
+             self.s.history_pending={'EULUSDT':1} if mode=='repair' else {}
+             self.s.config['scan_enabled']=mode!='scan'
+             self.s.config['manual_candidates_enabled']=mode!='master'
+--- /dev/null
++++ b/test_mtf_snapshot.py
+@@ -0,0 +1,266 @@
++"""Offline observational integration. Synthetic fixtures, no strategy tuning."""
++import asyncio
++import copy
++from dataclasses import replace
++import json
++from pathlib import Path
++import sqlite3
++import tempfile
++from types import SimpleNamespace
++import unittest
++from unittest.mock import AsyncMock, patch
++
++import mtf_snapshot as snap
++import server
++from engine import Candle, aggregate
++from event_contract import project
++from test_mtf_liquidity import fixture, history
++import test_manual_candidates as candidate_fixture
++
++
++def capture(histories=None, price=90, direction='long', now=None, recent=()):
++    histories0, now0 = fixture()
++    return snap.capture(histories0 if histories is None else histories, price, direction,
++        now0 if now is None else now, recent,
++        reference={'basis': 'synthetic'}, acquisition={'60': {'source': 'fixture'}},
++        recent_sources=[{'source': 'fixture', 'duration_ms': 15000} for _ in recent], captured_at=now0)
++
++
++def evidence(snapshot=None):
++    s = capture() if snapshot is None else snapshot
++    result = server.analyze_liquidity(*snap.call_arguments(s))
++    return snap.assessment(s, result, 'calculated', completed_at=1)
++
++
++def database(path=':memory:'):
++    db = sqlite3.connect(path)
++    for table in ('signals', 'manual_candidates'):
++        db.execute(f'CREATE TABLE {table}(id INTEGER PRIMARY KEY,payload TEXT)')
++        db.execute(f'INSERT INTO {table} VALUES(1,?)', ('{"legacy":true}',))
++    db.commit()
++    snap.init_schema(db)
++    return db
++
++
++class SnapshotTests(unittest.TestCase):
++    def test_differential_exact_call_matrix(self):
++        base, now = fixture()
++        cases = [base, {}, {60: [], 240: []},
++                 {60: list(reversed(base[60])), 240: base[240]},
++                 {60: base[60]+base[60][-1:], 240: base[240]},
++                 {60: [replace(base[60][0], h=float('nan'))]+base[60][1:], 240: base[240]},
++                 {**base, 60: base[60]+[replace(base[60][-1], t=now+3600000)]}]
++        for h in cases:
++            for direction in ('long', 'short', 'invalid'):
++                for price in (90, 110, 100, None, float('nan')):
++                    for as_of in (now, now-1):
++                        with self.subTest(case=len(h), direction=direction, price=price, as_of=as_of):
++                            recent = [Candle(now-15000, 100, 101, 90, 100)]
++                            expected = server.analyze_liquidity(h, price, direction, as_of, recent)
++                            s = capture(h, price, direction, as_of, recent)
++                            e = snap.assessment(s, expected, 'calculated', completed_at=now)
++                            self.assertEqual(snap.pack(snap.replay(json.loads(snap.canonical(e)))), snap.pack(expected))
++
++    def test_mutation_after_capture_does_not_change_input(self):
++        histories, _ = fixture()
++        source = [{'source': 'seconds_cache', 'duration_ms': 15000}]
++        recent = [SimpleNamespace(t=1, o=100, h=101, l=99, c=100)]
++        s = snap.capture(histories, 90, 'long', 1, recent, reference=None,
++            acquisition={}, recent_sources=source, captured_at=1)
++        encoded = snap.canonical(s)
++        histories[60].clear(); recent[0].c=999; source[0]['duration_ms']=1
++        self.assertEqual(snap.canonical(s), encoded)
++        args = snap.call_arguments(s); args[4][0].c=42
++        self.assertEqual(snap.canonical(s), encoded)
++
++    def test_tamper_code_constants_schema_and_result_rejected(self):
++        for field in ('inputs', 'result', 'schema', 'algorithm'):
++            e = evidence()
++            if field == 'inputs': e['snapshot']['inputs']['price']=91
++            elif field == 'result': e['result']['status']='outside'
++            elif field == 'schema': e['schema']='unsupported'
++            else: e['snapshot']['algorithm']['module_sha256']='bad'
++            with self.assertRaises(ValueError): snap.replay(e)
++        e = evidence(); e['snapshot']['algorithm']['constants']['LEFT']=999
++        e['snapshot']['input_sha256']=snap.digest({k:v for k,v in e['snapshot'].items() if k!='input_sha256'})
++        e['assessment_sha256']=snap.digest({k:v for k,v in e.items() if k!='assessment_sha256'})
++        with self.assertRaisesRegex(ValueError,'algorithm'): snap.replay(e)
++        e = evidence(); e['result']['status']='outside'
++        e['assessment_sha256']=snap.digest({k:v for k,v in e.items() if k!='assessment_sha256'})
++        with self.assertRaisesRegex(ValueError,'replay result'): snap.replay(e)
++
++    def test_operational_failure_never_replayed_as_empty_formula(self):
++        e = snap.assessment(None, {'status':'unavailable'}, 'operational_timeout', completed_at=1)
++        snap.verify(e)
++        with self.assertRaisesRegex(ValueError,'operational'): snap.replay(e)
++
++    def test_missing_duration_metadata_and_noninteger_tf_rejected(self):
++        with self.assertRaises(ValueError):
++            snap.capture({'60':[]},90,'long',1,[],reference=None,acquisition={},recent_sources=[],captured_at=1)
++        with self.assertRaises(ValueError):
++            snap.capture({},90,'long',1,[Candle(0,1,1,1,1)],reference=None,acquisition={},recent_sources=[],captured_at=1)
++
++
++class StorageTests(unittest.TestCase):
++    def test_additive_idempotent_migration_legacy_and_immutable(self):
++        db = database(); snap.init_schema(db)
++        self.assertEqual(db.execute('SELECT payload FROM signals').fetchone()[0],'{"legacy":true}')
++        e=evidence(); data=snap.persist(db,'signals',1,{'mtf_liquidity':e['result']},e);db.commit()
++        self.assertEqual(data['mtf_assessment']['assessment_sha256'],e['assessment_sha256'])
++        with self.assertRaises(sqlite3.IntegrityError): db.execute("UPDATE mtf_assessment_inputs SET payload='bad'")
++        db.rollback()
++        with self.assertRaises(ValueError): snap.persist(db,'signals',1,{},e)
++        self.assertEqual(snap.replay(snap.export_rows(db)[0]['evidence']),e['result']);db.close()
++
++    def test_crash_before_commit_loses_both_after_commit_keeps_both(self):
++        with tempfile.TemporaryDirectory() as d:
++            path=str(Path(d)/'test.sqlite3');db=database(path)
++            snap.persist(db,'signals',1,{'mtf_liquidity':evidence()['result']},evidence())
++            db.close()  # implicit rollback = simulated process loss before commit
++            db=sqlite3.connect(path)
++            self.assertEqual(snap.export_rows(db),[])
++            self.assertEqual(json.loads(db.execute('SELECT payload FROM signals').fetchone()[0]),{'legacy':True})
++            snap.persist(db,'signals',1,{'mtf_liquidity':evidence()['result']},evidence());db.commit();db.close()
++            db=sqlite3.connect(path)
++            row=snap.export_rows(db)[0]; snap.replay(row['evidence'])
++            payload=json.loads(db.execute('SELECT payload FROM signals').fetchone()[0])
++            self.assertEqual(payload['mtf_assessment']['assessment_sha256'],row['evidence']['assessment_sha256']);db.close()
++
++    def test_write_failure_rolls_back_result_and_inputs(self):
++        db=database();db.execute("CREATE TRIGGER fail_mtf BEFORE UPDATE ON signals BEGIN SELECT RAISE(ABORT,'injected'); END;")
++        with self.assertRaises(sqlite3.IntegrityError): snap.persist(db,'signals',1,{},evidence())
++        self.assertEqual(snap.export_rows(db),[])
++        self.assertEqual(json.loads(db.execute('SELECT payload FROM signals').fetchone()[0]),{'legacy':True});db.close()
++
++    def test_retention_size_bound_delete_id_reuse_and_no_orphan(self):
++        db=database()
++        with patch.object(snap,'MAX_ROWS',2):
++            for i in range(1,5):
++                db.execute('INSERT OR IGNORE INTO signals VALUES(?,?)',(i,'{}'))
++                snap.persist(db,'signals',i,{},evidence());db.commit()
++            self.assertEqual([r['record_id'] for r in snap.export_rows(db)],[3,4])
++        db.execute('DELETE FROM signals WHERE id=4');db.commit()
++        self.assertEqual([r['record_id'] for r in snap.export_rows(db)],[3])
++        db.execute('INSERT INTO signals VALUES(4,?)',('{}',));db.commit()
++        snap.persist(db,'signals',4,{},evidence());db.commit()
++        with patch.object(snap,'MAX_PAYLOAD_BYTES',1):
++            result=snap.persist(db,'manual_candidates',1,{},evidence());db.commit()
++            self.assertEqual(result['mtf_assessment']['capture'],'not_stored_size_limit')
++        with self.assertRaises(ValueError): snap.persist(db,'signals',999,{},evidence())
++        self.assertEqual(len(snap.export_rows(db)),2);db.close()
++
++
++class IntegrationTests(unittest.IsolatedAsyncioTestCase):
++    async def asyncSetUp(self): await candidate_fixture.ManualCandidateTests.asyncSetUp(self)
++    async def asyncTearDown(self): await candidate_fixture.ManualCandidateTests.asyncTearDown(self)
++
++    def create(self):
++        h, now=fixture(); self.clock=now
++        # Keep the inherited candidate minute guard valid after changing fixture time.
++        self.s.minutes['EULUSDT'] = [Candle(now//60000*60000-60000, 100, 110, 90, 100)]
++        self.s.liquidity_history={('EULUSDT',tf):list(bars) for tf,bars in h.items()}
++        self.s.record_manual_candidate('EULUSDT',self.setup)
++        ident,payload=self.s.db.execute('SELECT id,payload FROM manual_candidates').fetchone()
++        return ident,json.loads(payload)
++
++    async def test_integrated_formula_parity_immutable_inputs_and_repeat_skip(self):
++        ident,data=self.create(); data['mtf_reference_price']=90
++        real=server.analyze_liquidity; observed={}
++        def calculate(*args):
++            # Arguments are detached even if cache changes before worker executes.
++            self.s.liquidity_history[('EULUSDT',60)].clear()
++            observed['result']=real(*args); return observed['result']
++        with patch('server.analyze_liquidity',side_effect=calculate):
++            await self.s._enrich_notification_liquidity(data,'manual_candidates',ident)
++        e=snap.export_rows(self.s.db)[0]['evidence']
++        self.assertEqual(data['mtf_liquidity'],observed['result'])
++        self.assertEqual(snap.replay(e),observed['result'])
++        self.assertEqual(len(e['snapshot']['inputs']['histories']['60']),80)
++        self.assertEqual(e['snapshot']['acquisition']['60']['source'],'liquidity_history_cache')
++        for b,src in zip(e['snapshot']['inputs']['recent_bars'], e['snapshot']['recent_sources']):
++            self.assertLessEqual(b['t']+src['duration_ms'],self.clock)
++        with patch('server.analyze_liquidity',side_effect=AssertionError('must not recalculate')):
++            await self.s._enrich_notification_liquidity(data,'manual_candidates',ident)
++        self.assertEqual(len(snap.export_rows(self.s.db)),1)
++
++    async def test_no_session_formula_unavailable_is_calculated_not_operational(self):
++        ident,data=self.create();self.s.liquidity_history={};self.s.mtf_bars={}
++        await self.s._enrich_notification_liquidity(data,'manual_candidates',ident)
++        e=snap.export_rows(self.s.db)[0]['evidence']
++        self.assertEqual(e['outcome'],'calculated')
++        self.assertEqual(snap.replay(e)['status'],'unavailable')
++        self.assertEqual(e['snapshot']['acquisition']['60']['source'],'no_session')
++
++    async def test_timeout_category_not_replayed_and_no_secret_exception_text(self):
++        ident,data=self.create();self.s.liquidity_history={};self.s.session=SimpleNamespace()
++        self.s.fetch_klines=AsyncMock(side_effect=TimeoutError('https://SECRET-CREDENTIAL@host'))
++        await self.s._enrich_notification_liquidity(data,'manual_candidates',ident)
++        self.s.session=None
++        e=snap.export_rows(self.s.db)[0]['evidence']
++        self.assertEqual(e['outcome'],'operational_timeout');self.assertIsNone(e['snapshot'])
++        self.assertNotIn('SECRET',snap.canonical(e))
++        with self.assertRaises(ValueError):snap.replay(e)
++
++    async def test_failure_after_call_records_operational_not_fake_formula(self):
++        ident,data=self.create()
++        with patch('server.analyze_liquidity',side_effect=RuntimeError('secret')):
++            await self.s._enrich_notification_liquidity(data,'manual_candidates',ident)
++        e=snap.export_rows(self.s.db)[0]['evidence']
++        self.assertEqual(e['outcome'],'operational_error');self.assertIsNotNone(e['snapshot'])
++        with self.assertRaises(ValueError):snap.replay(e)
++
++    async def test_distinct_anchors_midnight_and_native_legacy_null(self):
++        symbol='EULUSDT';self.clock=13*86400000+6*60000+3000
++        start=13*86400000-20*60000
++        self.s.minutes[symbol]=[Candle(t,100,111,89,90 if t==self.clock//60000*60000-60000 else 100)
++            for t in range(start,self.clock//60000*60000,60000)]
++        self.s.record_manual_candidate(symbol,self.setup)
++        row=self.s.records('manual_candidates')[0]
++        self.assertEqual(row['mtf_reference']['timeframe_m'],1)
++        self.assertEqual(row['mtf_reference']['bar_close_at']-row['setup_last_complete_bar_close_at'],11*60000)
++        self.assertEqual(row['observed_times']['bar_close_at'],row['setup_last_complete_bar_close_at'])
++        for tf in (15,60,120,240):
++            self.s.mtf_bars[(symbol,tf)]=[Candle(0,100,110,90,100)]
++            self.s.record_manual_candidate(symbol,dict(self.setup,id=f'native{tf}'),tf)
++            row=self.s.records('manual_candidates')[-1]
++            self.assertEqual(row['setup_last_complete_bar_close_at'],row['mtf_reference']['bar_close_at'])
++        row=project({'time':1,'mtf_reference_price':90},'manual_candidates',99,'off','')
++        self.assertIsNone(row['mtf_reference']);self.assertIsNone(row['setup_timeframe_m'])
++        self.assertIsNone(row['setup_last_complete_bar_close_at']);self.assertIsNone(row['mtf_assessment'])
++
++    async def test_signal_reference_and_no_complete_7m_unknown(self):
++        self.s.evaluate('EULUSDT')
++        signal=self.s.records('signals')[0]
++        self.assertEqual(signal['mtf_reference']['bar_open_at'],signal['bar_time'])
++        self.assertEqual(signal['mtf_reference']['bar_close_at'],signal['time'])
++        self.assertEqual(signal['mtf_reference']['price'],signal['entry'])
++        self.assertIsNone(signal['setup_last_complete_bar_close_at'])
++
++    async def test_export_and_eviction_availability(self):
++        ident,data=self.create()
++        await self.s._enrich_notification_liquidity(data,'manual_candidates',ident)
++        req=SimpleNamespace(app={'scanner':self.s})
++        exported=json.loads((await server.export_evidence(req)).text)
++        self.assertEqual(len(exported['mtf_assessments']),1)
++        snap.replay(exported['mtf_assessments'][0]['evidence'])
++        self.assertEqual(self.s.records('manual_candidates')[0]['mtf_evidence_availability'],'retained')
++        self.s.db.execute('DELETE FROM mtf_assessment_inputs');self.s.db.commit()
++        self.assertEqual(self.s.records('manual_candidates')[0]['mtf_evidence_availability'],'not_retained')
++
++    async def test_evidence_only_storage_failure_does_not_kill_notification(self):
++        ident,data=self.create()
++        # Python witness survives SQLite ABORT/rollback and proves the INSERT path was reached.
++        fault_reached = []
++        self.s.db.create_function('record_evidence_fault', 0, lambda: fault_reached.append(True) or 0)
++        self.s.db.execute("CREATE TRIGGER inject_evidence_failure BEFORE INSERT ON mtf_assessment_inputs BEGIN SELECT record_evidence_fault(); SELECT RAISE(ABORT,'injected evidence only'); END;")
++        with patch('server.asyncio.sleep',new=AsyncMock()):
++            await self.s.notify_manual_candidate()
++        payload,delivery=self.s.db.execute('SELECT payload,delivery FROM manual_candidates WHERE id=?',(ident,)).fetchone()
++        stored=json.loads(payload)
++        self.assertEqual(fault_reached, [True], 'injected evidence INSERT fault must be reached exactly once')
++        self.s.telegram.assert_awaited_once()
++        self.assertEqual(delivery,'sent')
++        self.assertEqual(stored['mtf_assessment']['capture'],'not_stored_observation_failure')
++        self.assertIsNone(stored['mtf_assessment']['input_sha256'])
++        self.assertEqual(snap.export_rows(self.s.db),[])
++        self.assertEqual(self.s.records('manual_candidates')[0]['mtf_evidence_availability'],'not_stored_observation_failure')
+--- /dev/null
++++ b/test_scan_observation.py
+@@ -0,0 +1,49 @@
++"""Pure offline observational contracts; no server/network/process startup."""
++import unittest
++from types import SimpleNamespace as Bar
++from scan_observation import ScanObservation
++
++class ObservationTests(unittest.TestCase):
++    def setUp(self): self.o=ScanObservation(capacity=3,attempt_capacity=2)
++    def reg(self,t,rule=1):
++        return self.o.register('X',[Bar(t=x) for x in range(0,t+1,15000)],{'r':rule},0,'run',t+18000)
++    def test_duplicate_scope_and_attempts_are_not_expected_duplicates(self):
++        k=self.reg(0); self.o.mark(k,'started',18000); self.o.mark(k,'computed',18000,positive=True)
++        self.reg(0); self.o.mark(k,'started',18000)
++        self.assertEqual(self.o.totals['expected_observed'],1)
++        self.assertEqual(self.o.rows[k]['attempts'],2)
++    def test_supersession_and_bounded_retention(self):
++        self.reg(0); self.reg(60000)
++        self.assertEqual(len(self.o.rows),3)
++        self.assertEqual(self.o.totals['evicted_records'],1)
++        self.assertEqual(self.o.totals['unretained_new_prefixes'],1)
++    def test_first_observation_never_invents_historical_expected(self):
++        self.reg(90000); self.assertEqual(len(self.o.rows),1)
++    def test_reset_and_rule_hash_separate_identity(self):
++        a=self.reg(0); self.o.reset('X'); b=self.reg(0); c=self.reg(0,2)
++        self.assertNotEqual(a,b); self.assertNotEqual(b,c)
++        self.assertEqual(self.o.rows[a]['outcome'],'generation_ended')
++    def test_error_cancelled_outcomes_and_unmatched_eviction(self):
++        k=self.reg(0); self.o.mark(k,'error',18000); self.assertEqual(self.o.rows[k]['outcome'],'error')
++        self.o.mark(k,'cancelled',18000); self.assertEqual(self.o.rows[k]['outcome'],'cancelled')
++        self.o.mark(('unknown',),'computed',18000); self.assertEqual(self.o.totals['unmatched_updates'],1)
++    def test_actionability_uses_closed_posttrigger_bars_and_null_unknown(self):
++        d=dict(symbol='X',setup_id='a',time=15000,direction='long',stop=90,target=110)
++        bars=[Bar(t=0,c=100,l=80,h=120),Bar(t=15000,c=95,l=89,h=101),Bar(t=30000,c=100,l=80,h=120)]
++        self.o.actionability(d,bars,31000); a=self.o.attempts[-1]
++        self.assertTrue(a['stop_traversed_in_observed_closed_bars'])
++        self.assertIsNone(a['target_traversed_in_observed_closed_bars'])
++        self.assertEqual(a['observed_post_trigger_bars'],1)
++        self.assertEqual(a['latest_closed_reference'],95)
++        self.assertEqual(a['trigger_age_ms'],16000)
++    def test_short_and_attempt_retention(self):
++        d=dict(symbol='X',setup_id='a',time=0,direction='short',stop=110,target=90)
++        for _ in range(3): self.o.actionability(d,[Bar(t=0,c=100,l=89,h=111)],18000)
++        self.assertEqual(len(self.o.attempts),2);self.assertEqual(self.o.totals['actionability_evictions'],1)
++        self.assertTrue(self.o.attempts[-1]['target_traversed_in_observed_closed_bars'])
++    def test_snapshot_detached_serializable(self):
++        import json
++        self.reg(0); report=self.o.snapshot(); json.dumps(report)
++        self.assertNotIn('scheduled_monotonic',report['rows'][0])
++
++if __name__=='__main__': unittest.main()
+--- /dev/null
++++ b/verify_invariance.py
+@@ -0,0 +1,74 @@
++"""Compare the unchanged decision surface against a separately extracted ZIP.
++Usage: python verify_invariance.py /absolute/path/to/baseline/engine.py
++Synthetic/prefix checks, not historical performance or live replay.
++"""
++import copy
++from dataclasses import replace
++import importlib.util
++import hashlib
++import json
++from pathlib import Path
++import random
++import sys
++import engine
++from test_engine import entry_fixture
++from test_engine_release import positive_history, complete_market, ACTUAL_SAVED_RULES
++
++spec = importlib.util.spec_from_file_location('baseline_engine',sys.argv[1])
++baseline = importlib.util.module_from_spec(spec)
++sys.modules[spec.name] = baseline
++spec.loader.exec_module(baseline)
++counts={'entry_comparisons':0,'positive_entries':0,'setup_comparisons':0,'full_prefix_comparisons':0,'frozen_prefix_checks':0}
++
++def compare(bars,setup,rules):
++    before = baseline.entry_15s(bars,copy.deepcopy(setup),copy.deepcopy(rules))
++    after = engine.entry_15s(bars,copy.deepcopy(setup),copy.deepcopy(rules))
++    stripped = copy.deepcopy(after[0])
++    if stripped: stripped.pop('trigger_evidence',None)
++    assert before == (stripped,after[1])
++    counts['entry_comparisons']+=1
++    counts['positive_entries']+=bool(before[0])
++    return after
++
++for direction in ('long','short'):
++    bars,setup,rules=entry_fixture(direction)
++    for prefix in range(len(bars)+1):
++        compare(bars[:prefix],setup,rules)
++    for pivot in (1,2,3):
++      for local in (False,True):
++       for strict in (False,True):
++        for rr in (0,1.5,3,10):
++         for stop in (0,.15,.5):
++          modified={**rules,'pivot_15s':pivot,'require_local_five':local,'p3_strict':strict,'min_rr':rr,'stop_atr':stop}
++          compare(bars,setup,modified)
++    rng=random.Random(217)
++    for _ in range(200):
++        size=rng.randint(2,100)
++        prices=[100+rng.uniform(-20,20) for _ in range(size)]
++        sample=[engine.Candle(i*15000,p,p+.1,p-.1,p,1) for i,p in enumerate(prices)]
++        compare(sample,setup,{**rules,'require_local_five':False})
++    for midnight in (False,True):
++      history=positive_history(direction,midnight=midnight)
++      for prefix in range(1,len(history)+1):
++       for r in (rules,ACTUAL_SAVED_RULES):
++        assert baseline.setup_7m(history[:prefix],r) == engine.setup_7m(history[:prefix],r)
++        counts['setup_comparisons']+=1
++      minute,fine=complete_market(direction,midnight)
++      # Sequential fixed closed prefixes of complete synthetic detector market.
++      for n in range(1,len(fine)+1):
++        if n%28 and n < len(fine)-65: continue
++        decision=fine[n-1].t+15000
++        available=[c for c in minute if c.t+60000<=decision]
++        old_setup=baseline.setup_7m(baseline.aggregate(available,7,rules['anchor_7m']),rules)
++        new_setup=engine.setup_7m(engine.aggregate(available,7,rules['anchor_7m']),rules)
++        assert old_setup==new_setup
++        compare(fine[:n],old_setup[0],rules)
++        counts['full_prefix_comparisons']+=1
++    frozen=engine.entry_15s(bars,setup,rules)
++    future=bars+[replace(bars[-1],t=bars[-1].t+15000,c=300,h=301)]
++    assert engine.entry_15s(future[:len(bars)],setup,rules)==frozen
++    counts['frozen_prefix_checks']+=1
++print(json.dumps({'result':'PASS','sources': {
++    'baseline_engine': {'path': str(Path(baseline.__file__).resolve()), 'sha256': hashlib.sha256(Path(baseline.__file__).read_bytes()).hexdigest()},
++    'current_engine': {'path': str(Path(engine.__file__).resolve()), 'sha256': hashlib.sha256(Path(engine.__file__).read_bytes()).hexdigest()},
++    'runner_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}, 'scope':'synthetic invariance only; original fields and rejection reasons identical after removing added evidence','counts':counts},indent=2))
