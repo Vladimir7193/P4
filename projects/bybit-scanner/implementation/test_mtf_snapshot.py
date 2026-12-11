@@ -156,6 +156,8 @@ class IntegrationTests(unittest.IsolatedAsyncioTestCase):
 
     def create(self):
         h, now=fixture(); self.clock=now
+        # Keep the inherited candidate minute guard valid after changing fixture time.
+        self.s.minutes['EULUSDT'] = [Candle(now//60000*60000-60000, 100, 110, 90, 100)]
         self.s.liquidity_history={('EULUSDT',tf):list(bars) for tf,bars in h.items()}
         self.s.record_manual_candidate('EULUSDT',self.setup)
         ident,payload=self.s.db.execute('SELECT id,payload FROM manual_candidates').fetchone()
@@ -247,11 +249,16 @@ class IntegrationTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_evidence_only_storage_failure_does_not_kill_notification(self):
         ident,data=self.create()
-        self.s.db.execute("CREATE TRIGGER inject_evidence_failure BEFORE INSERT ON mtf_assessment_inputs BEGIN SELECT RAISE(ABORT,'injected evidence only'); END;")
+        # Python witness survives SQLite ABORT/rollback and proves the INSERT path was reached.
+        fault_reached = []
+        self.s.db.create_function('record_evidence_fault', 0, lambda: fault_reached.append(True) or 0)
+        self.s.db.execute("CREATE TRIGGER inject_evidence_failure BEFORE INSERT ON mtf_assessment_inputs BEGIN SELECT record_evidence_fault(); SELECT RAISE(ABORT,'injected evidence only'); END;")
         with patch('server.asyncio.sleep',new=AsyncMock()):
             await self.s.notify_manual_candidate()
         payload,delivery=self.s.db.execute('SELECT payload,delivery FROM manual_candidates WHERE id=?',(ident,)).fetchone()
         stored=json.loads(payload)
+        self.assertEqual(fault_reached, [True], 'injected evidence INSERT fault must be reached exactly once')
+        self.s.telegram.assert_awaited_once()
         self.assertEqual(delivery,'sent')
         self.assertEqual(stored['mtf_assessment']['capture'],'not_stored_observation_failure')
         self.assertIsNone(stored['mtf_assessment']['input_sha256'])
