@@ -1,0 +1,30 @@
+Python 3.15.1
+Method-level AST harness; no server import/start; network denied
+test_actual_producer_freeze_distinct_last1m_and_last7m (test_g1g2.G1Tests.test_actual_producer_freeze_distinct_last1m_and_last7m) ... ok
+test_empty_aggregate_remains_unknown_not_minute_close (test_g1g2.G1Tests.test_empty_aggregate_remains_unknown_not_minute_close) ... ok
+test_epoch_has_no_short_daily_bucket (test_g1g2.G1Tests.test_epoch_has_no_short_daily_bucket) ... ok
+test_midnight_utc_day_discards_short_bucket (test_g1g2.G1Tests.test_midnight_utc_day_discards_short_bucket) ... ok
+test_native_timeframe_reference_has_same_bar_close (test_g1g2.G1Tests.test_native_timeframe_reference_has_same_bar_close) ... ok
+test_actual_caller_excludes_open_recent_candle (test_g1g2.G2Tests.test_actual_caller_excludes_open_recent_candle) ... ok
+test_future_native_bars_preserve_assessment (test_g1g2.G2Tests.test_future_native_bars_preserve_assessment) ... ok
+test_idempotent_enrichment_does_not_recompute (test_g1g2.G2Tests.test_idempotent_enrichment_does_not_recompute) ... ok
+test_identical_frozen_prefix_missing_15s_changes_result (test_g1g2.G2Tests.test_identical_frozen_prefix_missing_15s_changes_result) ... ok
+test_identical_prefix_missing_native_histories_changes_result (test_g1g2.G2Tests.test_identical_prefix_missing_native_histories_changes_result) ... ok
+test_no_session_missing_history_is_unavailable_not_outside (test_g1g2.G2Tests.test_no_session_missing_history_is_unavailable_not_outside) ... ok
+test_both_directions_and_prices (test_g1g2.ReplayTests.test_both_directions_and_prices) ... ok
+test_duplicate_preserved_fail_closed (test_g1g2.ReplayTests.test_duplicate_preserved_fail_closed) ... ok
+test_grace_boundary_replays_exactly (test_g1g2.ReplayTests.test_grace_boundary_replays_exactly) ... ok
+test_invalid_recent_nonfinite_json_and_replay (test_g1g2.ReplayTests.test_invalid_recent_nonfinite_json_and_replay) ... ok
+test_json_round_trip_exact_match (test_g1g2.ReplayTests.test_json_round_trip_exact_match) ... ok
+test_missing_tf_preserved_unavailable (test_g1g2.ReplayTests.test_missing_tf_preserved_unavailable) ... ok
+test_native_order_preserved_fail_closed (test_g1g2.ReplayTests.test_native_order_preserved_fail_closed) ... ok
+test_reference_metadata_is_integrity_bound (test_g1g2.ReplayTests.test_reference_metadata_is_integrity_bound) ... ok
+test_snapshot_immutable_after_original_mutation (test_g1g2.ReplayTests.test_snapshot_immutable_after_original_mutation) ... ok
+test_tampered_input_rejected (test_g1g2.ReplayTests.test_tampered_input_rejected) ... ok
+test_wrong_algorithm_rejected (test_g1g2.ReplayTests.test_wrong_algorithm_rejected) ... ok
+test_wrong_schema_rejected (test_g1g2.ReplayTests.test_wrong_schema_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 0.550s
+
+OK
