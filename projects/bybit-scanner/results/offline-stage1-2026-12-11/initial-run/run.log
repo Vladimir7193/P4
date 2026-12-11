@@ -1,0 +1,56 @@
+/usr/local/lib/python3.15/unittest/case.py:686: RuntimeWarning: coroutine 'PrefixSchedulerTests.asyncSetUp' was never awaited
+  with outcome.testPartExecutor(self):
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+Traceback (most recent call last):
+  File "/tasklet/drive/projects/p4-stage1-2026-12-11/stage1.py", line 247, in <module>
+    asyncio.run(main())
+    ~~~~~~~~~~~^^^^^^^^
+  File "/usr/local/lib/python3.15/asyncio/runners.py", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.15/asyncio/runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.15/asyncio/base_events.py", line 724, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/tasklet/drive/projects/p4-stage1-2026-12-11/stage1.py", line 214, in main
+    deterministic()
+    ~~~~~~~~~~~~~^^
+  File "/tasklet/drive/projects/p4-stage1-2026-12-11/stage1.py", line 65, in deterministic
+    result = unittest.TextTestRunner(stream=log, verbosity=2).run(suite)
+  File "/usr/local/lib/python3.15/unittest/runner.py", line 256, in run
+    test(result)
+    ~~~~^^^^^^^^
+  File "/usr/local/lib/python3.15/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+           ~~~~~~~~^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.15/unittest/suite.py", line 122, in run
+    test(result)
+    ~~~~^^^^^^^^
+  File "/usr/local/lib/python3.15/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+           ~~~~~~~~^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.15/unittest/suite.py", line 122, in run
+    test(result)
+    ~~~~^^^^^^^^
+  File "/usr/local/lib/python3.15/unittest/case.py", line 747, in __call__
+    return self.run(*args, **kwds)
+           ~~~~~~~~^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.15/unittest/async_case.py", line 149, in run
+    self._tearDownAsyncioRunner()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.15/unittest/async_case.py", line 142, in _tearDownAsyncioRunner
+    runner.close()
+    ~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.15/asyncio/runners.py", line 73, in close
+    loop.run_until_complete(loop.shutdown_asyncgens())
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.15/asyncio/base_events.py", line 700, in run_until_complete
+    self._check_running()
+    ~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.15/asyncio/base_events.py", line 638, in _check_running
+    raise RuntimeError(
+        'Cannot run the event loop while another loop is running')
+RuntimeError: Cannot run the event loop while another loop is running
+<sys>:0: RuntimeWarning: coroutine 'BaseEventLoop.shutdown_asyncgens' was never awaited

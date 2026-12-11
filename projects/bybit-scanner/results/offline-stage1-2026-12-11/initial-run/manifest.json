@@ -1,0 +1,22 @@
+{
+  "input_commit": "01d8789957ca9650cc99f5d5887c5a70f66b121d",
+  "original_zip_sha256": "cc5ea2a5628a15d10ceedfb2a4aa2a703713484ad27f440de2d2dfcf2bc462ca",
+  "python": "3.15.1 (main, Oct 21 2026, 22:24:45) [GCC 14.2.0]",
+  "sqlite": "3.46.1",
+  "platform": "Linux-7.0.7-x86_64-with-glibc2.41",
+  "started_utc": "2026-12-11T20:29:28Z",
+  "ended_utc": "2026-12-11T20:29:29Z",
+  "network": "socket connect/connect_ex/create_connection/getaddrinfo denied before source imports; not OS sandbox",
+  "source_hashes": {
+    "divergence.py": "d6599c76afd3ea1e5c1c4c6a671fc6ef51ac5fa315209848b9800fe5e91ac7ee",
+    "engine.py": "f55f4fcfb4c8eb8f2cdc904460afb2341dca08a9353345cec3571614f7601f6e",
+    "server.py": "e9034bdb4fc5027063207e9e416abb5e89b8972881bde3c9a990bd3b7636ca11",
+    "scan_observation.py": "1d172f7a7f125d656651049ad45984233a243317c6410e8623ae1de6074d0130",
+    "test_engine.py": "9e19d28e20a72af3831f0a88bfead82579865b5f726576af5c5107d5fa449d9a",
+    "p3_assessment.py": "77e77d27e8b0f7f84a8a23cf01883e0b6fbf44dd368c963f9f4f7c53e3b8921c"
+  },
+  "runner_hashes": {
+    "stage1.py": "be083f8de17dfe220d94db2ec9ddd0db56f9bb285de8b372d98779e3ea368e69",
+    "accounting_scheduler_tests.py": "0a1b08cfd5ed98d9cbf0ef1e9e89a4753188a9f29ee4ef84733a01a2224311e5"
+  }
+}
