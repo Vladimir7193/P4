@@ -1,0 +1,21 @@
+{
+  "input_commit": "665e9f94b431a3fa0bc62378ce71dd4442ea6bc5",
+  "tests": {
+    "scheduler": 7,
+    "unit": 8,
+    "failures": 0
+  },
+  "full_suite_run": false,
+  "patch_regenerated": false,
+  "files": {
+    "projects/bybit-scanner/implementation/server.py": "e9034bdb4fc5027063207e9e416abb5e89b8972881bde3c9a990bd3b7636ca11",
+    "projects/bybit-scanner/implementation/scan_observation.py": "1d172f7a7f125d656651049ad45984233a243317c6410e8623ae1de6074d0130",
+    "projects/bybit-scanner/implementation/test_scan_observation.py": "6c862f2cb57e0c1f72bf54e1345a2d9b3880dc8cb52505c03f7aaeeac512ad82",
+    "accounting-results/accounting_scheduler_tests.py": "0a1b08cfd5ed98d9cbf0ef1e9e89a4753188a9f29ee4ef84733a01a2224311e5",
+    "accounting-results/scheduler-tests.log": "8bd47259587bab25e850b32a95290a36041d6313062747ebd368fdb9ece67582",
+    "accounting-results/scheduler-results.json": "8a36701afcd781f1bdf2feb53dc601345c3e44f58c191da8f20adaed5ac1692d",
+    "accounting-results/unit-tests.log": "093a5a4ba5fb75a068dce6875564d54ef51cdb4b5f018c3e6dfa80a415288b61",
+    "accounting-results/verify_observation_only.py": "e636c5f94751c7e40b331d923518d5826c4c299dadda4b8b286ccf5f3f6430f4",
+    "accounting-results/structural-invariance.json": "d1daf79dc52e534c444ebcdcfb93207a5a01d53333dc9b7c84b702b66d214e85"
+  }
+}

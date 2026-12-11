@@ -1,0 +1,6 @@
+{
+  "ast_equal_after_explicit_telemetry_removal": true,
+  "baseline_sha256": "0ccc4d2123b6a2f93f6fed01650b9d57c6ef8a08b60115a6c1aa2049536c1dde",
+  "current_sha256": "e9034bdb4fc5027063207e9e416abb5e89b8972881bde3c9a990bd3b7636ca11",
+  "limits": "Static structural comparison, not timing invariance; telemetry adds CPU/memory overhead."
+}

@@ -1,0 +1,13 @@
+test_actionability_uses_closed_posttrigger_bars_and_null_unknown (test_scan_observation.ObservationTests.test_actionability_uses_closed_posttrigger_bars_and_null_unknown) ... ok
+test_duplicate_scope_and_attempts_are_not_expected_duplicates (test_scan_observation.ObservationTests.test_duplicate_scope_and_attempts_are_not_expected_duplicates) ... ok
+test_error_cancelled_outcomes_and_unmatched_eviction (test_scan_observation.ObservationTests.test_error_cancelled_outcomes_and_unmatched_eviction) ... ok
+test_first_observation_never_invents_historical_expected (test_scan_observation.ObservationTests.test_first_observation_never_invents_historical_expected) ... ok
+test_reset_and_rule_hash_separate_identity (test_scan_observation.ObservationTests.test_reset_and_rule_hash_separate_identity) ... ok
+test_short_and_attempt_retention (test_scan_observation.ObservationTests.test_short_and_attempt_retention) ... ok
+test_snapshot_detached_serializable (test_scan_observation.ObservationTests.test_snapshot_detached_serializable) ... ok
+test_supersession_and_bounded_retention (test_scan_observation.ObservationTests.test_supersession_and_bounded_retention) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.001s
+
+OK
