@@ -1,0 +1,20 @@
+[
+  {
+    "file": "server.py",
+    "missing_from_patch": false,
+    "overlay_sha256": "e9034bdb4fc5027063207e9e416abb5e89b8972881bde3c9a990bd3b7636ca11",
+    "patched_sha256": "0ccc4d2123b6a2f93f6fed01650b9d57c6ef8a08b60115a6c1aa2049536c1dde"
+  },
+  {
+    "file": "scan_observation.py",
+    "missing_from_patch": true,
+    "overlay_sha256": "1d172f7a7f125d656651049ad45984233a243317c6410e8623ae1de6074d0130",
+    "patched_sha256": null
+  },
+  {
+    "file": "test_scan_observation.py",
+    "missing_from_patch": true,
+    "overlay_sha256": "6c862f2cb57e0c1f72bf54e1345a2d9b3880dc8cb52505c03f7aaeeac512ad82",
+    "patched_sha256": null
+  }
+]

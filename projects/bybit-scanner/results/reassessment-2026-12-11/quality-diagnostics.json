@@ -1,0 +1,71 @@
+{
+  "runtime": "3.15.1 (main, Oct 21 2026, 22:24:45) [GCC 14.2.0]",
+  "fallback": [
+    {
+      "valid_minutes": false,
+      "injection": false,
+      "original_minute_age_ms": 1151103000,
+      "delivery": "revoked",
+      "detail": "Сетап 7м или его исходные данные больше не актуальны",
+      "capture": null,
+      "telegram_calls": 0,
+      "evidence_rows": 0
+    },
+    {
+      "valid_minutes": false,
+      "injection": true,
+      "original_minute_age_ms": 1151103000,
+      "delivery": "revoked",
+      "detail": "Сетап 7м или его исходные данные больше не актуальны",
+      "capture": null,
+      "telegram_calls": 0,
+      "evidence_rows": 0
+    },
+    {
+      "valid_minutes": true,
+      "injection": false,
+      "original_minute_age_ms": 1151103000,
+      "delivery": "sent",
+      "detail": "Доставлено",
+      "capture": "stored_subject_to_retention",
+      "telegram_calls": 1,
+      "evidence_rows": 1
+    },
+    {
+      "valid_minutes": true,
+      "injection": true,
+      "original_minute_age_ms": 1151103000,
+      "delivery": "sent",
+      "detail": "Доставлено",
+      "capture": "not_stored_observation_failure",
+      "telegram_calls": 1,
+      "evidence_rows": 0
+    }
+  ],
+  "pending_signal": {
+    "delivery": "sent",
+    "telegram_calls": 1,
+    "trigger_close": 97.0,
+    "stop": 93.45,
+    "latest_closed_low": 92.45,
+    "latest_closed_close": 92.95,
+    "age_from_trigger_ms": 18000,
+    "policy": "current notifier sends historical event; no current stop/target recheck"
+  },
+  "pure": {
+    "skipped_prefix": {
+      "on_time_trigger": true,
+      "next_prefix_trigger": false,
+      "next_prefix_reason": "Ожидание закрытого пробоя наклонной 15с"
+    },
+    "projection": {
+      "slope_per_ms": -4.761904761904762e-05,
+      "bar_open_line": 95.7642857142857,
+      "bar_close_line": 95.05,
+      "close": 95.40714285714284,
+      "open_cross": false,
+      "close_cross": true,
+      "actual_reason": "Ожидание закрытого пробоя наклонной 15с"
+    }
+  }
+}

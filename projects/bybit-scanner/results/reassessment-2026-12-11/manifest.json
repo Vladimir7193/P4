@@ -1,0 +1,31 @@
+{
+  "input_commit": "7dcedc15717f23ba3eb889bd4a78d0b6cad1b828",
+  "zip_sha256": "cc5ea2a5628a15d10ceedfb2a4aa2a703713484ad27f440de2d2dfcf2bc462ca",
+  "scope": "offline diagnostics only; no source/test/patch changes",
+  "full_suite": {
+    "tests": 482,
+    "failures": 1,
+    "errors": 0,
+    "duration_s": 12.52,
+    "known_failure": "test_evidence_only_storage_failure_does_not_kill_notification"
+  },
+  "accounting_scheduler_tests": {
+    "tests": 7,
+    "failures": 0,
+    "duration_s": 0.087
+  },
+  "python": "3.15.1 (main, Oct 21 2026, 22:24:45) [GCC 14.2.0]",
+  "files": {
+    "accounting-scheduler.json": "d29e80cb23f64e595bdc058e579769affbf333a94dbbee33649c723993f72c73",
+    "accounting-scheduler.log": "ce776250f0c434daeb9396c3b9a5346147f0ebea528380900f0aed4b0b9096e7",
+    "full-suite.log": "127b50acfc3eee8fc1fdebca31f9c0d5971162bb38cad1b70a63c79141ef169f",
+    "invariance.json": "a9a109095b6c6ee1d1b3438c5d1a099b8dfcc6885627e46cc16921132688f449",
+    "invariance.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "patch-apply.log": "af7c09bd8a1847b2b7865eee58cd902155803a55eb3a4d6deaf24d9ccd380fee",
+    "patch-divergence.json": "c814ddf8ba776636dae8662c7ea45ad3ab1cb3ae13756d69dbc98e1cf08e30e0",
+    "quality-diagnostics.json": "eaf0411ec2288806fbb13aae001d10e87c1dc7a69526ce1ed5c03cd10a0c01ee",
+    "quality-diagnostics.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "overlay-manifest.json": "49b8cfdd85477a0ef8aa11e426706a2c671a10c83bfcf8acdcaababd8f69ba7a",
+    "environment.txt": "288cb3200b669b296ae511d2f762f23bea0d6dc42ec5fc405ec66393e4984384"
+  }
+}
