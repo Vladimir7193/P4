@@ -19,7 +19,7 @@ def digest(value):
 def code_hash():
     root = Path(__file__).parent
     return digest({name: hashlib.sha256((root/name).read_bytes()).hexdigest()
-                   for name in ("engine.py", "divergence.py", "p3_assessment.py", "manual_timeframes.py", "mtf_liquidity.py", "mtf_snapshot.py", "event_contract.py", "server.py")})
+                   for name in ("engine.py", "divergence.py", "p3_assessment.py", "manual_timeframes.py", "mtf_liquidity.py", "mtf_snapshot.py", "event_contract.py", "server.py", "stale_delivery.py")})
 
 def freeze(data, candidate, now, market, prefix_hash, pending, implementation):
     data["event_type"] = "manual_candidate" if candidate else "baseline_code_entry"

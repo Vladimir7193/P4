@@ -1594,6 +1594,7 @@ class Scanner(ManualTimeframes):
             text = (f'BYBIT · {data["symbol"]} · {data["direction"].upper()}\n'
                 f'baseline_code_entry · кодовый триггер, не авторская сделка/исполнение\n'
                 f'Entry — прошлый close, не исполнимая цена. API ACK ≠ получение человеком.\n'
+                f'OBSERVED_PREFIX: проверен закрытый префикс; открытый хвост неизвестен.\n'
                 f'Закрытие 15с: {time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime(timestamp/1000))}\n'
                 f'CCI-дивергенция 7м + 5 волн + историческая зона + пробой 15с\n'
                 f'Зона: {zone["low"]:.10g} — {zone["high"]:.10g}; допуск ±{zone["tolerance"]:.6g}\n'
@@ -1615,7 +1616,10 @@ class Scanner(ManualTimeframes):
                 claim = self.db.execute("UPDATE signals SET delivery='sending' WHERE id=? AND delivery='pending'", (ident,))
                 if claim.rowcount != 1: continue
                 self.db.execute("INSERT INTO delivery_attempts(attempt_id,event_uid,checked_at,snapshot,invoked_at) VALUES(?,?,?,?,?)", (attempt_id,data["delivery_source"]["event_uid"],decision["checked_at"],json.dumps(decision),self.now()))
-            self.scan_observe("actionability", data=data)
+            try:
+                self.scan_observe("actionability", data=data)
+            except Exception:
+                pass  # optional diagnostics cannot interrupt the claimed attempt
             state, detail, retry = await self.observed_telegram(data, "signals", ident, text)
             with self.db:
                 self.db.execute("UPDATE delivery_attempts SET outcome=?,detail=? WHERE attempt_id=?", (state,detail,attempt_id))

@@ -49,6 +49,11 @@ class PolicyTests(unittest.TestCase):
         for side in ('LONG','SHORT'):
             p=dict(bar(75000,90,110),first=75001,last=77999)
             self.assertEqual(self.gate(event(side),partial=[p])['status'],'BOTH_TOUCHED_ORDER_UNKNOWN')
+        for side in ('LONG','SHORT'):
+            for lo,hi in ((90,101),(99,110)):
+                r=self.gate(event(side),partial=[dict(bar(75000,lo,hi),first=75001,last=77999)])
+                self.assertTrue(r['status'].startswith('REVOKED_'))
+        self.assertEqual(retry_delay(90001),90001)
         p['last']=79000
         self.assertEqual(self.gate(partial=[p])['status'],'HELD_UNKNOWN')
         self.assertEqual(self.gate(partial=[dict(bar(45000,80,120),first=45001,last=59000)])['status'],'ELIGIBLE_OBSERVED_PREFIX')
@@ -143,3 +148,43 @@ class DeliveryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.decision()['status'],'REVOKED_SOURCE_INVALID')
         self.s.db.execute('INSERT OR IGNORE INTO signals(symbol,setup_id,t,payload,delivery) VALUES(?,?,?,?,?)',('EULUSDT',self.data['setup_id'],self.data['time'],self.payload,'pending'))
         self.assertEqual(self.s.db.execute('SELECT count(*) FROM signals').fetchone()[0],1)
+
+    async def test_429_clean_retry_new_attempt_same_event(self):
+        self.s.telegram=AsyncMock(side_effect=[('pending','429',1),('sent','accepted',0)])
+        self.assertEqual(await self.run_notifier(),'sent')
+        self.assertEqual(self.s.telegram.await_count,2)
+        rows=self.s.db.execute('SELECT attempt_id,event_uid,outcome FROM delivery_attempts').fetchall()
+        self.assertEqual(len(rows),2);self.assertNotEqual(rows[0][0],rows[1][0]);self.assertEqual(rows[0][1],rows[1][1])
+
+    async def test_restart_sending_unknown_no_retry(self):
+        self.s.db.execute("UPDATE signals SET delivery='sending'");self.s.db.commit()
+        self.s.db.close()
+        replacement=server.Scanner(self.temp.name)
+        self.s.db=replacement.db
+        self.assertEqual(self.s.db.execute('SELECT delivery FROM signals').fetchone()[0],'unknown')
+        await self.run_notifier();self.s.telegram.assert_not_awaited()
+
+    async def test_db_claim_failure_zero_http(self):
+        self.s.db.execute("CREATE TRIGGER fail_claim BEFORE UPDATE OF delivery ON signals WHEN NEW.delivery='sending' BEGIN SELECT RAISE(ABORT,'claim blocked'); END")
+        task=asyncio.create_task(self.s.notifier())
+        with self.assertRaises(Exception): await asyncio.wait_for(task,1)
+        self.s.telegram.assert_not_awaited()
+
+    async def test_hit_during_request_keeps_ack_and_marks_attempt(self):
+        async def send(text):self.hit();return 'sent','accepted',0
+        self.s.telegram=AsyncMock(side_effect=send)
+        self.assertEqual(await self.run_notifier(),'sent_revoked')
+        self.assertEqual(self.s.db.execute('SELECT outcome FROM delivery_attempts').fetchone()[0],'sent')
+        self.assertEqual(self.s.telegram.await_count,1)
+
+    async def test_short_notifier_stop_and_optional_scan_failure(self):
+        self.data.update(direction='short',entry=100,stop=110,target=90)
+        self.s.db.execute('UPDATE signals SET payload=?',(json.dumps(self.data),));self.s.db.commit()
+        self.clock=self.data['time']+3000
+        self.s.builders['EULUSDT']={self.data['time']:dict(bar(self.data['time'],99,110),first=self.data['time'],last=self.clock)}
+        self.assertEqual(await self.run_notifier(),'revoked');self.s.telegram.assert_not_awaited()
+
+    async def test_scan_diagnostic_throw_does_not_interrupt_claim(self):
+        self.s.scan_observe=lambda *a,**k: (_ for _ in ()).throw(RuntimeError('optional diagnostic'))
+        self.assertEqual(await self.run_notifier(),'sent')
+        self.assertEqual(self.s.telegram.await_count,1)

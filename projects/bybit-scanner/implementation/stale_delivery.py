@@ -32,6 +32,8 @@ def check(event, *, now, closed, partial=(), guards=()):
         if not valid_bar(c):
             reasons.append('invalid_ohlc'); continue
         if c['t'] < t0 or c['t'] > now: continue
+        if c not in partial and c['t']+15000 > now:
+            reasons.append('unclosed_in_closed_history'); continue
         if c in partial and not (finite(c.get('first')) and finite(c.get('last'))
                                  and c['t'] <= c['first'] <= c['last'] <= now
                                  and c['last'] < c['t']+15000):
@@ -68,4 +70,4 @@ def check(event, *, now, closed, partial=(), guards=()):
 
 def retry_delay(value):
     """429 must never create negative/NaN/hot-loop pacing."""
-    return max(1, min(86400, float(value))) if finite(value) else 10
+    return max(1, float(value)) if finite(value) else 10

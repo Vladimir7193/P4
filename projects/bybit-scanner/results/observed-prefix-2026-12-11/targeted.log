@@ -1,0 +1,25 @@
+test_429_clean_retry_new_attempt_same_event (test_stale_delivery.DeliveryTests.test_429_clean_retry_new_attempt_same_event) ... ok
+test_429_rechecks_touch_and_original_ttl (test_stale_delivery.DeliveryTests.test_429_rechecks_touch_and_original_ttl) ... ok
+test_clean_send_and_attempt_identity (test_stale_delivery.DeliveryTests.test_clean_send_and_attempt_identity) ... ok
+test_db_claim_failure_zero_http (test_stale_delivery.DeliveryTests.test_db_claim_failure_zero_http) ... ok
+test_hit_during_enrichment_blocks_http (test_stale_delivery.DeliveryTests.test_hit_during_enrichment_blocks_http) ... ok
+test_hit_during_request_keeps_ack_and_marks_attempt (test_stale_delivery.DeliveryTests.test_hit_during_request_keeps_ack_and_marks_attempt) ... ok
+test_hold_gap_source_change_and_dedup (test_stale_delivery.DeliveryTests.test_hold_gap_source_change_and_dedup) ... ok
+test_optional_observation_failure_does_not_enable_or_duplicate (test_stale_delivery.DeliveryTests.test_optional_observation_failure_does_not_enable_or_duplicate) ... ok
+test_restart_sending_unknown_no_retry (test_stale_delivery.DeliveryTests.test_restart_sending_unknown_no_retry) ... ok
+test_scan_diagnostic_throw_does_not_interrupt_claim (test_stale_delivery.DeliveryTests.test_scan_diagnostic_throw_does_not_interrupt_claim) ... ok
+test_short_notifier_stop_and_optional_scan_failure (test_stale_delivery.DeliveryTests.test_short_notifier_stop_and_optional_scan_failure) ... ok
+test_terminal_veto_survives_return_price_and_telemetry_exception (test_stale_delivery.DeliveryTests.test_terminal_veto_survives_return_price_and_telemetry_exception) ... ok
+test_unknown_no_retry_and_diagnostics_do_not_mask_ack (test_stale_delivery.DeliveryTests.test_unknown_no_retry_and_diagnostics_do_not_mask_ack) ... WARNING:root:unknown
+ok
+test_both_sides_inclusive_stop_target_and_both (test_stale_delivery.PolicyTests.test_both_sides_inclusive_stop_target_and_both) ... ok
+test_gap_does_not_hide_positive_veto (test_stale_delivery.PolicyTests.test_gap_does_not_hide_positive_veto) ... ok
+test_gap_truncated_duplicate_bad_nan_future (test_stale_delivery.PolicyTests.test_gap_truncated_duplicate_bad_nan_future) ... ok
+test_original_ttl_boundaries_and_guards (test_stale_delivery.PolicyTests.test_original_ttl_boundaries_and_guards) ... ok
+test_partial_hit_and_invalid_time (test_stale_delivery.PolicyTests.test_partial_hit_and_invalid_time) ... ok
+test_trigger_excursion_excluded_tail_explicit (test_stale_delivery.PolicyTests.test_trigger_excursion_excluded_tail_explicit) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.224s
+
+OK
