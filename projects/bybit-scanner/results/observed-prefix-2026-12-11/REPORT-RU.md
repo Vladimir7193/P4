@@ -2,7 +2,7 @@
 
 ## Проверенная база и границы
 
-Ветка `tasklet/event-semantics-latency-2026-12-11`; input `f47f2e520d4a6d6164977fee647891dac9d8c940`. Первый кодовый checkpoint `1ed3257596e81c3a09589c18f34bee0b7aaeb5e6`. Финальный кодовый SHA — commit, добавивший этот отчет; следующий handoff фиксирует его явно. Сбросов ветки не было.
+Ветка `tasklet/event-semantics-latency-2026-12-11`; input `f47f2e520d4a6d6164977fee647891dac9d8c940`. Первый кодовый checkpoint `1ed3257596e81c3a09589c18f34bee0b7aaeb5e6`. Финальный проверенный кодовый SHA **795e9767f311a5ae885442c61347bffbc69d0cab**. Последующий docs-only commit не меняет проверенный runtime code. Сбросов ветки не было.
 
 Режим OBSERVED_PREFIX ранее согласован Владимиром; повторное согласование режима не требовалось. Реализован delivery-only gate для baseline_code_entry. Detector/engine, E/S/T формулы, P3/MTF логика, manual candidates и UNIQUE(symbol,setup_id) не менялись. Нет торговли, старта scanner/server, Bybit/Telegram/proxy/live/deploy/main/PR/merge.
 

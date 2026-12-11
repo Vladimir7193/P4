@@ -4,7 +4,8 @@ import sys
 # python build_verify.py ORIGINAL_ZIP PROJECT_DIR NEW_SCRATCH_DIR
 archive,p,scratch=map(lambda x:Path(x).resolve(),sys.argv[1:]);scratch.mkdir(exist_ok=False);out=scratch/'results';out.mkdir();src=p/'implementation';overlay=src
 changed=['server.py','stale_delivery.py','test_stale_delivery.py','event_contract.py','test_reliability_delivery.py']
-for n in changed:shutil.copy2(src/n,overlay/n)
+for n in changed:
+ if (src/n).resolve() != (overlay/n).resolve():shutil.copy2(src/n,overlay/n)
 base=scratch/'original';base.mkdir(exist_ok=True)
 assert hashlib.sha256(archive.read_bytes()).hexdigest()=='cc5ea2a5628a15d10ceedfb2a4aa2a703713484ad27f440de2d2dfcf2bc462ca'
 with zipfile.ZipFile(archive) as z:
