@@ -29,6 +29,7 @@ from manual_timeframes import ManualTimeframes, TF_LABELS, validate_timeframes
 from mtf_liquidity import CLOSE_GRACE_MS, analyze_liquidity, format_liquidity
 import mtf_snapshot
 from scan_observation import ScanObservation
+from stale_delivery import check as stale_check, retry_delay, POLICY
 from event_contract import freeze, project, code_hash, digest, percentiles, SCHEMA_VERSION
 
 ROOT = Path(__file__).resolve().parent
@@ -139,6 +140,14 @@ class Scanner(ManualTimeframes):
                 json_object('previous',OLD.delivery,'current',NEW.delivery,'detail',NEW.detail,
                     'clock','corrected_estimate_or_local_if_unsynced')); END;
             """)
+        self.db.executescript("""
+          CREATE TABLE IF NOT EXISTS delivery_safety(
+            event_uid TEXT PRIMARY KEY, signal_id INTEGER UNIQUE NOT NULL,
+            decision TEXT, terminal INTEGER NOT NULL DEFAULT 0);
+          CREATE TABLE IF NOT EXISTS delivery_attempts(
+            attempt_id TEXT PRIMARY KEY, event_uid TEXT NOT NULL, checked_at INTEGER,
+            snapshot TEXT NOT NULL, invoked_at INTEGER, outcome TEXT, detail TEXT);
+        """)
         mtf_snapshot.init_schema(self.db)
         self.db.execute("UPDATE signals SET delivery='unknown',detail='Процесс завершился во время отправки' WHERE delivery='sending'")
         self.db.execute("UPDATE manual_candidates SET delivery='unknown',detail='Процесс завершился во время отправки' WHERE delivery='sending'")
@@ -236,6 +245,8 @@ class Scanner(ManualTimeframes):
                 "basis": "last_closed_1m_at_detection" if timeframe == 7 else "last_closed_native_at_detection",
                 "captured_at": self.now()}
         else:
+            data["delivery_source"] = {"event_uid": secrets.token_hex(16),
+                "run_id": self.run_id, "boundary": self.allowed_from.get(symbol, 0)}
             data["mtf_reference"] = {"price": data.get("entry"), "timeframe_m": 0.25,
                 "bar_open_at": data.get("bar_time"), "bar_close_at": data.get("time"),
                 "basis": "closed_15s_confirmation_not_executable", "captured_at": self.now()}
@@ -248,6 +259,9 @@ class Scanner(ManualTimeframes):
         rows = [project(json.loads(payload), table, ident, delivery, detail)
                 for ident, payload, delivery, detail in self.db.execute(query, (limit,) if limit else ())]
         for row in rows:
+            if table == "signals":
+                safety = self.db.execute("SELECT decision FROM delivery_safety WHERE signal_id=?", (row["id"],)).fetchone()
+                row["eligibility"] = json.loads(safety[0]) if safety and safety[0] else {"status":"UNCHECKED", "policy":POLICY}
             ref = row.get("mtf_assessment")
             row["mtf_evidence_availability"] = ("retained" if ref and self.db.execute(
                 "SELECT 1 FROM mtf_assessment_inputs WHERE table_name=? AND record_id=? AND assessment_sha256=?",
@@ -266,21 +280,24 @@ class Scanner(ManualTimeframes):
         return rows
 
     async def observed_telegram(self, data, table, ident, text):
+        def observe(*args, **kwargs):
+            try: self.observe(*args, **kwargs)
+            except Exception: pass  # optional diagnostics cannot own delivery
         started = time.monotonic_ns()
         at = self.now()
         queue = {t: self.db.execute(f"SELECT count(*) FROM {t} WHERE delivery='pending'").fetchone()[0]
                  for t in ("signals", "manual_candidates")}
-        self.observe(table, ident, "send_started", send_started=at, queue_depth=queue)
+        observe(table, ident, "send_started", send_started=at, queue_depth=queue)
         transport = {}
         token = TELEGRAM_OBSERVATION.set(transport)
         try:
             state, detail, retry = await self.telegram(text)
         except BaseException:
-            self.observe(table, ident, "send_interrupted", transport=transport, duration_ms=(time.monotonic_ns()-started)/1e6)
+            observe(table, ident, "send_interrupted", transport=transport, duration_ms=(time.monotonic_ns()-started)/1e6)
             raise
         finally:
             TELEGRAM_OBSERVATION.reset(token)
-        self.observe(table, ident, "send_finished", state=state,
+        observe(table, ident, "send_finished", state=state,
                      outcome=transport.get("outcome", "override_result_uninstrumented"), retry_after_s=retry,
                      telegram_ack_at=transport.get("telegram_ack_at", self.now() if state == "sent" else None),
                      transport=transport, duration_ms=(time.monotonic_ns()-started)/1e6)
@@ -1284,7 +1301,7 @@ class Scanner(ManualTimeframes):
                     return "sent", "Принято Telegram API; доставка и прочтение неизвестны", 0
                 if body.get("error_code") == 429:
                     observed(outcome="rate_limited")
-                    return "pending", "Telegram ограничил частоту", int(body.get("parameters", {}).get("retry_after", 10))
+                    return "pending", "Telegram ограничил частоту", retry_delay(body.get("parameters", {}).get("retry_after", 10))
                 observed(outcome="api_rejected")
                 return "failed", f'Telegram отклонил сообщение: код {body.get("error_code", response.status)}', 0
         except Exception as exc:
@@ -1492,6 +1509,46 @@ class Scanner(ManualTimeframes):
             self.event(detail, "error")
         await asyncio.sleep(max(TELEGRAM_SEND_INTERVAL, retry))
 
+    def baseline_delivery_gate(self, ident, data):
+        """Synchronous local snapshot; durable decisions are not telemetry."""
+        symbol = data.get("symbol")
+        source = data.get("delivery_source") or {}
+        guards = []
+        invalid = False
+        if not source.get("event_uid"):
+            guards.append("legacy_source_unknown")
+        elif source.get("run_id") != self.run_id or source.get("boundary") != self.allowed_from.get(symbol, 0):
+            invalid = True
+        if symbol not in self.symbols: invalid = True
+        if not self.config["scan_enabled"]: guards.append("scan_disabled")
+        if symbol not in self.ready: guards.append("not_ready")
+        if symbol in self.history_pending or symbol in self.candle_pending: guards.append("history_pending")
+        if not self.synchronized(): guards.append("clock_unknown")
+        now = self.now()
+        minutes = self.minutes.get(symbol, [])
+        if not minutes or not 0 <= now-(minutes[-1].t+60000) <= 90000: guards.append("minute_stale")
+        bars = [c.json() for c in self.seconds.get(symbol, [])]
+        decision = stale_check(data, now=now, closed=bars,
+            partial=list(self.builders.get(symbol, {}).values()), guards=guards)
+        if invalid:
+            decision.update(status="REVOKED_SOURCE_INVALID", reasons=decision["reasons"]+["source_generation_changed"])
+        decision["source"] = source
+        uid = source.get("event_uid") or "legacy-signal-"+str(ident)
+        previous = self.db.execute("SELECT decision,terminal FROM delivery_safety WHERE signal_id=?", (ident,)).fetchone()
+        if previous and previous[1]: return json.loads(previous[0])
+        terminal = decision["status"].startswith("REVOKED_") or decision["status"] in ("BOTH_TOUCHED_ORDER_UNKNOWN","EXPIRED")
+        self.db.execute("INSERT INTO delivery_safety(event_uid,signal_id,decision,terminal) VALUES(?,?,?,?) ON CONFLICT(signal_id) DO UPDATE SET decision=excluded.decision,terminal=excluded.terminal", (uid,ident,json.dumps(decision),int(terminal)))
+        if terminal:
+            self.db.execute("UPDATE signals SET delivery=?,detail=? WHERE id=? AND delivery='pending'", ("expired" if decision["status"]=="EXPIRED" else "revoked",decision["status"],ident))
+        self.db.commit()
+        return decision
+
+    async def baseline_gate_ready(self, ident, data):
+        decision = self.baseline_delivery_gate(ident, data)
+        if decision["status"] == "HELD_UNKNOWN":
+            await asyncio.sleep(1)  # preserve FIFO without a pending-head busy loop
+        return decision["status"] == "ELIGIBLE_OBSERVED_PREFIX"
+
     async def notifier(self):
         while True:
             # Yield even while dropping expired rows, but do not add a second
@@ -1516,6 +1573,8 @@ class Scanner(ManualTimeframes):
             if not delivery_allowed(data.get("p3"), self.config["rules"].get("p3_strict", False)):
                 self.db.execute("UPDATE signals SET delivery='p3_filtered',detail='Строгий P3: подтверждения нет' WHERE id=?", (ident,))
                 self.db.commit()
+                continue
+            if not await self.baseline_gate_ready(ident, data):
                 continue
             await self.enrich_notification_liquidity(data, "signals", ident)
             row_state = self.db.execute("SELECT delivery FROM signals WHERE id=?", (ident,)).fetchone()
@@ -1546,11 +1605,24 @@ class Scanner(ManualTimeframes):
                 f'Авторские правила P3 не верифицированы.\n'
                 f'Это формализация, не точная копия авторских скриптов.\n'
                 f'https://www.bybit.com/trade/usdt/{data["symbol"]}')
-            self.db.execute("UPDATE signals SET delivery='sending' WHERE id=?", (ident,))
-            self.db.commit()
+            # Final snapshot AFTER message preparation, with no await before invocation.
+            decision = self.baseline_delivery_gate(ident, data)
+            if decision["status"] != "ELIGIBLE_OBSERVED_PREFIX":
+                if decision["status"] == "HELD_UNKNOWN": await asyncio.sleep(1)
+                continue
+            attempt_id = secrets.token_hex(16)
+            with self.db:
+                claim = self.db.execute("UPDATE signals SET delivery='sending' WHERE id=? AND delivery='pending'", (ident,))
+                if claim.rowcount != 1: continue
+                self.db.execute("INSERT INTO delivery_attempts(attempt_id,event_uid,checked_at,snapshot,invoked_at) VALUES(?,?,?,?,?)", (attempt_id,data["delivery_source"]["event_uid"],decision["checked_at"],json.dumps(decision),self.now()))
             self.scan_observe("actionability", data=data)
             state, detail, retry = await self.observed_telegram(data, "signals", ident, text)
+            with self.db:
+                self.db.execute("UPDATE delivery_attempts SET outcome=?,detail=? WHERE attempt_id=?", (state,detail,attempt_id))
+            after = self.baseline_delivery_gate(ident, data)
             invalidated = self.delivery_invalidated.pop(ident, None)
+            if after["status"].startswith("REVOKED_") or after["status"] == "BOTH_TOUCHED_ORDER_UNKNOWN":
+                invalidated = invalidated or "invalidated_during_attempt: "+after["status"]
             if invalidated:
                 state = "sent_revoked" if state == "sent" else "unknown_revoked" if state == "unknown" else "revoked"
                 detail = invalidated + "; запрос уже выполнялся, результат: " + detail
