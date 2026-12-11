@@ -1,0 +1,61 @@
+{
+  "source_sha256": "1d172f7a7f125d656651049ad45984233a243317c6410e8623ae1de6074d0130",
+  "runner_sha256": "f650f5629c4e1aca424e3a9545a5bffb98629391f63aa462fbb5c78a35cfb691",
+  "python": "3.15.1",
+  "platform": "Linux-7.0.7-x86_64-with-glibc2.41",
+  "scenario": {
+    "symbols": 100,
+    "rounds": 60,
+    "bars_retained_per_input": 1000,
+    "capacity": 4096,
+    "attempt_capacity": 256,
+    "synthetic_spacing_ms": 15000,
+    "scheduled_symbols_serial_not_live": true
+  },
+  "checks": {
+    "6000_unique_expected": true,
+    "4096_retained": true,
+    "1904_evicted": true,
+    "no_pending_eviction": true,
+    "accepted_retained": true,
+    "no_unmatched_updates": true,
+    "bounded_scope_map": true,
+    "scope_and_rows_bound_under_rules_churn": true,
+    "generation_capacity_explicit_failure": true
+  },
+  "all_checks_pass": true,
+  "elapsed_seconds": 3.2624628620000067,
+  "register_and_three_marks": {
+    "min_ms": 0.0822220000031848,
+    "median_ms": 0.577806000009673,
+    "p95_nearest_rank_ms": 0.7856379999964247,
+    "max_ms": 4.275790999997753
+  },
+  "serial_100_symbol_bursts": {
+    "min_ms": 9.214944000007108,
+    "median_ms": 57.46969099999433,
+    "p95_nearest_rank_ms": 77.93619000000263,
+    "max_ms": 84.708495000001
+  },
+  "snapshot_and_json_ms": 15.446166000003814,
+  "snapshot_utf8_bytes": 2151496,
+  "max_rss_kib_linux": 35744,
+  "cumulative": {
+    "expected_observed": 6000,
+    "started": 6000,
+    "computed": 6000,
+    "accepted": 6000,
+    "evicted_records": 1904
+  },
+  "retained": 4096,
+  "retained_outcomes": {
+    "accepted": 4096
+  },
+  "limitations": [
+    "Single synthetic run; local hardware/scheduling only, no SLA or live latency inference.",
+    "No market data, no actual Scanner worker, notifier, hashing outside this module, SQLite, HTTP export handler, network or 15s replay.",
+    "No precision/recall/PnL measurement. Retained expected coverage excludes history before first observation.",
+    "RSS is whole diagnostic process peak, not telemetry-only allocation or production footprint.",
+    "No production/module changes. Generation overflow is explicit and Scanner failure isolation requires its existing separate tests."
+  ]
+}

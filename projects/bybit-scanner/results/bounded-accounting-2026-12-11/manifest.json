@@ -1,0 +1,10 @@
+{
+  "input_commit": "e4e400ce0570e7fcdcac6a72ffb304d902f0fb2a",
+  "source_zip_sha256": "cc5ea2a5628a15d10ceedfb2a4aa2a703713484ad27f440de2d2dfcf2bc462ca",
+  "files": {
+    "bounded_accounting.py": "f650f5629c4e1aca424e3a9545a5bffb98629391f63aa462fbb5c78a35cfb691",
+    "results.json": "f9a3aaf82c5fe21849b9b04ea6253a7a697bcd8d540dd9213cc86c7ad18fd414",
+    "pure-tests.log": "093a5a4ba5fb75a068dce6875564d54ef51cdb4b5f018c3e6dfa80a415288b61"
+  },
+  "scope": "pure synthetic accounting; no full suite or market validation"
+}
