@@ -1,0 +1,11 @@
+test_control_timely_prefix_records_one_trigger (__main__.PrefixSchedulerTests.test_control_timely_prefix_records_one_trigger) ... ok
+test_inflight_positive_is_discarded_then_next_prefix_has_no_cross (__main__.PrefixSchedulerTests.test_inflight_positive_is_discarded_then_next_prefix_has_no_cross) ... ok
+test_minute_only_update_retries_same_trigger_and_recovers (__main__.PrefixSchedulerTests.test_minute_only_update_retries_same_trigger_and_recovers) ... ok
+test_queued_prefix_is_superseded_before_worker_starts (__main__.PrefixSchedulerTests.test_queued_prefix_is_superseded_before_worker_starts) ... ok
+test_repeated_identical_prefix_deduplicates_sqlite_signal (__main__.PrefixSchedulerTests.test_repeated_identical_prefix_deduplicates_sqlite_signal) ... ok
+test_rules_change_discards_inflight_positive_and_retries (__main__.PrefixSchedulerTests.test_rules_change_discards_inflight_positive_and_retries) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.090s
+
+OK

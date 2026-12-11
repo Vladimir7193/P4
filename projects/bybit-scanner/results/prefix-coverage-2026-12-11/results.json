@@ -1,0 +1,166 @@
+{
+  "scope": "AST-extracted actual scheduler/evaluate + actual entry formula + SQLite; mocked fixed setup and observation sink; deterministic ordering, not load benchmark",
+  "python": "3.15.1 (main, Oct 21 2026, 22:24:45) [GCC 14.2.0]",
+  "tests_run": 6,
+  "failures": 0,
+  "errors": 0,
+  "source_hashes": {
+    "server.py": "0ccc4d2123b6a2f93f6fed01650b9d57c6ef8a08b60115a6c1aa2049536c1dde",
+    "engine.py": "f55f4fcfb4c8eb8f2cdc904460afb2341dca08a9353345cec3571614f7601f6e",
+    "divergence.py": "d6599c76afd3ea1e5c1c4c6a671fc6ef51ac5fa315209848b9800fe5e91ac7ee",
+    "p3_assessment.py": "77e77d27e8b0f7f84a8a23cf01883e0b6fbf44dd368c963f9f4f7c53e3b8921c",
+    "test_engine.py": "9e19d28e20a72af3831f0a88bfead82579865b5f726576af5c5107d5fa449d9a"
+  },
+  "methods": {
+    "evaluate": {
+      "first_line": 951,
+      "last_line": 1006,
+      "ast_sha256": "83f6d54a6317a2a10cb993ddf1d9f331b6ff407d4b565c10dbb1e1515556107d"
+    },
+    "calculate_snapshot": {
+      "first_line": 1036,
+      "last_line": 1045,
+      "ast_sha256": "1b1df61b31e461d58c59042db4363b0adba4efcf85dd200cc2661d22b648b725"
+    },
+    "evaluate_async": {
+      "first_line": 1047,
+      "last_line": 1079,
+      "ast_sha256": "19844ddae1d6116a8d843c9d48f42d10307154c25229b43cf9143bf7c6ab8cb3"
+    },
+    "queue_symbol": {
+      "first_line": 1081,
+      "last_line": 1084,
+      "ast_sha256": "3906534ba4d6fa466e903874ca5891da2b57bfc92068a4bd54ee68dd40a9aaf7"
+    },
+    "scan_worker": {
+      "first_line": 1086,
+      "last_line": 1104,
+      "ast_sha256": "39265ecac2de203c0e556a5e2941d8f4ddfa4fb8815019caf2791b3f040d1817"
+    }
+  },
+  "results": [
+    {
+      "test": "test_control_timely_prefix_records_one_trigger",
+      "computed": [
+        {
+          "last_bar_open": 885000,
+          "positive": true
+        }
+      ],
+      "recorded_trigger_close_at": [
+        900000
+      ],
+      "queue_remaining": 0,
+      "reasons": [
+        "Пробой подтверждён закрытием 15с"
+      ],
+      "actual_signal_count": 1,
+      "expected_signal_count": 1
+    },
+    {
+      "test": "test_inflight_positive_is_discarded_then_next_prefix_has_no_cross",
+      "computed": [
+        {
+          "last_bar_open": 885000,
+          "positive": true
+        },
+        {
+          "last_bar_open": 900000,
+          "positive": false
+        }
+      ],
+      "recorded_trigger_close_at": [],
+      "queue_remaining": 0,
+      "reasons": [
+        "Данные обновились во время расчёта: назначен повторный проход",
+        "Ожидание закрытого пробоя наклонной 15с"
+      ],
+      "actual_signal_count": 0,
+      "expected_signal_count": 0
+    },
+    {
+      "test": "test_minute_only_update_retries_same_trigger_and_recovers",
+      "computed": [
+        {
+          "last_bar_open": 885000,
+          "positive": true
+        },
+        {
+          "last_bar_open": 885000,
+          "positive": true
+        }
+      ],
+      "recorded_trigger_close_at": [
+        900000
+      ],
+      "queue_remaining": 0,
+      "reasons": [
+        "Данные обновились во время расчёта: назначен повторный проход",
+        "Пробой подтверждён закрытием 15с"
+      ],
+      "actual_signal_count": 1,
+      "expected_signal_count": 1
+    },
+    {
+      "test": "test_queued_prefix_is_superseded_before_worker_starts",
+      "computed": [
+        {
+          "last_bar_open": 900000,
+          "positive": false
+        }
+      ],
+      "recorded_trigger_close_at": [],
+      "queue_remaining": 0,
+      "reasons": [
+        "Ожидание закрытого пробоя наклонной 15с"
+      ],
+      "actual_signal_count": 0,
+      "expected_signal_count": 0
+    },
+    {
+      "test": "test_repeated_identical_prefix_deduplicates_sqlite_signal",
+      "computed": [
+        {
+          "last_bar_open": 885000,
+          "positive": true
+        },
+        {
+          "last_bar_open": 885000,
+          "positive": true
+        }
+      ],
+      "recorded_trigger_close_at": [
+        900000
+      ],
+      "queue_remaining": 0,
+      "reasons": [
+        "Пробой подтверждён закрытием 15с",
+        "Пробой подтверждён закрытием 15с"
+      ],
+      "actual_signal_count": 1,
+      "expected_signal_count": 1
+    },
+    {
+      "test": "test_rules_change_discards_inflight_positive_and_retries",
+      "computed": [
+        {
+          "last_bar_open": 885000,
+          "positive": true
+        },
+        {
+          "last_bar_open": 885000,
+          "positive": false
+        }
+      ],
+      "recorded_trigger_close_at": [],
+      "queue_remaining": 0,
+      "reasons": [
+        "Данные обновились во время расчёта: назначен повторный проход",
+        "До цели волны 4 недостаточно R/R"
+      ],
+      "actual_signal_count": 0,
+      "expected_signal_count": 0
+    }
+  ],
+  "market_performance_claim": false
+}
