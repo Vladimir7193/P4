@@ -1,0 +1,39 @@
+{
+  "result": "PASS",
+  "input_commit": "e0eaa579261760db207d235c6b60b32689a08c28",
+  "zip_sha256": "cc5ea2a5628a15d10ceedfb2a4aa2a703713484ad27f440de2d2dfcf2bc462ca",
+  "patch_sha256": "1584c83021f39ec359613ca1145d9a5ad48751bd87edf16b1b2c7941d6831d2b",
+  "patch_bytes": 132258,
+  "patch_apply_exit": 0,
+  "patch_fuzz_allowed": 0,
+  "expected_file_count": 285,
+  "applied_file_count": 285,
+  "exact_full_relative_file_set_and_sha256_equal": true,
+  "managed_overlay_files": {
+    "engine.py": "f55f4fcfb4c8eb8f2cdc904460afb2341dca08a9353345cec3571614f7601f6e",
+    "event_contract.py": "5c2bf49e3260ece01c3c2aed96a65dbec11f038329bce6c82ff307f157571aa0",
+    "index.html": "8e7c46323a659f8f78c15f26deab21720f8346bb4780c92a2b6b7f16a19ce6aa",
+    "manual_timeframes.py": "ad60d82131b87ae3ab7b2162c25e9c486160e5f3dc50ac58d36ed0934484d04f",
+    "mtf_snapshot.py": "b56c14f5cfd5575748a482015c10771542939544c5cda4a0536e3d0695ded0e6",
+    "run_offline_tests.py": "5207aee3afd8e92843438003bc1c1136a957372d7d549fb2b6fce84e6f8c3882",
+    "scan_observation.py": "1d172f7a7f125d656651049ad45984233a243317c6410e8623ae1de6074d0130",
+    "server.py": "e9034bdb4fc5027063207e9e416abb5e89b8972881bde3c9a990bd3b7636ca11",
+    "test_event_contract.py": "26c419e43f300c7b7cd73e8ae6d0d35387c2c49c5790cc0240774ef0735bdcbf",
+    "test_manual_candidates.py": "dd1a75d4b107d910369a6ac95da4c121332c2e5c091c180911094625f93b8e49",
+    "test_manual_timeframes.py": "6dcb5dcb1f424eedbdda9f4f70e307baf74aa58693b38906d0a2a4123325c125",
+    "test_mtf_snapshot.py": "5875f6db7dd38a9d43594515695d7702998c84850657a20960f09c4c769e40f2",
+    "test_scan_observation.py": "6c862f2cb57e0c1f72bf54e1345a2d9b3880dc8cb52505c03f7aaeeac512ad82",
+    "verify_invariance.py": "ddced7307a0e07435fb27ae7af5eb99a4c1e274345048c7d9884221a466d25f7"
+  },
+  "production_overlay_unchanged": [
+    "engine.py",
+    "server.py",
+    "manual_timeframes.py",
+    "event_contract.py",
+    "mtf_snapshot.py",
+    "scan_observation.py",
+    "index.html"
+  ],
+  "changed_existing_test": "test_mtf_snapshot.py; only evidence storage failure test",
+  "limits": "Content/path equality only; not permissions/timestamps, deploy or live verification."
+}
