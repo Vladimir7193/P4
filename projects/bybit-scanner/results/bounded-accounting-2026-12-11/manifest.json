@@ -6,5 +6,12 @@
     "results.json": "f9a3aaf82c5fe21849b9b04ea6253a7a697bcd8d540dd9213cc86c7ad18fd414",
     "pure-tests.log": "093a5a4ba5fb75a068dce6875564d54ef51cdb4b5f018c3e6dfa80a415288b61"
   },
-  "scope": "pure synthetic accounting; no full suite or market validation"
+  "scope": "pure synthetic accounting; no full suite or market validation",
+  "browser_evidence_files": {
+    "youtube-channel-browser.json": "5b36810c7aac02512d0f62ced4635903a5d496355d223c90110a9f92b4493ea7",
+    "youtube-3ST1jeb3tI4-browser.json": "573a268998176e1c5dc79f5468cc14c6eca2685564e556dd8e1a1a1da688c7d3",
+    "youtube-lUtvRKjGFAc-browser.json": "660a3f9aa64df0b4e5ae5b67ca797fb9353082b4e27b9428c3b193507bb45523",
+    "youtube-3ST1jeb3tI4-transcript.txt": "910b77a75ee540435100ea53a2e5e580b7589895522134ca7c5661b62e3f0280"
+  },
+  "browser_evidence_scope": "First-party YouTube displayed transcript (first video) and descriptions; no full audio/chart review; user explicitly authorized browser."
 }
