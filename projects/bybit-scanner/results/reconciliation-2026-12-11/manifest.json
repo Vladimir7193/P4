@@ -1,0 +1,51 @@
+{
+  "input_commit": "bb0bc720faa10f6466e29fb9eaf475532ccfd70c",
+  "checkpoint_commit": "16807335ea250de37a85cd1c7022aa68896af71c",
+  "source_zip_sha256": "cc5ea2a5628a15d10ceedfb2a4aa2a703713484ad27f440de2d2dfcf2bc462ca",
+  "overlay_sha256": {
+    "manual_timeframes.py": "ad60d82131b87ae3ab7b2162c25e9c486160e5f3dc50ac58d36ed0934484d04f",
+    "test_manual_timeframes.py": "6dcb5dcb1f424eedbdda9f4f70e307baf74aa58693b38906d0a2a4123325c125",
+    "test_scan_observation.py": "6c862f2cb57e0c1f72bf54e1345a2d9b3880dc8cb52505c03f7aaeeac512ad82",
+    "test_manual_candidates.py": "dd1a75d4b107d910369a6ac95da4c121332c2e5c091c180911094625f93b8e49",
+    "verify_invariance.py": "ddced7307a0e07435fb27ae7af5eb99a4c1e274345048c7d9884221a466d25f7",
+    "engine.py": "f55f4fcfb4c8eb8f2cdc904460afb2341dca08a9353345cec3571614f7601f6e",
+    "run_offline_tests.py": "5207aee3afd8e92843438003bc1c1136a957372d7d549fb2b6fce84e6f8c3882",
+    "server.py": "e9034bdb4fc5027063207e9e416abb5e89b8972881bde3c9a990bd3b7636ca11",
+    "scan_observation.py": "1d172f7a7f125d656651049ad45984233a243317c6410e8623ae1de6074d0130",
+    "event_contract.py": "5c2bf49e3260ece01c3c2aed96a65dbec11f038329bce6c82ff307f157571aa0",
+    "test_event_contract.py": "26c419e43f300c7b7cd73e8ae6d0d35387c2c49c5790cc0240774ef0735bdcbf",
+    "index.html": "8e7c46323a659f8f78c15f26deab21720f8346bb4780c92a2b6b7f16a19ce6aa",
+    "test_mtf_snapshot.py": "1217bc14247244e43bc88b975e5e462806bde82d4400019b4cbadda152d2ca69",
+    "mtf_snapshot.py": "b56c14f5cfd5575748a482015c10771542939544c5cda4a0536e3d0695ded0e6"
+  },
+  "artifact_sha256": {
+    "focused.log": "248a5ad94196b24cd0528e68a10c91ac6d97af354091a2c31408babde14f0108",
+    "canonical-patch-apply.log": "af7c09bd8a1847b2b7865eee58cd902155803a55eb3a4d6deaf24d9ccd380fee",
+    "quality.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "full-suite.log": "42eb1f6212be69d46fad9699675584cdb7952d62561449083a0d30ad33f49e9d",
+    "invariance.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "quality.json": "d9f52746deda107c72819a37e19a790648c1290ffced674977fbef4ef7bede29",
+    "recheck_quality.py": "d0ae71c7c2e4395846e7a1d61051b94dd3744066f11132434f49792d14999486",
+    "source-check.json": "b2188a735455c34aaa697e300f0da1bf5e31bfa24799e532c15e6798320e2069",
+    "canonical-patch-verification.json": "9b0e0ae940e2422a39e47dbf74c8239b1dd9f1c9196d63c2371f960ffe73c09b",
+    "scheduler.json": "1ea74ad3bfe6d6948a8853c1bc69d222338d863066a9e69612b86065b049408f",
+    "environment.txt": "f691959e7343caf3f2a2e230b9e3a3301f5eb8ea7815cf65138109cc46ae2199",
+    "scheduler.log": "d7791b0e92c1009940b16d2c16aa27d17018b901bd7bd0dde80ec3bea9c343cf",
+    "invariance.json": "0458acb1f2f69232f28f81999757e036cb72daad6e06dde23bf93b53fc76ecb3",
+    "reproduce.py": "00a82b3eb1c7efde219bd27cd8d8a25aa0135ea23b83e9c04ed8981b224c2ea4"
+  },
+  "results": {
+    "focused": "17 OK / 0.434s",
+    "full": "482 OK / 12.328s",
+    "invariance": "PASS synthetic",
+    "scheduler": "7 OK / 0.026s",
+    "canonical_patch": "apply 0 but four overlay mismatches"
+  },
+  "limits": [
+    "No production/test/patch changes",
+    "No scanner startup; only isolated source assets and temporary fixture data",
+    "External Python sockets/DNS denied by offline runners; loopback fixtures allowed for full suite",
+    "Two reviewed subprocess paths: local Node regression test and local p3 corpus CLI; socket monkeypatch is not an OS-level sandbox",
+    "No Windows/browser/load/live/PnL validation"
+  ]
+}

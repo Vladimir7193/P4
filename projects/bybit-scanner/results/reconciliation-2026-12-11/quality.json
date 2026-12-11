@@ -1,0 +1,30 @@
+{
+  "original_diagnostic_sha256": "3e8e7af1236fe2065466f273f3474fb8ea19a19d533372ab72a26d99956399cf",
+  "pending_signal": {
+    "delivery": "sent",
+    "telegram_calls": 1,
+    "trigger_close": 97.0,
+    "stop": 93.45,
+    "latest_closed_low": 92.45,
+    "latest_closed_close": 92.95,
+    "age_from_trigger_ms": 18000,
+    "policy": "current notifier sends historical event; no current stop/target recheck"
+  },
+  "pure": {
+    "skipped_prefix": {
+      "on_time_trigger": true,
+      "next_prefix_trigger": false,
+      "next_prefix_reason": "Ожидание закрытого пробоя наклонной 15с"
+    },
+    "projection": {
+      "slope_per_ms": -4.761904761904762e-05,
+      "bar_open_line": 95.7642857142857,
+      "bar_close_line": 95.05,
+      "close": 95.40714285714284,
+      "open_cross": false,
+      "close_cross": true,
+      "actual_reason": "Ожидание закрытого пробоя наклонной 15с"
+    }
+  },
+  "scope": "synthetic current code; reviewed definitions; obsolete pre-fix fallback matrix deliberately not run"
+}
