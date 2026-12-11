@@ -1,0 +1,42 @@
+Python 3.15.1
+Pure-module scope: test_engine, test_p3_assessment, test_mtf_liquidity; no scanner startup; network denied
+test_complete_only_ohlcv_sorted (test_engine.AggregateTests.test_complete_only_ohlcv_sorted) ... ok
+test_epoch_can_cross_day_but_only_with_seven_real_minutes (test_engine.AggregateTests.test_epoch_can_cross_day_but_only_with_seven_real_minutes) ... ok
+test_missing_duplicate_and_partial_buckets_are_not_manufactured (test_engine.AggregateTests.test_missing_duplicate_and_partial_buckets_are_not_manufactured) ... ok
+test_utc_day_short_tail_omitted_not_carried_into_next_day (test_engine.AggregateTests.test_utc_day_short_tail_omitted_not_carried_into_next_day) ... ok
+test_flat_short_and_query_gap_excluded (test_engine.AnalogTests.test_flat_short_and_query_gap_excluded) ... ok
+test_outcomes_finish_before_query_and_matches_do_not_overlap (test_engine.AnalogTests.test_outcomes_finish_before_query_and_matches_do_not_overlap) ... ok
+test_no_setup_insufficient_history_gap_and_preconfirmation (test_engine.EntryTests.test_no_setup_insufficient_history_gap_and_preconfirmation) ... ok
+test_positive_default_local_five_both_directions (test_engine.EntryTests.test_positive_default_local_five_both_directions) ... ok
+test_strict_close_cross_not_wick_or_equal_or_already_crossed (test_engine.EntryTests.test_strict_close_cross_not_wick_or_equal_or_already_crossed) ... ok
+test_zone_no_chase_rr_and_local_five_guards (test_engine.EntryTests.test_zone_no_chase_rr_and_local_five_guards) ... ok
+test_cci_flat_finite_and_warmup (test_engine.IndicatorTests.test_cci_flat_finite_and_warmup) ... ok
+test_five_wave_both_directions_valid_and_invalid (test_engine.IndicatorTests.test_five_wave_both_directions_valid_and_invalid) ... ok
+test_pivot_needs_closed_right_wing_and_records_confirmation (test_engine.IndicatorTests.test_pivot_needs_closed_right_wing_and_records_confirmation) ... ok
+test_tied_or_outside_bars_not_pivots (test_engine.IndicatorTests.test_tied_or_outside_bars_not_pivots) ... ok
+test_bad_and_future_inputs_never_confirm (test_p3_assessment.P3AssessmentTests.test_bad_and_future_inputs_never_confirm) ... ok
+test_information_mode_never_filters_baseline (test_p3_assessment.P3AssessmentTests.test_information_mode_never_filters_baseline) ... ok
+test_no_mutation_and_independent_metadata (test_p3_assessment.P3AssessmentTests.test_no_mutation_and_independent_metadata) ... ok
+test_three_states_and_both_directions (test_p3_assessment.P3AssessmentTests.test_three_states_and_both_directions) ... ok
+test_touch_is_not_confirmation (test_p3_assessment.P3AssessmentTests.test_touch_is_not_confirmation) ... ok
+test_ancient_recent_break_cannot_remove_later_zone (test_mtf_liquidity.LiquidityTests.test_ancient_recent_break_cannot_remove_later_zone) ... ok
+test_atr_sma_seed_rma_and_gap_true_range (test_mtf_liquidity.LiquidityTests.test_atr_sma_seed_rma_and_gap_true_range) ... ok
+test_bad_history_unavailable_not_outside (test_mtf_liquidity.LiquidityTests.test_bad_history_unavailable_not_outside) ... ok
+test_close_grace_matches_server (test_mtf_liquidity.LiquidityTests.test_close_grace_matches_server) ... ok
+test_combined_cap_five_per_side_chronological (test_mtf_liquidity.LiquidityTests.test_combined_cap_five_per_side_chronological) ... ok
+test_confirmation_and_extra_bar_no_lookahead (test_mtf_liquidity.LiquidityTests.test_confirmation_and_extra_bar_no_lookahead) ... ok
+test_confirmed_pivots_width_sides_and_inclusive_edges (test_mtf_liquidity.LiquidityTests.test_confirmed_pivots_width_sides_and_inclusive_edges) ... ok
+test_flat_histories_no_spurious_pivots (test_mtf_liquidity.LiquidityTests.test_flat_histories_no_spurious_pivots) ... ok
+test_formatting (test_mtf_liquidity.LiquidityTests.test_formatting) ... ok
+test_future_native_ohlc_ignored_before_validation (test_mtf_liquidity.LiquidityTests.test_future_native_ohlc_ignored_before_validation) ... ok
+test_invalid_inputs_and_mixed_recent_with_gaps (test_mtf_liquidity.LiquidityTests.test_invalid_inputs_and_mixed_recent_with_gaps) ... ok
+test_lower_tf_recent_break_and_future_exclusion (test_mtf_liquidity.LiquidityTests.test_lower_tf_recent_break_and_future_exclusion) ... ok
+test_native_break_expiry_inclusive (test_mtf_liquidity.LiquidityTests.test_native_break_expiry_inclusive) ... ok
+test_no_fixed_fifty_bar_expiry (test_mtf_liquidity.LiquidityTests.test_no_fixed_fifty_bar_expiry) ... ok
+test_overlapping_coarser_bar_cannot_retroactively_remove_finer_pool (test_mtf_liquidity.LiquidityTests.test_overlapping_coarser_bar_cannot_retroactively_remove_finer_pool) ... ok
+test_rightmost_plateau_pivot (test_mtf_liquidity.LiquidityTests.test_rightmost_plateau_pivot) ... ok
+
+----------------------------------------------------------------------
+Ran 35 tests in 0.045s
+
+OK

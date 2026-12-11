@@ -1,0 +1,94 @@
+{
+  "date_utc": "2026-12-11",
+  "input_repo_commit": "a4238df38bbf08260af0a736072a7fca2c01d724",
+  "start_checkpoint_commit": "3806c8cb9a90fb1262d5f6147072b70eef1ee1f1",
+  "python": "3.15.1",
+  "tests": {
+    "count": 35,
+    "result": "OK",
+    "scope": "pure modules engine/P3/MTF only; not full 457 suite",
+    "network": "socket connect/connect_ex/create_connection/getaddrinfo denied in runner",
+    "server_started": false
+  },
+  "production_changed": false,
+  "files": {
+    "source_zip": {
+      "audit_local_path": "Bybit-Scanner-MTF-Liquidity-Alerts-2026-12-03.zip",
+      "sha256": "cc5ea2a5628a15d10ceedfb2a4aa2a703713484ad27f440de2d2dfcf2bc462ca"
+    },
+    "current_engine": {
+      "audit_local_path": "projects/bybit-scanner/implementation/engine.py",
+      "sha256": "f55f4fcfb4c8eb8f2cdc904460afb2341dca08a9353345cec3571614f7601f6e"
+    },
+    "current_server": {
+      "audit_local_path": "projects/bybit-scanner/implementation/server.py",
+      "sha256": "7104f58595f001ed9012df5e6f8d8c3036ece74ac5247cc7a7f6148784bbd7f4"
+    },
+    "current_manual_timeframes": {
+      "audit_local_path": "projects/bybit-scanner/implementation/manual_timeframes.py",
+      "sha256": "ad60d82131b87ae3ab7b2162c25e9c486160e5f3dc50ac58d36ed0934484d04f"
+    },
+    "baseline_engine": {
+      "audit_local_path": "original/Bybit-Scanner-MANUAL-MTF/engine.py",
+      "sha256": "cc4e84b53a06187b8967c00457e0525eab3776d8bf940d56ccf9131ccc7277f1"
+    },
+    "p3_assessment_unchanged_from_zip": {
+      "audit_local_path": "original/Bybit-Scanner-MANUAL-MTF/p3_assessment.py",
+      "sha256": "77e77d27e8b0f7f84a8a23cf01883e0b6fbf44dd368c963f9f4f7c53e3b8921c"
+    },
+    "mtf_liquidity_unchanged_from_zip": {
+      "audit_local_path": "original/Bybit-Scanner-MANUAL-MTF/mtf_liquidity.py",
+      "sha256": "9ff53db29c13eba64dc701d37b12f43dae62415d1dcbeb14bd6b9876f2944205"
+    },
+    "divergence_unchanged_from_zip": {
+      "audit_local_path": "original/Bybit-Scanner-MANUAL-MTF/divergence.py",
+      "sha256": "d6599c76afd3ea1e5c1c4c6a671fc6ef51ac5fa315209848b9800fe5e91ac7ee"
+    },
+    "source_old_video_rules": {
+      "audit_local_path": "VIDEO-RULES-hXw-QoqodE4.md",
+      "sha256": "07d35fe733f04426aa6b386f26095c56cff5f481c2dea46e148789f98e9854ca"
+    },
+    "source_old_fallback": {
+      "audit_local_path": "source-evidence/DnVzKVdBuY0/review-session2-2026-11-29/FALLBACK-REVIEW-RU.md",
+      "sha256": "d3cb592a0029224e1c5b5d8faaa2f2fe65234c3ff43f87bcad19acc27d3ad714"
+    },
+    "runner": {
+      "audit_local_path": "deliverables/results/rules-audit-2026-12-11/run_pure_audit_tests.py",
+      "sha256": "96ef953d6b1e834634b7746d1a73525adf64e8fc33a7cc1e73cb58e8afbd7a40"
+    },
+    "test_log": {
+      "audit_local_path": "deliverables/results/rules-audit-2026-12-11/pure-tests.log",
+      "sha256": "853df5e8590577a1cd1dbd8f130c0cd0e5381778030179dcdf1eac2c89a807e7"
+    },
+    "test_engine.py": {
+      "audit_local_path": "original/Bybit-Scanner-MANUAL-MTF/test_engine.py",
+      "sha256": "9e19d28e20a72af3831f0a88bfead82579865b5f726576af5c5107d5fa449d9a"
+    },
+    "test_p3_assessment.py": {
+      "audit_local_path": "original/Bybit-Scanner-MANUAL-MTF/test_p3_assessment.py",
+      "sha256": "a0f92cb1f6d9a6edee1940792809d8be588b381b185fff70273da69f688c2f6d"
+    },
+    "test_mtf_liquidity.py": {
+      "audit_local_path": "original/Bybit-Scanner-MANUAL-MTF/test_mtf_liquidity.py",
+      "sha256": "5fcb774fe3e9bb2fe881cd24366307c1dc4e45ae660c0c8d89b6fd94bf8db1e4"
+    }
+  },
+  "public_source_retrieval": {
+    "method": "web_scrape_website on listed YouTube watch URLs; transcript returned by scraper; native-caption provider unknown; no audio/frame verification; no segment timestamps",
+    "retrieval_date": "2026-12-11",
+    "local_raw_exports_not_republished": {
+      "SUsMOHmj8Qc.md": {
+        "sha256": "1c39dba59178d403333c004c964c3092680ae68f393eff613fe5d28be63bf509",
+        "url": "https://www.youtube.com/watch?v=SUsMOHmj8Qc"
+      },
+      "fqloAOmIIVk.md": {
+        "sha256": "6b8b092e625a2294c55b64fe1b5c67a3dd9c4c35e844697b0b67c12a3b71c6fc",
+        "url": "https://www.youtube.com/watch?v=fqloAOmIIVk"
+      },
+      "o5gn17JyHXo.md": {
+        "sha256": "a363067dcffb3e56d75a0fb84b828b17ac54080750a783d2854a733edfcf32ba",
+        "url": "https://www.youtube.com/watch?v=o5gn17JyHXo"
+      }
+    }
+  }
+}
