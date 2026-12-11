@@ -188,3 +188,10 @@ class ReplayTests(unittest.TestCase):
     def test_reference_metadata_is_integrity_bound(self):
         s=self.snap();s['reference']={'timeframe_m':7}
         with self.assertRaisesRegex(ValueError,'integrity'):replay(s,ALG)
+
+    def test_matching_forged_algorithm_labels_rejected(self):
+        s=self.snap();s['algorithm_sha256']='forged'
+        with self.assertRaisesRegex(ValueError,'algorithm'):replay(s,'forged')
+    def test_noninteger_history_keys_rejected_without_coercion(self):
+        hs,now=fixture()
+        with self.assertRaisesRegex(ValueError,'integer'):capture({str(k):v for k,v in hs.items()},90,'long',now,[],ALG)

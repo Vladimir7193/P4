@@ -7,7 +7,7 @@ P3/MTF formulas, очереди, SQLite schema, API/UI, main, PR, deployment и 
 
 ## Новое, проверенное в этом этапе
 
-**23 новых теста OK**: `results/g1g2-2026-12-11/diagnostic-tests.log`.
+**25 новых тестов OK**: `results/g1g2-2026-12-11/diagnostic-tests.log`.
 Python 3.15.1; network-denying runner. Тесты исполняют без изменения AST трёх
 методов Scanner: `record_manual_candidate`, `freeze_event`,
 `_enrich_notification_liquidity`. Для них создан минимальный in-memory SQLite
@@ -71,7 +71,11 @@ Hash доказывает целостность в рамках snapshot, а н
 artifacts, не является hardened parser для произвольных внешних JSON.
 Закрытость recent нельзя вывести из Candle: источник/длительность должна
 фиксироваться у producer отдельно. Объём не используется MTF, поэтому v не
-сохраняется. Operational timeout/fetch failure сгенерированного wrapper reason
+сохраняется. Поддерживаемый контракт histories: ключи только целые TF (не строковые); иначе capture
+отклоняется, а не молча меняет аргументы. SHA модуля проверяется по фактически
+импортированному файлу при capture/replay; это не аттестация целостности процесса
+или защита от monkeypatch внутри скомпрометированного Python.
+Operational timeout/fetch failure сгенерированного wrapper reason
 не воспроизводится формулой и требует отдельного outcome evidence.
 
 Synthetic размер canonical JSON: 80 bars каждого native TF без recent —
@@ -125,3 +129,13 @@ python diagnostics/g1g2/build_report.py
 ```
 
 Не запускать server.py/START/BAT/live и не заменять установленную data/settings.
+
+## Bounded review и исправления
+
+Независимый review подтвердил soundness G1/G2 контрпримеров в заявленном scope;
+high-severity ошибок не найдено. Исправлены замечания: replay проверяет реальный
+on-disk SHA импортированного MTF-модуля, а не только две переданные метки; capture
+отклоняет строковые TF-ключи без изменения семантики; report явно помечает
+исходный ZIP/HEAD как intended baseline (сам report ZIP/GitHub не проверяет)
+и сохраняет наблюдаемые hashes зависимостей/fixtures. Два новых regression tests,
+итого25 OK. Исходный ZIP отдельно проверен prepare_worktree на этом запуске.

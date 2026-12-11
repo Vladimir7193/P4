@@ -40,9 +40,9 @@ async def main():
             raw=canonical(snap).encode();sizes.append({'native_bars_each_tf':n,'recent_count':recent_n,'json_bytes':len(raw),'gzip_bytes':len(gzip.compress(raw,mtime=0))})
     _,hashes=load_harness(ROOT)
     report={'scope':'synthetic method-level diagnostics; no production integration or quality evaluation',
-        'python':platform.python_version(),'source_zip_sha256':'cc5ea2a5628a15d10ceedfb2a4aa2a703713484ad27f440de2d2dfcf2bc462ca',
-        'restored_branch_head':'dabbb9f742d9693eb4c0820b0a96fb09ba255049','method_source_sha256':hashes,
-        'algorithm_sha256':ALG,'g1':g1,'midnight_synthetic_boundaries':boundary,
+        'python':platform.python_version(),'intended_baseline_zip_sha256_not_verified_by_this_report':'cc5ea2a5628a15d10ceedfb2a4aa2a703713484ad27f440de2d2dfcf2bc462ca',
+        'intended_restored_branch_head_not_verified_by_this_report':'dabbb9f742d9693eb4c0820b0a96fb09ba255049','method_source_sha256':hashes,
+        'algorithm_sha256':ALG,'observed_dependency_sha256':{name:hashlib.sha256((ROOT/name).read_bytes()).hexdigest() for name in ('server.py','engine.py','event_contract.py','manual_timeframes.py','mtf_liquidity.py','p3_assessment.py','divergence.py','test_mtf_liquidity.py')},'g1':g1,'midnight_synthetic_boundaries':boundary,
         'g2_same_prefix':{'input_prefix_sha256':base['provenance']['input_prefix_hash'],
             'before':base['mtf_liquidity']['status'],'changed_only_unfrozen_recent_15s':alt['mtf_liquidity']['status'],
             'snapshots_differ':cbase[0][0]['snapshot_sha256']!=calt[0][0]['snapshot_sha256']},

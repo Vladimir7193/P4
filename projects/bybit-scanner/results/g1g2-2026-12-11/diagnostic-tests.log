@@ -16,8 +16,10 @@ test_duplicate_preserved_fail_closed (test_g1g2.ReplayTests.test_duplicate_prese
 test_grace_boundary_replays_exactly (test_g1g2.ReplayTests.test_grace_boundary_replays_exactly) ... ok
 test_invalid_recent_nonfinite_json_and_replay (test_g1g2.ReplayTests.test_invalid_recent_nonfinite_json_and_replay) ... ok
 test_json_round_trip_exact_match (test_g1g2.ReplayTests.test_json_round_trip_exact_match) ... ok
+test_matching_forged_algorithm_labels_rejected (test_g1g2.ReplayTests.test_matching_forged_algorithm_labels_rejected) ... ok
 test_missing_tf_preserved_unavailable (test_g1g2.ReplayTests.test_missing_tf_preserved_unavailable) ... ok
 test_native_order_preserved_fail_closed (test_g1g2.ReplayTests.test_native_order_preserved_fail_closed) ... ok
+test_noninteger_history_keys_rejected_without_coercion (test_g1g2.ReplayTests.test_noninteger_history_keys_rejected_without_coercion) ... ok
 test_reference_metadata_is_integrity_bound (test_g1g2.ReplayTests.test_reference_metadata_is_integrity_bound) ... ok
 test_snapshot_immutable_after_original_mutation (test_g1g2.ReplayTests.test_snapshot_immutable_after_original_mutation) ... ok
 test_tampered_input_rejected (test_g1g2.ReplayTests.test_tampered_input_rejected) ... ok
@@ -25,6 +27,6 @@ test_wrong_algorithm_rejected (test_g1g2.ReplayTests.test_wrong_algorithm_reject
 test_wrong_schema_rejected (test_g1g2.ReplayTests.test_wrong_schema_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 0.550s
+Ran 25 tests in 0.567s
 
 OK

@@ -1,0 +1,30 @@
+{
+  "test_count": 25,
+  "test_status": "OK",
+  "scope": "new method-level diagnostics; no full-suite rerun",
+  "production_overlay_unchanged_vs_restored_git_blobs": {
+    "projects/bybit-scanner/implementation/engine.py": true,
+    "projects/bybit-scanner/implementation/event_contract.py": true,
+    "projects/bybit-scanner/implementation/index.html": true,
+    "projects/bybit-scanner/implementation/manual_timeframes.py": true,
+    "projects/bybit-scanner/implementation/run_offline_tests.py": true,
+    "projects/bybit-scanner/implementation/server.py": true,
+    "projects/bybit-scanner/implementation/test_event_contract.py": true,
+    "projects/bybit-scanner/implementation/test_manual_candidates.py": true,
+    "projects/bybit-scanner/implementation/test_manual_timeframes.py": true,
+    "projects/bybit-scanner/implementation/verify_invariance.py": true
+  },
+  "sha256": {
+    "diagnostics/g1g2/mtf_replay.py": "302a17e7e92afea996219ec97a5430e320baf6d21c9f6464669e5d0e4070d662",
+    "diagnostics/g1g2/harness.py": "3336b668a2d7343a46f94f19240d63df9e7d884372cb15378ce1f62bac122f6e",
+    "diagnostics/g1g2/test_g1g2.py": "5fc2c60d4bcae2282609a9f720be23281100b5a0b6029bb4472303f66fce65cc",
+    "diagnostics/g1g2/run_diagnostics.py": "d6a0e4f53443a20e06f84890d0f42c424a1ac27f9ace91beac660c7f936e96ad",
+    "diagnostics/g1g2/build_report.py": "f2fe885c5423dd85b4fd0f013440711128ccf31a56cc4ee07bc6a919ae81f1b1",
+    "results/g1g2-2026-12-11/diagnostic-tests.log": "1b3f52d1e3bf17b177fefca37ee8ce080101859396661973a6a3099e13e96843",
+    "results/g1g2-2026-12-11/baseline-snapshot.json": "8111e8abe720ec56c32fc791c96615de2e832502940307506486b2d100b55700",
+    "results/g1g2-2026-12-11/baseline-result.json": "b45f67dee8d6374a078f81e7898c9ba2a4235698fc93569dd1fb1a6f41c4606e",
+    "results/g1g2-2026-12-11/changed-recent-15s-snapshot.json": "0be799f3389ffc42d1d14772c1b09e6170c422c103d33ffe14185e01916f1ab0",
+    "results/g1g2-2026-12-11/changed-recent-15s-result.json": "0a23a0d0818db53bbda7132fabfc09240c6b45012d9516d4519fff9b767cd29a",
+    "results/g1g2-2026-12-11/diagnostic-report.json": "1f61354da20f7dcd4d9661f0fbd02cccf71f2dad55966c754f755d185e32ef8c"
+  }
+}

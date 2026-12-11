@@ -8,9 +8,14 @@ import hashlib
 import json
 import math
 from engine import Candle
-from mtf_liquidity import analyze_liquidity
+from pathlib import Path
+import mtf_liquidity
 
 SCHEMA = 'research-mtf-exact-call-v1'
+
+def runtime_algorithm_sha256():
+    # On-disk module identity, not an attestation of a compromised interpreter.
+    return hashlib.sha256(Path(mtf_liquidity.__file__).read_bytes()).hexdigest()
 
 def _pack(value):
     # JSON-safe tagged nonfinites preserve failure fixtures without NaN JSON.
@@ -50,6 +55,10 @@ def capture(histories, price, direction, as_of, recent_bars, algorithm_sha256,
     Production capture should additionally tag per-recent source/duration at
     caller boundary. This prototype does NOT establish historic availability.
     """
+    if any(type(tf) is not int for tf in histories):
+        raise ValueError('history keys must be integer timeframe minutes')
+    if algorithm_sha256 != runtime_algorithm_sha256():
+        raise ValueError('runtime algorithm hash mismatch')
     payload = _pack({'histories': {str(tf): [_bar(b) for b in bars]
                                  for tf, bars in histories.items()},
                      'price': price, 'direction': direction, 'as_of': as_of,
@@ -63,12 +72,13 @@ def replay(snapshot, algorithm_sha256):
     identity = {k: v for k, v in snapshot.items() if k != 'snapshot_sha256'}
     if snapshot.get('schema') != SCHEMA:
         raise ValueError('unsupported schema')
-    if snapshot.get('algorithm_sha256') != algorithm_sha256:
+    if (snapshot.get('algorithm_sha256') != algorithm_sha256
+            or algorithm_sha256 != runtime_algorithm_sha256()):
         raise ValueError('algorithm hash mismatch')
     if digest(identity) != snapshot.get('snapshot_sha256'):
         raise ValueError('snapshot integrity mismatch')
     p = _unpack(snapshot['inputs'])
     histories = {int(tf): [Candle(**b) for b in bars]
                  for tf, bars in p['histories'].items()}
-    return analyze_liquidity(histories, p['price'], p['direction'], p['as_of'],
+    return mtf_liquidity.analyze_liquidity(histories, p['price'], p['direction'], p['as_of'],
                              [Candle(**b) for b in p['recent_bars']])

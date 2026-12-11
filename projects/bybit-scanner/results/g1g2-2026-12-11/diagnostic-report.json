@@ -1,14 +1,24 @@
 {
   "scope": "synthetic method-level diagnostics; no production integration or quality evaluation",
   "python": "3.15.1",
-  "source_zip_sha256": "cc5ea2a5628a15d10ceedfb2a4aa2a703713484ad27f440de2d2dfcf2bc462ca",
-  "restored_branch_head": "dabbb9f742d9693eb4c0820b0a96fb09ba255049",
+  "intended_baseline_zip_sha256_not_verified_by_this_report": "cc5ea2a5628a15d10ceedfb2a4aa2a703713484ad27f440de2d2dfcf2bc462ca",
+  "intended_restored_branch_head_not_verified_by_this_report": "dabbb9f742d9693eb4c0820b0a96fb09ba255049",
   "method_source_sha256": {
     "freeze_event": "062d32cf58f65281fd92c8622ed0e079ef0fc5bc7e9744a55d8d8f648e779bcc",
     "record_manual_candidate": "e1dd2b7fc7eb4d3bdcb2fcd52ffee80e507c99ece48e2c6004bef1db30b1d9b9",
     "_enrich_notification_liquidity": "68a8fe146c85e2edec6f7d7e62851968b55f18e66918578fd463ed601440cfcd"
   },
   "algorithm_sha256": "9ff53db29c13eba64dc701d37b12f43dae62415d1dcbeb14bd6b9876f2944205",
+  "observed_dependency_sha256": {
+    "server.py": "7104f58595f001ed9012df5e6f8d8c3036ece74ac5247cc7a7f6148784bbd7f4",
+    "engine.py": "f55f4fcfb4c8eb8f2cdc904460afb2341dca08a9353345cec3571614f7601f6e",
+    "event_contract.py": "0d8003be1b7734afa197885f6c219bf258b016968da77bb23e4b11d7f3c87810",
+    "manual_timeframes.py": "ad60d82131b87ae3ab7b2162c25e9c486160e5f3dc50ac58d36ed0934484d04f",
+    "mtf_liquidity.py": "9ff53db29c13eba64dc701d37b12f43dae62415d1dcbeb14bd6b9876f2944205",
+    "p3_assessment.py": "77e77d27e8b0f7f84a8a23cf01883e0b6fbf44dd368c963f9f4f7c53e3b8921c",
+    "divergence.py": "d6599c76afd3ea1e5c1c4c6a671fc6ef51ac5fa315209848b9800fe5e91ac7ee",
+    "test_mtf_liquidity.py": "5fcb774fe3e9bb2fe881cd24366307c1dc4e45ae660c0c8d89b6fd94bf8db1e4"
+  },
   "g1": {
     "fixture": "fresh contiguous 1m, day13 00:15:03 UTC elapsed epoch",
     "reference_1m": {
