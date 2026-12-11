@@ -28,6 +28,7 @@ from wave_context import enrich_timeframes
 from manual_timeframes import ManualTimeframes, TF_LABELS, validate_timeframes
 from mtf_liquidity import CLOSE_GRACE_MS, analyze_liquidity, format_liquidity
 import mtf_snapshot
+from scan_observation import ScanObservation
 from event_contract import freeze, project, code_hash, digest, percentiles, SCHEMA_VERSION
 
 ROOT = Path(__file__).resolve().parent
@@ -285,6 +286,45 @@ class Scanner(ManualTimeframes):
                      transport=transport, duration_ms=(time.monotonic_ns()-started)/1e6)
         return state, detail, retry
 
+    def scan_observe(self, action, symbol=None, key=None, reasons=None, positive=None, data=None):
+        """Best-effort diagnostics only: never change eligibility/queue/delivery."""
+        try:
+            if not hasattr(self, "scan_observation"):
+                self.scan_observation = ScanObservation()
+            observation = self.scan_observation
+            if action == "snapshot":
+                report = observation.snapshot()
+                report["instrumentation_errors"] = getattr(self, "scan_observation_errors", 0)
+                return report
+            if action == "reset":
+                observation.reset(symbol)
+            elif action in ("schedule", "start"):
+                key = observation.register(symbol, self.seconds.get(symbol, []), self.config["rules"],
+                    self.allowed_from.get(symbol, 0), self.run_id, self.now())
+                if action == "start" and key is not None:
+                    observation.mark(key, "started", self.now())
+                    if not hasattr(self, "scan_observation_active"):
+                        self.scan_observation_active = {}
+                    self.scan_observation_active[symbol] = key
+                return key
+            elif action == "actionability":
+                observation.actionability(data, self.seconds.get(data["symbol"], []), self.now())
+            else:
+                if key is None and action in ("error", "cancelled"):
+                    key = getattr(self, "scan_observation_active", {}).get(symbol)
+                if key is not None:
+                    observation.mark(key, action, self.now(), reasons, positive)
+                if action in ("guard_blocked", "discarded_after_compute", "accepted_current", "error", "cancelled"):
+                    active = getattr(self, "scan_observation_active", {})
+                    for active_symbol in list(active):
+                        if active[active_symbol] == key:
+                            del active[active_symbol]
+        except Exception:
+            self.scan_observation_errors = getattr(self, "scan_observation_errors", 0)+1
+            if action == "snapshot":
+                return {"unavailable": True, "instrumentation_errors": self.scan_observation_errors}
+        return None
+
     def latency_report(self):
         events = self.records("signals") + self.records("manual_candidates")
         journal = [{"id": i, "table": t, "record_id": r, "kind": k, "at": at, **json.loads(v)}
@@ -308,6 +348,7 @@ class Scanner(ManualTimeframes):
                 enqueued = e.get("observed_times",{}).get("enqueued_at")
                 if enqueued is not None: add(queue_send, j["at"]-enqueued)
         return {"schema_version": SCHEMA_VERSION, "events": events, "journal": journal,
+            "scan_accounting": self.scan_observe("snapshot"),
             "summary": {"event_counts": dict(Counter(e["event_type"] for e in events)),
                         "baseline_bar_close_to_detection": percentiles(close_detect), "queue_to_attempt": percentiles(queue_send),
                         "attempt_duration": percentiles(sends), "enrichment_duration": percentiles(enrich),
@@ -324,6 +365,8 @@ class Scanner(ManualTimeframes):
 
     def journal_continuity(self, kind, symbol=None, cause="unspecified",
                            start_t=None, end_t=None, boundary=None, count=0):
+        if kind == "stream_reset":
+            self.scan_observe("reset", symbol)
         """Only structured allowlisted fields; never copy logs or settings."""
         if kind not in CONTINUITY_KINDS or cause not in CONTINUITY_CAUSES:
             raise ValueError("continuity code")
@@ -1045,11 +1088,13 @@ class Scanner(ManualTimeframes):
         return (key, setup, setup_reason), (setup, setup_reason, result, entry_reason)
 
     async def evaluate_async(self, symbol):
+        observation_key = self.scan_observe("start", symbol)
         # Cheap guards stay on the event loop. Indicator calculations do not.
         if (not self.config["scan_enabled"] or symbol not in self.ready
                 or symbol in self.history_pending
                 or symbol in getattr(self, "candle_pending", {}) or not self.synchronized()):
             self.evaluate(symbol)
+            self.scan_observe("guard_blocked", key=observation_key)
             return
         minutes = list(self.minutes.get(symbol, []))
         boundary = self.allowed_from.get(symbol, 0)
@@ -1059,10 +1104,12 @@ class Scanner(ManualTimeframes):
                 or not 0 <= now-(minutes[-1].t+60000) <= 90000
                 or not 0 <= now-(bars15[-1].t+15000) <= 20000):
             self.evaluate(symbol)
+            self.scan_observe("guard_blocked", key=observation_key)
             return
         rules = copy.deepcopy(self.config["rules"])
         cached, analysis = await asyncio.to_thread(self.calculate_snapshot, minutes, bars15, rules,
                                                    self.async_setup_cache.get(symbol))
+        self.scan_observe("computed", key=observation_key, positive=analysis[2] is not None)
         # Reconnects, repairs, rule changes and newer closed bars invalidate work
         # in flight. Never persist a signal calculated against a stale snapshot.
         current_minutes = self.minutes.get(symbol, [])
@@ -1071,14 +1118,23 @@ class Scanner(ManualTimeframes):
         if (symbol not in self.symbols or self.allowed_from.get(symbol, 0) != boundary
                 or self.config["rules"] != rules or current_minutes != minutes
                 or current_seconds != bars15):
+            reasons = [name for name, changed in (
+                ("symbol_removed", symbol not in self.symbols),
+                ("stream_generation", self.allowed_from.get(symbol, 0) != boundary),
+                ("rules_change", self.config["rules"] != rules),
+                ("minute_update", current_minutes != minutes),
+                ("newer_seconds_or_repair", current_seconds != bars15)) if changed]
+            self.scan_observe("discarded_after_compute", key=observation_key, reasons=reasons)
             self.reason(symbol, "Данные обновились во время расчёта: назначен повторный проход")
             if symbol in self.symbols and self.config["scan_enabled"]:
                 self.queue_symbol(symbol)
             return
         self.async_setup_cache[symbol] = cached
         self.evaluate(symbol, analysis)
+        self.scan_observe("accepted_current", key=observation_key)
 
     def queue_symbol(self, symbol):
+        self.scan_observe("schedule", symbol)
         if symbol not in self.scan_queued:
             self.scan_queued.add(symbol)
             self.scan_queue.put_nowait(symbol)
@@ -1095,8 +1151,10 @@ class Scanner(ManualTimeframes):
                 if symbol in self.symbols:
                     await self.evaluate_async(symbol)
             except asyncio.CancelledError:
+                self.scan_observe("cancelled", symbol)
                 raise
             except Exception as exc:
+                self.scan_observe("error", symbol)
                 self.reason(symbol, "Ошибка расчёта: см. журнал диагностики")
                 self.runtime_error(f"Расчёт {symbol}", exc)
             finally:
@@ -1490,6 +1548,7 @@ class Scanner(ManualTimeframes):
                 f'https://www.bybit.com/trade/usdt/{data["symbol"]}')
             self.db.execute("UPDATE signals SET delivery='sending' WHERE id=?", (ident,))
             self.db.commit()
+            self.scan_observe("actionability", data=data)
             state, detail, retry = await self.observed_telegram(data, "signals", ident, text)
             invalidated = self.delivery_invalidated.pop(ident, None)
             if invalidated:
