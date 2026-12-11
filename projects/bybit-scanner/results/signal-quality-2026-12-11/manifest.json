@@ -1,0 +1,51 @@
+{
+  "input_commit": "e72022be7d12af2b5ba964467f1961ef21208027",
+  "source_zip_sha256": "cc5ea2a5628a15d10ceedfb2a4aa2a703713484ad27f440de2d2dfcf2bc462ca",
+  "code_changed": false,
+  "network": "diagnostic forbids all connect/DNS; suite forbids non-loopback",
+  "current_files_sha256": {
+    "engine.py": "f55f4fcfb4c8eb8f2cdc904460afb2341dca08a9353345cec3571614f7601f6e",
+    "server.py": "0ccc4d2123b6a2f93f6fed01650b9d57c6ef8a08b60115a6c1aa2049536c1dde",
+    "manual_timeframes.py": "ad60d82131b87ae3ab7b2162c25e9c486160e5f3dc50ac58d36ed0934484d04f",
+    "mtf_snapshot.py": "b56c14f5cfd5575748a482015c10771542939544c5cda4a0536e3d0695ded0e6",
+    "test_mtf_snapshot.py": "68787c7376bc30cc1befa54cb739b1d45eaa2f0bcb5ded2df5bd69520e11dd5b",
+    "test_manual_candidates.py": "dd1a75d4b107d910369a6ac95da4c121332c2e5c091c180911094625f93b8e49",
+    "test_engine.py": "9e19d28e20a72af3831f0a88bfead82579865b5f726576af5c5107d5fa449d9a",
+    "test_mtf_liquidity.py": "5fcb774fe3e9bb2fe881cd24366307c1dc4e45ae660c0c8d89b6fd94bf8db1e4",
+    "run_offline_tests.py": "5207aee3afd8e92843438003bc1c1136a957372d7d549fb2b6fce84e6f8c3882"
+  },
+  "zip_original_sha256": {
+    "manual_timeframes.py": "f4b2371cdebfb018839806824f7fece3d704d3c94e8598db88ba66196e87c4df",
+    "engine.py": "cc4e84b53a06187b8967c00457e0525eab3776d8bf940d56ccf9131ccc7277f1",
+    "server.py": "e4296618a1e653f212857d8b10c8dfd98d8d73836bfcc4c4419c647d64c97afb",
+    "mtf_liquidity.py": "9ff53db29c13eba64dc701d37b12f43dae62415d1dcbeb14bd6b9876f2944205"
+  },
+  "artifacts_sha256": {
+    "quality_diagnostics.py": "3e8e7af1236fe2065466f273f3474fb8ea19a19d533372ab72a26d99956399cf",
+    "quality-diagnostics.json": "eaf0411ec2288806fbb13aae001d10e87c1dc7a69526ce1ed5c03cd10a0c01ee",
+    "mtf-current-test.log": "69a0fff6d3f26246b0bef2b5aa20e96cf17cf3d00c532dd65e43a73b483a8b59",
+    "full-suite-incomplete-assets.log": "d3e187013cf18dbdad1453cbc84782d18963b4d32018d0af11217dd59e0cb9b1",
+    "full-suite-complete-assets.log": "f64d8a453537ad4b79febc747e562e3a71598a2c83531697b3ef5795e423498b"
+  },
+  "dependencies": [
+    "aiohappyeyeballs==2.7.1",
+    "aiohttp==3.14.5",
+    "aiosignal==1.4.0",
+    "attrs==26.1.0",
+    "frozenlist==1.8.0",
+    "idna==3.22",
+    "multidict==7.2.1",
+    "propcache==0.5.4",
+    "yarl==1.25.1"
+  ],
+  "runs": {
+    "narrow": "17 tests, 1 failure",
+    "full_initial_incomplete_assets": "474 tests, 5 failures, 2 errors; missing test assets, not new product defects",
+    "full_complete_assets": "474 tests, 1 failure, 12.689s; known fixture guard failure",
+    "quality_diagnostics": "all embedded assertions passed; 4 fallback combinations + pending stop traversal + skipped prefix + projection convention"
+  },
+  "test_assets": {
+    "source": "original ZIP top-level .js/.cjs/.html and research/p3-cases.json; overlay index.html replaces original",
+    "excluded": "presets/settings/data/credentials; browser tests not invoked"
+  }
+}
