@@ -1,0 +1,25 @@
+test_429_then_success_retains_both_attempts_and_retry (test_event_contract.ObservationTests.test_429_then_success_retains_both_attempts_and_retry) ... ok
+test_api_ui_exports_share_projection (test_event_contract.ObservationTests.test_api_ui_exports_share_projection) ... ok
+test_cancelled_attempt_not_auto_retried (test_event_contract.ObservationTests.test_cancelled_attempt_not_auto_retried) ... ok
+test_crash_after_durable_ack_before_delivery_update (test_event_contract.ObservationTests.test_crash_after_durable_ack_before_delivery_update) ... ok
+test_deleted_row_cannot_inherit_old_ack_or_inputs (test_event_contract.ObservationTests.test_deleted_row_cannot_inherit_old_ack_or_inputs) ... ok
+test_enrichment_failure_records_end_without_blocking (test_event_contract.ObservationTests.test_enrichment_failure_records_end_without_blocking) ... ok
+test_failures_and_unknown_do_not_create_ack (test_event_contract.ObservationTests.test_failures_and_unknown_do_not_create_ack) ... WARNING:root:safe reason
+WARNING:root:safe reason
+ok
+test_input_snapshot_hash_and_history_immutable (test_event_contract.ObservationTests.test_input_snapshot_hash_and_history_immutable) ... ok
+test_legacy_unknown_no_reconstruction_or_db_mutation (test_event_contract.ObservationTests.test_legacy_unknown_no_reconstruction_or_db_mutation) ... ok
+test_local_configuration_failure_not_api_request (test_event_contract.ObservationTests.test_local_configuration_failure_not_api_request) ... WARNING:root:Укажите bot token и chat_id в настройках
+ok
+test_loopback_http_exports_only_no_external_services (test_event_contract.ObservationTests.test_loopback_http_exports_only_no_external_services) ... ok
+test_negative_wall_deltas_not_silently_zeroed (test_event_contract.ObservationTests.test_negative_wall_deltas_not_silently_zeroed) ... ok
+test_new_types_evidence_and_frozen_hash (test_event_contract.ObservationTests.test_new_types_evidence_and_frozen_hash) ... ok
+test_percentiles_empty_and_sample (test_event_contract.ObservationTests.test_percentiles_empty_and_sample) ... ok
+test_real_telegram_method_mocked_transport_acceptance_429_timeout (test_event_contract.ObservationTests.test_real_telegram_method_mocked_transport_acceptance_429_timeout) ... ok
+test_restart_sending_unknown_preserves_metadata (test_event_contract.ObservationTests.test_restart_sending_unknown_preserves_metadata) ... ok
+test_terminal_statuses_project_without_fill (test_event_contract.ObservationTests.test_terminal_statuses_project_without_fill) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.244s
+
+OK

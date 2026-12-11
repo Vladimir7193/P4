@@ -1,0 +1,11 @@
+{
+  "result": "PASS",
+  "scope": "synthetic invariance only; original fields and rejection reasons identical after removing added evidence",
+  "counts": {
+    "entry_comparisons": 1490,
+    "positive_entries": 150,
+    "setup_comparisons": 864,
+    "full_prefix_comparisons": 680,
+    "frozen_prefix_checks": 2
+  }
+}
