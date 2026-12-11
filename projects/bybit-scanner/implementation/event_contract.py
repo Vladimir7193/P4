@@ -19,7 +19,7 @@ def digest(value):
 def code_hash():
     root = Path(__file__).parent
     return digest({name: hashlib.sha256((root/name).read_bytes()).hexdigest()
-                   for name in ("engine.py", "divergence.py", "p3_assessment.py", "manual_timeframes.py", "mtf_liquidity.py", "event_contract.py", "server.py")})
+                   for name in ("engine.py", "divergence.py", "p3_assessment.py", "manual_timeframes.py", "mtf_liquidity.py", "mtf_snapshot.py", "event_contract.py", "server.py")})
 
 def freeze(data, candidate, now, market, prefix_hash, pending, implementation):
     data["event_type"] = "manual_candidate" if candidate else "baseline_code_entry"
@@ -51,6 +51,10 @@ def project(data, table, ident, delivery, detail):
         "rules_hash": None, "code_hash": None, "input_prefix_hash": None,
         "timezone": None, "anchor_7m": None, "author_rule_verified": None, "actual_fill": None})
     out.setdefault("observed_times", {k: None for k in ("detected_at", "bar_close_at", "exchange_event_at", "received_at", "enqueued_at")})
+    out.setdefault("setup_timeframe_m", None)
+    out.setdefault("setup_last_complete_bar_close_at", None)
+    out.setdefault("mtf_reference", None)
+    out.setdefault("mtf_assessment", None)
     out.setdefault("trigger_evidence", None)
     out.setdefault("price_semantics", {"entry": "legacy_unknown", "executable_entry": None,
         "bid": None, "ask": None, "depth": None, "actual_fill": None, "execution_assessment": "unknown"})

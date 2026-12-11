@@ -27,6 +27,7 @@ from wave_analysis import analyze as analyze_waves
 from wave_context import enrich_timeframes
 from manual_timeframes import ManualTimeframes, TF_LABELS, validate_timeframes
 from mtf_liquidity import CLOSE_GRACE_MS, analyze_liquidity, format_liquidity
+import mtf_snapshot
 from event_contract import freeze, project, code_hash, digest, percentiles, SCHEMA_VERSION
 
 ROOT = Path(__file__).resolve().parent
@@ -137,6 +138,7 @@ class Scanner(ManualTimeframes):
                 json_object('previous',OLD.delivery,'current',NEW.delivery,'detail',NEW.detail,
                     'clock','corrected_estimate_or_local_if_unsynced')); END;
             """)
+        mtf_snapshot.init_schema(self.db)
         self.db.execute("UPDATE signals SET delivery='unknown',detail='Процесс завершился во время отправки' WHERE delivery='sending'")
         self.db.execute("UPDATE manual_candidates SET delivery='unknown',detail='Процесс завершился во время отправки' WHERE delivery='sending'")
         self.db.commit()
@@ -221,6 +223,21 @@ class Scanner(ManualTimeframes):
             if bars:
                 reference = aggregate(bars, 7, data["rules"]["anchor_7m"]) if timeframe == 7 else bars
                 data["observed_times"]["bar_close_at"] = reference[-1].t + timeframe*60000 if reference else None
+        setup_bars = aggregate(bars, 7, data["rules"]["anchor_7m"]) if timeframe == 7 else bars
+        data["setup_timeframe_m"] = timeframe
+        data["setup_last_complete_bar_close_at"] = (setup_bars[-1].t + timeframe*60000 if setup_bars else None)
+        if candidate:
+            reference_bar = bars[-1] if bars else None
+            ref_tf = 1 if timeframe == 7 else timeframe
+            data["mtf_reference"] = {"price": data.get("mtf_reference_price"), "timeframe_m": ref_tf,
+                "bar_open_at": reference_bar.t if reference_bar else None,
+                "bar_close_at": reference_bar.t + ref_tf*60000 if reference_bar else None,
+                "basis": "last_closed_1m_at_detection" if timeframe == 7 else "last_closed_native_at_detection",
+                "captured_at": self.now()}
+        else:
+            data["mtf_reference"] = {"price": data.get("entry"), "timeframe_m": 0.25,
+                "bar_open_at": data.get("bar_time"), "bar_close_at": data.get("time"),
+                "basis": "closed_15s_confirmation_not_executable", "captured_at": self.now()}
         return prefix
 
     def records(self, table, limit=None):
@@ -230,6 +247,12 @@ class Scanner(ManualTimeframes):
         rows = [project(json.loads(payload), table, ident, delivery, detail)
                 for ident, payload, delivery, detail in self.db.execute(query, (limit,) if limit else ())]
         for row in rows:
+            ref = row.get("mtf_assessment")
+            row["mtf_evidence_availability"] = ("retained" if ref and self.db.execute(
+                "SELECT 1 FROM mtf_assessment_inputs WHERE table_name=? AND record_id=? AND assessment_sha256=?",
+                (table,row["id"],ref["assessment_sha256"])).fetchone() else
+                "not_stored_size_limit" if ref and ref["capture"] == "not_stored_size_limit" else
+                "not_retained" if ref else "legacy_or_not_assessed_unknown")
             ack = self.db.execute("SELECT at,payload FROM observation_journal WHERE table_name=? AND record_id=? AND kind='send_finished' ORDER BY id DESC", (table,row["id"])).fetchall()
             accepted = next(((at,json.loads(v)) for at,v in ack if json.loads(v).get("state") == "sent"), None)
             row["notification"]["last_attempt"] = ({"observed_at": ack[0][0], **json.loads(ack[0][1])} if ack else None)
@@ -1239,21 +1262,33 @@ class Scanner(ManualTimeframes):
         as_of = data.get("detected_at", data["time"])
         price = data.get("mtf_reference_price") if candidate else data.get("entry")
         symbol = data["symbol"]
-        recent = [c for c in self.minutes.get(symbol, []) if c.t + 60000 <= as_of]
-        recent += [c for c in self.seconds.get(symbol, []) if c.t + 15000 <= as_of]
+        recent1 = [c for c in self.minutes.get(symbol, []) if c.t + 60000 <= as_of]
+        recent15 = [c for c in self.seconds.get(symbol, []) if c.t + 15000 <= as_of]
+        recent = recent1 + recent15
+        recent_sources = ([{"source": "minutes_cache", "duration_ms": 60000}] * len(recent1)
+                          + [{"source": "seconds_cache", "duration_ms": 15000}] * len(recent15))
+        acquisition = {}
+        partial_histories = {}
 
         async def history(tf):
             step = tf * 60000
             expected = ((as_of - CLOSE_GRACE_MS) // step - 1) * step
             candidates = (self.liquidity_history.get((symbol, tf), []),
                           self.mtf_bars.get((symbol, tf), []))
-            for bars in candidates:
+            for source, bars in zip(("liquidity_history_cache", "native_candidate_cache"), candidates):
                 closed = [c for c in bars if c.t + step <= as_of - CLOSE_GRACE_MS]
                 if len(closed) >= 50 and closed[-1].t == expected:
+                    acquisition[str(tf)] = {"source": source, "observed_at": self.now()}
+                    partial_histories[tf] = closed
                     return closed
             if self.session is None:
+                acquisition[str(tf)] = {"source": "no_session", "observed_at": self.now()}
+                partial_histories[tf] = []
                 return []
+            acquisition[str(tf)] = {"source": "fetch_started", "observed_at": self.now()}
             bars = await self.fetch_klines(symbol, interval=str(tf), limit=600)
+            acquisition[str(tf)] = {"source": "fetch_returned", "observed_at": self.now()}
+            partial_histories[tf] = bars
             self.liquidity_history[(symbol, tf)] = bars
             # Bound memory to the current universe, while keeping enabled/native
             # candidate caches completely independent from liquidity diagnostics.
@@ -1262,22 +1297,40 @@ class Scanner(ManualTimeframes):
                     self.liquidity_history.pop(key, None)
             return bars
 
+        snapshot = None
+        outcome = "calculated"
         try:
             async with asyncio.timeout(8):
                 bars60, bars240 = await asyncio.gather(history(60), history(240))
+            arguments = ({60: bars60, 240: bars240}, price, data["direction"], as_of, recent)
+            try:
+                snapshot = mtf_snapshot.capture(*arguments, reference=data.get("mtf_reference"),
+                    acquisition=acquisition, recent_sources=recent_sources, captured_at=self.now())
+            except Exception:
+                # Recording must not turn a computable annotation into failure.
+                # No exception text: malformed objects can carry sensitive data.
+                outcome = "calculated_inputs_not_captured"
             info = await asyncio.to_thread(analyze_liquidity,
-                {60: bars60, 240: bars240}, price, data["direction"], as_of, recent)
-        except Exception:
-            # Do not leak network credentials/URLs into payloads or messages.
+                *(mtf_snapshot.call_arguments(snapshot) if snapshot is not None else arguments))
+        except Exception as exc:
+            # Exception strings may contain credentials/URLs: store only category.
+            outcome = "operational_timeout" if isinstance(exc, TimeoutError) else "operational_error"
             info = {"status": "unavailable", "matches": [], "price": price,
                     "as_of": as_of, "reason": "История 1ч/4ч недоступна или проверка превысила 8с"}
-        data["mtf_liquidity"] = info
-        data.setdefault("assessment_provenance", {})["mtf_liquidity"] = {
+        updated = copy.deepcopy(data)
+        updated["mtf_liquidity"] = info
+        updated.setdefault("assessment_provenance", {})["mtf_liquidity"] = {
             "version": "mtf-liquidity-closed-native-info-v1", "basis": "experimental_information_not_filter",
             "code_hash": self.implementation_hash, "evaluated_at": self.now()}
-        self.db.execute(f"UPDATE {table} SET payload=? WHERE id=?",
-                        (json.dumps(data, ensure_ascii=False), ident))
+        partial = None
+        if outcome != "calculated":
+            partial = {"acquisition": acquisition, "completed_native_timeframes": sorted(partial_histories),
+                       "note": "partial_fetch_observations_not_formula_replay"}
+        evidence = mtf_snapshot.assessment(snapshot, info, outcome, completed_at=self.now(), partial=partial)
+        updated = mtf_snapshot.persist(self.db, table, ident, updated, evidence)
         self.db.commit()
+        data.clear()
+        data.update(updated)
 
     @staticmethod
     def manual_candidate_text(data):
@@ -1710,7 +1763,10 @@ async def export_evidence(request):
     scanner = request.app["scanner"]
     inputs = [{"table": t, "record_id": i, "input_prefix": json.loads(v)}
               for t,i,v in scanner.db.execute("SELECT * FROM observation_inputs ORDER BY table_name,record_id")]
-    return web.json_response({"schema_version": SCHEMA_VERSION, "inputs": inputs},
+    return web.json_response({"schema_version": SCHEMA_VERSION, "inputs": inputs,
+        "mtf_assessments": mtf_snapshot.export_rows(scanner.db),
+        "mtf_retention": {"max_rows": mtf_snapshot.MAX_ROWS, "max_payload_bytes": mtf_snapshot.MAX_PAYLOAD_BYTES,
+                          "scope": "logical_JSON_not_database_WAL_size"}},
         headers={"Content-Disposition": 'attachment; filename="event-evidence.json"'})
 
 

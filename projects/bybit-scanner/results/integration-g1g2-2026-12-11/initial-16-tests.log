@@ -1,0 +1,21 @@
+test_distinct_anchors_midnight_and_native_legacy_null (test_mtf_snapshot.IntegrationTests.test_distinct_anchors_midnight_and_native_legacy_null) ... ok
+test_export_and_eviction_availability (test_mtf_snapshot.IntegrationTests.test_export_and_eviction_availability) ... ok
+test_failure_after_call_records_operational_not_fake_formula (test_mtf_snapshot.IntegrationTests.test_failure_after_call_records_operational_not_fake_formula) ... ok
+test_integrated_formula_parity_immutable_inputs_and_repeat_skip (test_mtf_snapshot.IntegrationTests.test_integrated_formula_parity_immutable_inputs_and_repeat_skip) ... ok
+test_no_session_formula_unavailable_is_calculated_not_operational (test_mtf_snapshot.IntegrationTests.test_no_session_formula_unavailable_is_calculated_not_operational) ... ok
+test_signal_reference_and_no_complete_7m_unknown (test_mtf_snapshot.IntegrationTests.test_signal_reference_and_no_complete_7m_unknown) ... ok
+test_timeout_category_not_replayed_and_no_secret_exception_text (test_mtf_snapshot.IntegrationTests.test_timeout_category_not_replayed_and_no_secret_exception_text) ... ok
+test_differential_exact_call_matrix (test_mtf_snapshot.SnapshotTests.test_differential_exact_call_matrix) ... ok
+test_missing_duration_metadata_and_noninteger_tf_rejected (test_mtf_snapshot.SnapshotTests.test_missing_duration_metadata_and_noninteger_tf_rejected) ... ok
+test_mutation_after_capture_does_not_change_input (test_mtf_snapshot.SnapshotTests.test_mutation_after_capture_does_not_change_input) ... ok
+test_operational_failure_never_replayed_as_empty_formula (test_mtf_snapshot.SnapshotTests.test_operational_failure_never_replayed_as_empty_formula) ... ok
+test_tamper_code_constants_schema_and_result_rejected (test_mtf_snapshot.SnapshotTests.test_tamper_code_constants_schema_and_result_rejected) ... ok
+test_additive_idempotent_migration_legacy_and_immutable (test_mtf_snapshot.StorageTests.test_additive_idempotent_migration_legacy_and_immutable) ... ok
+test_crash_before_commit_loses_both_after_commit_keeps_both (test_mtf_snapshot.StorageTests.test_crash_before_commit_loses_both_after_commit_keeps_both) ... ok
+test_retention_size_bound_delete_id_reuse_and_no_orphan (test_mtf_snapshot.StorageTests.test_retention_size_bound_delete_id_reuse_and_no_orphan) ... ok
+test_write_failure_rolls_back_result_and_inputs (test_mtf_snapshot.StorageTests.test_write_failure_rolls_back_result_and_inputs) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.420s
+
+OK
