@@ -1,0 +1,710 @@
+[
+  {
+    "telemetry": false,
+    "repetition": 0,
+    "symbols": 100,
+    "rounds": 45,
+    "wall_ms": 989.901,
+    "process_cpu_ms": 942.448841,
+    "peak_rss_kib_process_cumulative": 43888,
+    "metrics": {
+      "accounting_snapshot_json": {
+        "n": 10,
+        "p50_ms": 0.015421,
+        "p95_ms": 0.023268,
+        "max_ms": 0.023268
+      },
+      "schedule_to_worker_start": {
+        "n": 4500,
+        "p50_ms": 9.057622,
+        "p95_ms": 18.101983,
+        "max_ms": 114.14405
+      },
+      "calculation_thread": {
+        "n": 4500,
+        "p50_ms": 0.087404,
+        "p95_ms": 0.103727,
+        "max_ms": 0.246403
+      },
+      "evaluate_async_wall": {
+        "n": 4500,
+        "p50_ms": 0.17095,
+        "p95_ms": 0.219171,
+        "max_ms": 11.808443
+      },
+      "mock_enrichment": {
+        "n": 100,
+        "p50_ms": 0.02522,
+        "p95_ms": 0.044527,
+        "max_ms": 0.389405
+      },
+      "detection_to_mock_attempt": {
+        "n": 100,
+        "p50_ms": 40.414412,
+        "p95_ms": 55.57304,
+        "max_ms": 57.010012
+      },
+      "mock_send": {
+        "n": 100,
+        "p50_ms": 0.036597,
+        "p95_ms": 0.675363,
+        "max_ms": 0.726717
+      },
+      "event_loop_lag": {
+        "n": 432,
+        "p50_ms": 0.11231,
+        "p95_ms": 1.175751,
+        "max_ms": 4.569979
+      }
+    },
+    "exports": [
+      {
+        "bytes": 4,
+        "retained": null
+      },
+      {
+        "bytes": 4,
+        "retained": null
+      },
+      {
+        "bytes": 4,
+        "retained": null
+      },
+      {
+        "bytes": 4,
+        "retained": null
+      },
+      {
+        "bytes": 4,
+        "retained": null
+      },
+      {
+        "bytes": 4,
+        "retained": null
+      },
+      {
+        "bytes": 4,
+        "retained": null
+      },
+      {
+        "bytes": 4,
+        "retained": null
+      },
+      {
+        "bytes": 4,
+        "retained": null
+      },
+      {
+        "bytes": 4,
+        "retained": null
+      }
+    ],
+    "signal_count": 100,
+    "mock_sent": 100,
+    "payload_sha256": "e82739216c974e4f7c5162542e2c297bdbb07a14b11ccd544fe589eb6cfa0c25",
+    "accounting_summary": null,
+    "fake_clock_note": "Market clock advances 15s only after round drain; no real close-to-detection/send latency measured."
+  },
+  {
+    "telemetry": true,
+    "repetition": 0,
+    "symbols": 100,
+    "rounds": 45,
+    "wall_ms": 5518.901546,
+    "process_cpu_ms": 4611.204727,
+    "peak_rss_kib_process_cumulative": 54456,
+    "metrics": {
+      "accounting_snapshot_json": {
+        "n": 10,
+        "p50_ms": 11.210526,
+        "p95_ms": 18.725538,
+        "max_ms": 18.725538
+      },
+      "schedule_to_worker_start": {
+        "n": 4500,
+        "p50_ms": 51.436464,
+        "p95_ms": 89.694963,
+        "max_ms": 117.372291
+      },
+      "calculation_thread": {
+        "n": 4500,
+        "p50_ms": 0.09445,
+        "p95_ms": 0.148845,
+        "max_ms": 0.456141
+      },
+      "evaluate_async_wall": {
+        "n": 4500,
+        "p50_ms": 0.64024,
+        "p95_ms": 0.940676,
+        "max_ms": 1.609712
+      },
+      "event_loop_lag": {
+        "n": 1606,
+        "p50_ms": 0.265003,
+        "p95_ms": 0.910551,
+        "max_ms": 86.543307
+      },
+      "mock_enrichment": {
+        "n": 100,
+        "p50_ms": 0.006875,
+        "p95_ms": 0.037209,
+        "max_ms": 0.058464
+      },
+      "detection_to_mock_attempt": {
+        "n": 100,
+        "p50_ms": 988.247415,
+        "p95_ms": 1000.95109,
+        "max_ms": 1001.532562
+      },
+      "mock_send": {
+        "n": 100,
+        "p50_ms": 0.010863,
+        "p95_ms": 0.017461,
+        "max_ms": 0.03415
+      }
+    },
+    "exports": [
+      {
+        "bytes": 40778,
+        "retained": 100
+      },
+      {
+        "bytes": 349390,
+        "retained": 600
+      },
+      {
+        "bytes": 618693,
+        "retained": 1100
+      },
+      {
+        "bytes": 888393,
+        "retained": 1600
+      },
+      {
+        "bytes": 1158000,
+        "retained": 2100
+      },
+      {
+        "bytes": 1427554,
+        "retained": 2600
+      },
+      {
+        "bytes": 1697107,
+        "retained": 3100
+      },
+      {
+        "bytes": 1966597,
+        "retained": 3600
+      },
+      {
+        "bytes": 2233928,
+        "retained": 4096
+      },
+      {
+        "bytes": 2249117,
+        "retained": 4096
+      }
+    ],
+    "signal_count": 100,
+    "mock_sent": 100,
+    "payload_sha256": "e82739216c974e4f7c5162542e2c297bdbb07a14b11ccd544fe589eb6cfa0c25",
+    "accounting_summary": {
+      "version": "scan-observation-v1",
+      "storage": "bounded_process_local_not_persisted",
+      "capacity": 4096,
+      "cumulative": {
+        "expected_observed": 4500,
+        "started": 4500,
+        "computed": 4500,
+        "accepted_current": 4500,
+        "evicted_records": 404
+      },
+      "retained": 4096,
+      "outcomes": {
+        "accepted_current": 4096
+      },
+      "evaluated_retained": 4096,
+      "limits": [
+        "Expected universe starts at first observed latest prefix per scope, then observed newer closed bars at scheduling/start; not all exchange closes.",
+        "No causal replay, no recall/precision; computed positive is not persisted baseline or author entry.",
+        "Outcomes are latest attempt per identity; cumulative stage counters are attempts, not unique identity denominators.",
+        "Restart clears telemetry; eviction/scope loss counters limit coverage claims; no claim of full history.",
+        "Actionability uses only retained completed OHLC, not ticks, executable quote, fill or new filter."
+      ],
+      "instrumentation_errors": 0
+    },
+    "fake_clock_note": "Market clock advances 15s only after round drain; no real close-to-detection/send latency measured."
+  },
+  {
+    "telemetry": true,
+    "repetition": 1,
+    "symbols": 100,
+    "rounds": 45,
+    "wall_ms": 5624.861796,
+    "process_cpu_ms": 4715.024965,
+    "peak_rss_kib_process_cumulative": 58908,
+    "metrics": {
+      "accounting_snapshot_json": {
+        "n": 10,
+        "p50_ms": 11.111267,
+        "p95_ms": 17.951835,
+        "max_ms": 17.951835
+      },
+      "schedule_to_worker_start": {
+        "n": 4500,
+        "p50_ms": 49.613084,
+        "p95_ms": 93.799217,
+        "max_ms": 124.620438
+      },
+      "calculation_thread": {
+        "n": 4500,
+        "p50_ms": 0.092137,
+        "p95_ms": 0.145099,
+        "max_ms": 0.293765
+      },
+      "evaluate_async_wall": {
+        "n": 4500,
+        "p50_ms": 0.603357,
+        "p95_ms": 1.080948,
+        "max_ms": 4.629365
+      },
+      "event_loop_lag": {
+        "n": 1626,
+        "p50_ms": 0.318821,
+        "p95_ms": 1.008598,
+        "max_ms": 92.799802
+      },
+      "mock_enrichment": {
+        "n": 100,
+        "p50_ms": 0.005836,
+        "p95_ms": 0.044264,
+        "max_ms": 0.066475
+      },
+      "detection_to_mock_attempt": {
+        "n": 100,
+        "p50_ms": 994.755413,
+        "p95_ms": 1000.980495,
+        "max_ms": 1001.712222
+      },
+      "mock_send": {
+        "n": 100,
+        "p50_ms": 0.011289,
+        "p95_ms": 0.026072,
+        "max_ms": 0.036314
+      }
+    },
+    "exports": [
+      {
+        "bytes": 40778,
+        "retained": 100
+      },
+      {
+        "bytes": 349386,
+        "retained": 600
+      },
+      {
+        "bytes": 618708,
+        "retained": 1100
+      },
+      {
+        "bytes": 888409,
+        "retained": 1600
+      },
+      {
+        "bytes": 1158038,
+        "retained": 2100
+      },
+      {
+        "bytes": 1427639,
+        "retained": 2600
+      },
+      {
+        "bytes": 1697187,
+        "retained": 3100
+      },
+      {
+        "bytes": 1966701,
+        "retained": 3600
+      },
+      {
+        "bytes": 2234044,
+        "retained": 4096
+      },
+      {
+        "bytes": 2249246,
+        "retained": 4096
+      }
+    ],
+    "signal_count": 100,
+    "mock_sent": 100,
+    "payload_sha256": "e82739216c974e4f7c5162542e2c297bdbb07a14b11ccd544fe589eb6cfa0c25",
+    "accounting_summary": {
+      "version": "scan-observation-v1",
+      "storage": "bounded_process_local_not_persisted",
+      "capacity": 4096,
+      "cumulative": {
+        "expected_observed": 4500,
+        "started": 4500,
+        "computed": 4500,
+        "accepted_current": 4500,
+        "evicted_records": 404
+      },
+      "retained": 4096,
+      "outcomes": {
+        "accepted_current": 4096
+      },
+      "evaluated_retained": 4096,
+      "limits": [
+        "Expected universe starts at first observed latest prefix per scope, then observed newer closed bars at scheduling/start; not all exchange closes.",
+        "No causal replay, no recall/precision; computed positive is not persisted baseline or author entry.",
+        "Outcomes are latest attempt per identity; cumulative stage counters are attempts, not unique identity denominators.",
+        "Restart clears telemetry; eviction/scope loss counters limit coverage claims; no claim of full history.",
+        "Actionability uses only retained completed OHLC, not ticks, executable quote, fill or new filter."
+      ],
+      "instrumentation_errors": 0
+    },
+    "fake_clock_note": "Market clock advances 15s only after round drain; no real close-to-detection/send latency measured."
+  },
+  {
+    "telemetry": false,
+    "repetition": 1,
+    "symbols": 100,
+    "rounds": 45,
+    "wall_ms": 1923.942347,
+    "process_cpu_ms": 1005.397791,
+    "peak_rss_kib_process_cumulative": 58908,
+    "metrics": {
+      "accounting_snapshot_json": {
+        "n": 10,
+        "p50_ms": 0.017207,
+        "p95_ms": 0.031245,
+        "max_ms": 0.031245
+      },
+      "schedule_to_worker_start": {
+        "n": 4500,
+        "p50_ms": 9.408075,
+        "p95_ms": 18.930311,
+        "max_ms": 84.121771
+      },
+      "calculation_thread": {
+        "n": 4500,
+        "p50_ms": 0.091032,
+        "p95_ms": 0.119208,
+        "max_ms": 0.363475
+      },
+      "evaluate_async_wall": {
+        "n": 4500,
+        "p50_ms": 0.178964,
+        "p95_ms": 0.229487,
+        "max_ms": 1.112988
+      },
+      "event_loop_lag": {
+        "n": 882,
+        "p50_ms": 0.178735,
+        "p95_ms": 0.407273,
+        "max_ms": 0.91769
+      },
+      "mock_enrichment": {
+        "n": 100,
+        "p50_ms": 0.006493,
+        "p95_ms": 0.038257,
+        "max_ms": 0.056531
+      },
+      "detection_to_mock_attempt": {
+        "n": 100,
+        "p50_ms": 994.112795,
+        "p95_ms": 1001.434991,
+        "max_ms": 1001.907801
+      },
+      "mock_send": {
+        "n": 100,
+        "p50_ms": 0.012343,
+        "p95_ms": 0.029816,
+        "max_ms": 0.035406
+      }
+    },
+    "exports": [
+      {
+        "bytes": 4,
+        "retained": null
+      },
+      {
+        "bytes": 4,
+        "retained": null
+      },
+      {
+        "bytes": 4,
+        "retained": null
+      },
+      {
+        "bytes": 4,
+        "retained": null
+      },
+      {
+        "bytes": 4,
+        "retained": null
+      },
+      {
+        "bytes": 4,
+        "retained": null
+      },
+      {
+        "bytes": 4,
+        "retained": null
+      },
+      {
+        "bytes": 4,
+        "retained": null
+      },
+      {
+        "bytes": 4,
+        "retained": null
+      },
+      {
+        "bytes": 4,
+        "retained": null
+      }
+    ],
+    "signal_count": 100,
+    "mock_sent": 100,
+    "payload_sha256": "e82739216c974e4f7c5162542e2c297bdbb07a14b11ccd544fe589eb6cfa0c25",
+    "accounting_summary": null,
+    "fake_clock_note": "Market clock advances 15s only after round drain; no real close-to-detection/send latency measured."
+  },
+  {
+    "telemetry": false,
+    "repetition": 2,
+    "symbols": 100,
+    "rounds": 45,
+    "wall_ms": 1875.591874,
+    "process_cpu_ms": 970.406639,
+    "peak_rss_kib_process_cumulative": 59332,
+    "metrics": {
+      "accounting_snapshot_json": {
+        "n": 10,
+        "p50_ms": 0.018768,
+        "p95_ms": 0.026745,
+        "max_ms": 0.026745
+      },
+      "schedule_to_worker_start": {
+        "n": 4500,
+        "p50_ms": 8.856403,
+        "p95_ms": 17.664249,
+        "max_ms": 96.481221
+      },
+      "calculation_thread": {
+        "n": 4500,
+        "p50_ms": 0.085705,
+        "p95_ms": 0.104313,
+        "max_ms": 0.342428
+      },
+      "evaluate_async_wall": {
+        "n": 4500,
+        "p50_ms": 0.169559,
+        "p95_ms": 0.199051,
+        "max_ms": 1.401836
+      },
+      "event_loop_lag": {
+        "n": 854,
+        "p50_ms": 0.178375,
+        "p95_ms": 0.41434,
+        "max_ms": 1.177988
+      },
+      "mock_enrichment": {
+        "n": 100,
+        "p50_ms": 0.006846,
+        "p95_ms": 0.04553,
+        "max_ms": 0.061115
+      },
+      "detection_to_mock_attempt": {
+        "n": 100,
+        "p50_ms": 982.498377,
+        "p95_ms": 1000.330276,
+        "max_ms": 1001.804361
+      },
+      "mock_send": {
+        "n": 100,
+        "p50_ms": 0.012314,
+        "p95_ms": 0.020205,
+        "max_ms": 0.030697
+      }
+    },
+    "exports": [
+      {
+        "bytes": 4,
+        "retained": null
+      },
+      {
+        "bytes": 4,
+        "retained": null
+      },
+      {
+        "bytes": 4,
+        "retained": null
+      },
+      {
+        "bytes": 4,
+        "retained": null
+      },
+      {
+        "bytes": 4,
+        "retained": null
+      },
+      {
+        "bytes": 4,
+        "retained": null
+      },
+      {
+        "bytes": 4,
+        "retained": null
+      },
+      {
+        "bytes": 4,
+        "retained": null
+      },
+      {
+        "bytes": 4,
+        "retained": null
+      },
+      {
+        "bytes": 4,
+        "retained": null
+      }
+    ],
+    "signal_count": 100,
+    "mock_sent": 100,
+    "payload_sha256": "e82739216c974e4f7c5162542e2c297bdbb07a14b11ccd544fe589eb6cfa0c25",
+    "accounting_summary": null,
+    "fake_clock_note": "Market clock advances 15s only after round drain; no real close-to-detection/send latency measured."
+  },
+  {
+    "telemetry": true,
+    "repetition": 2,
+    "symbols": 100,
+    "rounds": 45,
+    "wall_ms": 5650.908412,
+    "process_cpu_ms": 4739.440834,
+    "peak_rss_kib_process_cumulative": 65220,
+    "metrics": {
+      "accounting_snapshot_json": {
+        "n": 10,
+        "p50_ms": 10.76146,
+        "p95_ms": 17.927471,
+        "max_ms": 17.927471
+      },
+      "schedule_to_worker_start": {
+        "n": 4500,
+        "p50_ms": 52.648638,
+        "p95_ms": 90.712656,
+        "max_ms": 112.20341
+      },
+      "calculation_thread": {
+        "n": 4500,
+        "p50_ms": 0.093203,
+        "p95_ms": 0.122922,
+        "max_ms": 0.337171
+      },
+      "evaluate_async_wall": {
+        "n": 4500,
+        "p50_ms": 0.651053,
+        "p95_ms": 0.950207,
+        "max_ms": 4.022599
+      },
+      "event_loop_lag": {
+        "n": 1636,
+        "p50_ms": 0.259997,
+        "p95_ms": 0.928765,
+        "max_ms": 83.546835
+      },
+      "mock_enrichment": {
+        "n": 100,
+        "p50_ms": 0.005487,
+        "p95_ms": 0.036895,
+        "max_ms": 0.068987
+      },
+      "detection_to_mock_attempt": {
+        "n": 100,
+        "p50_ms": 991.143137,
+        "p95_ms": 1000.468908,
+        "max_ms": 1001.47977
+      },
+      "mock_send": {
+        "n": 100,
+        "p50_ms": 0.01196,
+        "p95_ms": 0.017829,
+        "max_ms": 0.037858
+      }
+    },
+    "exports": [
+      {
+        "bytes": 40778,
+        "retained": 100
+      },
+      {
+        "bytes": 349395,
+        "retained": 600
+      },
+      {
+        "bytes": 618691,
+        "retained": 1100
+      },
+      {
+        "bytes": 888400,
+        "retained": 1600
+      },
+      {
+        "bytes": 1158055,
+        "retained": 2100
+      },
+      {
+        "bytes": 1427602,
+        "retained": 2600
+      },
+      {
+        "bytes": 1697141,
+        "retained": 3100
+      },
+      {
+        "bytes": 1966603,
+        "retained": 3600
+      },
+      {
+        "bytes": 2233956,
+        "retained": 4096
+      },
+      {
+        "bytes": 2249140,
+        "retained": 4096
+      }
+    ],
+    "signal_count": 100,
+    "mock_sent": 100,
+    "payload_sha256": "e82739216c974e4f7c5162542e2c297bdbb07a14b11ccd544fe589eb6cfa0c25",
+    "accounting_summary": {
+      "version": "scan-observation-v1",
+      "storage": "bounded_process_local_not_persisted",
+      "capacity": 4096,
+      "cumulative": {
+        "expected_observed": 4500,
+        "started": 4500,
+        "computed": 4500,
+        "accepted_current": 4500,
+        "evicted_records": 404
+      },
+      "retained": 4096,
+      "outcomes": {
+        "accepted_current": 4096
+      },
+      "evaluated_retained": 4096,
+      "limits": [
+        "Expected universe starts at first observed latest prefix per scope, then observed newer closed bars at scheduling/start; not all exchange closes.",
+        "No causal replay, no recall/precision; computed positive is not persisted baseline or author entry.",
+        "Outcomes are latest attempt per identity; cumulative stage counters are attempts, not unique identity denominators.",
+        "Restart clears telemetry; eviction/scope loss counters limit coverage claims; no claim of full history.",
+        "Actionability uses only retained completed OHLC, not ticks, executable quote, fill or new filter."
+      ],
+      "instrumentation_errors": 0
+    },
+    "fake_clock_note": "Market clock advances 15s only after round drain; no real close-to-detection/send latency measured."
+  }
+]

@@ -1,0 +1,43 @@
+{
+  "status": "PASS",
+  "deterministic_tests": 18,
+  "total_workloads": 6,
+  "paired": [
+    {
+      "repetition": 0,
+      "wall_delta_ms": 4529.000546,
+      "wall_delta_percent": 457.5205546817308,
+      "cpu_delta_ms": 3668.7558860000004
+    },
+    {
+      "repetition": 1,
+      "wall_delta_ms": 3700.919449,
+      "wall_delta_percent": 192.36124485595099,
+      "cpu_delta_ms": 3709.6271739999997
+    },
+    {
+      "repetition": 2,
+      "wall_delta_ms": 3775.316538,
+      "wall_delta_percent": 201.286675973304,
+      "cpu_delta_ms": 3769.034195
+    }
+  ],
+  "methods": {
+    "notifier": {
+      "first_line": 1495,
+      "last_line": 1563,
+      "ast_sha256": "2f1dcdb058e20815683952574bc054900f2c83c8337443ca8b51225c3ae80f1e"
+    }
+  },
+  "limits": [
+    "Synthetic fixed LONG setup in load; deterministic tests cover LONG and SHORT.",
+    "One actual worker and actual notifier method, matching source start(); not complete Scanner bootstrap.",
+    "No actual setup discovery/evidence freeze/manual candidate paths/network/Telegram/retry_after transport.",
+    "Mock enrichment and send yield only; no external service latency or failure model.",
+    "No real close-to-detection latency: fake market age is controlled, not an observed production metric.",
+    "Snapshot+JSON is accounting-only; not full latency_report DB/HTTP export.",
+    "RSS is cumulative process high-water, not isolated telemetry allocation.",
+    "No full scanner suite or patch rebuild: production files unchanged.",
+    "Three pairs are descriptive, no statistically established SLA or production overhead."
+  ]
+}

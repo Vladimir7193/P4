@@ -1,0 +1,1426 @@
+{
+  "tests": 18,
+  "failures": 0,
+  "errors": 0,
+  "rows": [
+    {
+      "accounting": {
+        "version": "scan-observation-v1",
+        "storage": "bounded_process_local_not_persisted",
+        "capacity": 4096,
+        "cumulative": {
+          "expected_observed": 1,
+          "started": 1,
+          "computed": 1,
+          "accepted_current": 1
+        },
+        "retained": 1,
+        "outcomes": {
+          "accepted_current": 1
+        },
+        "evaluated_retained": 1,
+        "rows": [
+          {
+            "identity": [
+              "offline-test",
+              "SYNTHETIC",
+              0,
+              0,
+              "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+              900000
+            ],
+            "symbol": "SYNTHETIC",
+            "bar_close_at": 900000,
+            "stream_generation": 0,
+            "boundary": 0,
+            "rules_hash": "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+            "outcome": "accepted_current",
+            "evaluated": true,
+            "attempts": 1,
+            "discard_reasons": [],
+            "scheduled_at": 903000,
+            "updated_at": 903000,
+            "last_start_age_ms": 3000,
+            "last_schedule_to_start_ms": 58.16402300001755,
+            "last_computed_positive": true
+          }
+        ],
+        "actionability_attempts": [],
+        "limits": [
+          "Expected universe starts at first observed latest prefix per scope, then observed newer closed bars at scheduling/start; not all exchange closes.",
+          "No causal replay, no recall/precision; computed positive is not persisted baseline or author entry.",
+          "Outcomes are latest attempt per identity; cumulative stage counters are attempts, not unique identity denominators.",
+          "Restart clears telemetry; eviction/scope loss counters limit coverage claims; no claim of full history.",
+          "Actionability uses only retained completed OHLC, not ticks, executable quote, fill or new filter."
+        ],
+        "instrumentation_errors": 0
+      },
+      "test": "test_control_timely_prefix_records_one_trigger",
+      "computed": [
+        {
+          "last_bar_open": 885000,
+          "positive": true
+        }
+      ],
+      "recorded_trigger_close_at": [
+        900000
+      ],
+      "queue_remaining": 0,
+      "reasons": [
+        "Пробой подтверждён закрытием 15с"
+      ],
+      "actual_signal_count": 1,
+      "expected_signal_count": 1
+    },
+    {
+      "accounting": {
+        "version": "scan-observation-v1",
+        "storage": "bounded_process_local_not_persisted",
+        "capacity": 4096,
+        "cumulative": {
+          "expected_observed": 2,
+          "generation_ended": 1,
+          "started": 1,
+          "computed": 1,
+          "accepted_current": 1
+        },
+        "retained": 2,
+        "outcomes": {
+          "generation_ended": 1,
+          "accepted_current": 1
+        },
+        "evaluated_retained": 1,
+        "rows": [
+          {
+            "identity": [
+              "offline-test",
+              "SYNTHETIC",
+              0,
+              0,
+              "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+              900000
+            ],
+            "symbol": "SYNTHETIC",
+            "bar_close_at": 900000,
+            "stream_generation": 0,
+            "boundary": 0,
+            "rules_hash": "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+            "outcome": "generation_ended",
+            "evaluated": false,
+            "attempts": 0,
+            "discard_reasons": [],
+            "scheduled_at": 903000
+          },
+          {
+            "identity": [
+              "offline-test",
+              "SYNTHETIC",
+              1,
+              0,
+              "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+              900000
+            ],
+            "symbol": "SYNTHETIC",
+            "bar_close_at": 900000,
+            "stream_generation": 1,
+            "boundary": 0,
+            "rules_hash": "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+            "outcome": "accepted_current",
+            "evaluated": true,
+            "attempts": 1,
+            "discard_reasons": [],
+            "scheduled_at": 903000,
+            "updated_at": 903000,
+            "last_start_age_ms": 3000,
+            "last_schedule_to_start_ms": 0.4429640000012114,
+            "last_computed_positive": true
+          }
+        ],
+        "actionability_attempts": [],
+        "limits": [
+          "Expected universe starts at first observed latest prefix per scope, then observed newer closed bars at scheduling/start; not all exchange closes.",
+          "No causal replay, no recall/precision; computed positive is not persisted baseline or author entry.",
+          "Outcomes are latest attempt per identity; cumulative stage counters are attempts, not unique identity denominators.",
+          "Restart clears telemetry; eviction/scope loss counters limit coverage claims; no claim of full history.",
+          "Actionability uses only retained completed OHLC, not ticks, executable quote, fill or new filter."
+        ],
+        "instrumentation_errors": 0
+      },
+      "test": "test_generation_reset_does_not_mix_identity",
+      "computed": [
+        {
+          "last_bar_open": 885000,
+          "positive": true
+        }
+      ],
+      "recorded_trigger_close_at": [
+        900000
+      ],
+      "queue_remaining": 0,
+      "reasons": [
+        "Пробой подтверждён закрытием 15с"
+      ],
+      "actual_signal_count": 1,
+      "expected_signal_count": 1
+    },
+    {
+      "accounting": {
+        "version": "scan-observation-v1",
+        "storage": "bounded_process_local_not_persisted",
+        "capacity": 4096,
+        "cumulative": {
+          "expected_observed": 2,
+          "started": 2,
+          "computed": 2,
+          "discarded_after_compute": 1,
+          "accepted_current": 1
+        },
+        "retained": 2,
+        "outcomes": {
+          "discarded_after_compute": 1,
+          "accepted_current": 1
+        },
+        "evaluated_retained": 2,
+        "rows": [
+          {
+            "identity": [
+              "offline-test",
+              "SYNTHETIC",
+              0,
+              0,
+              "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+              900000
+            ],
+            "symbol": "SYNTHETIC",
+            "bar_close_at": 900000,
+            "stream_generation": 0,
+            "boundary": 0,
+            "rules_hash": "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+            "outcome": "discarded_after_compute",
+            "evaluated": true,
+            "attempts": 1,
+            "discard_reasons": [
+              "newer_seconds_or_repair"
+            ],
+            "scheduled_at": 903000,
+            "updated_at": 918000,
+            "last_start_age_ms": 3000,
+            "last_schedule_to_start_ms": 0.3825800000072377,
+            "last_computed_positive": true
+          },
+          {
+            "identity": [
+              "offline-test",
+              "SYNTHETIC",
+              0,
+              0,
+              "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+              915000
+            ],
+            "symbol": "SYNTHETIC",
+            "bar_close_at": 915000,
+            "stream_generation": 0,
+            "boundary": 0,
+            "rules_hash": "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+            "outcome": "accepted_current",
+            "evaluated": true,
+            "attempts": 1,
+            "discard_reasons": [],
+            "scheduled_at": 918000,
+            "updated_at": 918000,
+            "last_start_age_ms": 3000,
+            "last_schedule_to_start_ms": 0.37095100003625703,
+            "last_computed_positive": false
+          }
+        ],
+        "actionability_attempts": [],
+        "limits": [
+          "Expected universe starts at first observed latest prefix per scope, then observed newer closed bars at scheduling/start; not all exchange closes.",
+          "No causal replay, no recall/precision; computed positive is not persisted baseline or author entry.",
+          "Outcomes are latest attempt per identity; cumulative stage counters are attempts, not unique identity denominators.",
+          "Restart clears telemetry; eviction/scope loss counters limit coverage claims; no claim of full history.",
+          "Actionability uses only retained completed OHLC, not ticks, executable quote, fill or new filter."
+        ],
+        "instrumentation_errors": 0
+      },
+      "test": "test_inflight_positive_is_discarded_then_next_prefix_has_no_cross",
+      "computed": [
+        {
+          "last_bar_open": 885000,
+          "positive": true
+        },
+        {
+          "last_bar_open": 900000,
+          "positive": false
+        }
+      ],
+      "recorded_trigger_close_at": [],
+      "queue_remaining": 0,
+      "reasons": [
+        "Данные обновились во время расчёта: назначен повторный проход",
+        "Ожидание закрытого пробоя наклонной 15с"
+      ],
+      "actual_signal_count": 0,
+      "expected_signal_count": 0
+    },
+    {
+      "accounting": {
+        "version": "scan-observation-v1",
+        "storage": "bounded_process_local_not_persisted",
+        "capacity": 4096,
+        "cumulative": {
+          "expected_observed": 1,
+          "started": 2,
+          "computed": 2,
+          "discarded_after_compute": 1,
+          "accepted_current": 1
+        },
+        "retained": 1,
+        "outcomes": {
+          "accepted_current": 1
+        },
+        "evaluated_retained": 1,
+        "rows": [
+          {
+            "identity": [
+              "offline-test",
+              "SYNTHETIC",
+              0,
+              0,
+              "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+              900000
+            ],
+            "symbol": "SYNTHETIC",
+            "bar_close_at": 900000,
+            "stream_generation": 0,
+            "boundary": 0,
+            "rules_hash": "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+            "outcome": "accepted_current",
+            "evaluated": true,
+            "attempts": 2,
+            "discard_reasons": [
+              "minute_update"
+            ],
+            "scheduled_at": 903000,
+            "updated_at": 903000,
+            "last_start_age_ms": 3000,
+            "last_schedule_to_start_ms": 1.423657000032108,
+            "last_computed_positive": true
+          }
+        ],
+        "actionability_attempts": [],
+        "limits": [
+          "Expected universe starts at first observed latest prefix per scope, then observed newer closed bars at scheduling/start; not all exchange closes.",
+          "No causal replay, no recall/precision; computed positive is not persisted baseline or author entry.",
+          "Outcomes are latest attempt per identity; cumulative stage counters are attempts, not unique identity denominators.",
+          "Restart clears telemetry; eviction/scope loss counters limit coverage claims; no claim of full history.",
+          "Actionability uses only retained completed OHLC, not ticks, executable quote, fill or new filter."
+        ],
+        "instrumentation_errors": 0
+      },
+      "test": "test_minute_only_update_retries_same_trigger_and_recovers",
+      "computed": [
+        {
+          "last_bar_open": 885000,
+          "positive": true
+        },
+        {
+          "last_bar_open": 885000,
+          "positive": true
+        }
+      ],
+      "recorded_trigger_close_at": [
+        900000
+      ],
+      "queue_remaining": 0,
+      "reasons": [
+        "Данные обновились во время расчёта: назначен повторный проход",
+        "Пробой подтверждён закрытием 15с"
+      ],
+      "actual_signal_count": 1,
+      "expected_signal_count": 1
+    },
+    {
+      "accounting": {
+        "version": "scan-observation-v1",
+        "storage": "bounded_process_local_not_persisted",
+        "capacity": 4096,
+        "cumulative": {
+          "expected_observed": 2,
+          "superseded_before_start": 1,
+          "started": 1,
+          "computed": 1,
+          "accepted_current": 1
+        },
+        "retained": 2,
+        "outcomes": {
+          "superseded_before_start": 1,
+          "accepted_current": 1
+        },
+        "evaluated_retained": 1,
+        "rows": [
+          {
+            "identity": [
+              "offline-test",
+              "SYNTHETIC",
+              0,
+              0,
+              "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+              900000
+            ],
+            "symbol": "SYNTHETIC",
+            "bar_close_at": 900000,
+            "stream_generation": 0,
+            "boundary": 0,
+            "rules_hash": "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+            "outcome": "superseded_before_start",
+            "evaluated": false,
+            "attempts": 0,
+            "discard_reasons": [],
+            "scheduled_at": 903000
+          },
+          {
+            "identity": [
+              "offline-test",
+              "SYNTHETIC",
+              0,
+              0,
+              "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+              915000
+            ],
+            "symbol": "SYNTHETIC",
+            "bar_close_at": 915000,
+            "stream_generation": 0,
+            "boundary": 0,
+            "rules_hash": "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+            "outcome": "accepted_current",
+            "evaluated": true,
+            "attempts": 1,
+            "discard_reasons": [],
+            "scheduled_at": 918000,
+            "updated_at": 918000,
+            "last_start_age_ms": 3000,
+            "last_schedule_to_start_ms": 0.39312000001245906,
+            "last_computed_positive": false
+          }
+        ],
+        "actionability_attempts": [],
+        "limits": [
+          "Expected universe starts at first observed latest prefix per scope, then observed newer closed bars at scheduling/start; not all exchange closes.",
+          "No causal replay, no recall/precision; computed positive is not persisted baseline or author entry.",
+          "Outcomes are latest attempt per identity; cumulative stage counters are attempts, not unique identity denominators.",
+          "Restart clears telemetry; eviction/scope loss counters limit coverage claims; no claim of full history.",
+          "Actionability uses only retained completed OHLC, not ticks, executable quote, fill or new filter."
+        ],
+        "instrumentation_errors": 0
+      },
+      "test": "test_queued_prefix_is_superseded_before_worker_starts",
+      "computed": [
+        {
+          "last_bar_open": 900000,
+          "positive": false
+        }
+      ],
+      "recorded_trigger_close_at": [],
+      "queue_remaining": 0,
+      "reasons": [
+        "Ожидание закрытого пробоя наклонной 15с"
+      ],
+      "actual_signal_count": 0,
+      "expected_signal_count": 0
+    },
+    {
+      "accounting": {
+        "version": "scan-observation-v1",
+        "storage": "bounded_process_local_not_persisted",
+        "capacity": 4096,
+        "cumulative": {
+          "expected_observed": 1,
+          "started": 2,
+          "computed": 2,
+          "accepted_current": 2
+        },
+        "retained": 1,
+        "outcomes": {
+          "accepted_current": 1
+        },
+        "evaluated_retained": 1,
+        "rows": [
+          {
+            "identity": [
+              "offline-test",
+              "SYNTHETIC",
+              0,
+              0,
+              "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+              900000
+            ],
+            "symbol": "SYNTHETIC",
+            "bar_close_at": 900000,
+            "stream_generation": 0,
+            "boundary": 0,
+            "rules_hash": "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+            "outcome": "accepted_current",
+            "evaluated": true,
+            "attempts": 2,
+            "discard_reasons": [],
+            "scheduled_at": 903000,
+            "updated_at": 903000,
+            "last_start_age_ms": 3000,
+            "last_schedule_to_start_ms": 0.6677869999975883,
+            "last_computed_positive": true
+          }
+        ],
+        "actionability_attempts": [],
+        "limits": [
+          "Expected universe starts at first observed latest prefix per scope, then observed newer closed bars at scheduling/start; not all exchange closes.",
+          "No causal replay, no recall/precision; computed positive is not persisted baseline or author entry.",
+          "Outcomes are latest attempt per identity; cumulative stage counters are attempts, not unique identity denominators.",
+          "Restart clears telemetry; eviction/scope loss counters limit coverage claims; no claim of full history.",
+          "Actionability uses only retained completed OHLC, not ticks, executable quote, fill or new filter."
+        ],
+        "instrumentation_errors": 0
+      },
+      "test": "test_repeated_identical_prefix_deduplicates_sqlite_signal",
+      "computed": [
+        {
+          "last_bar_open": 885000,
+          "positive": true
+        },
+        {
+          "last_bar_open": 885000,
+          "positive": true
+        }
+      ],
+      "recorded_trigger_close_at": [
+        900000
+      ],
+      "queue_remaining": 0,
+      "reasons": [
+        "Пробой подтверждён закрытием 15с",
+        "Пробой подтверждён закрытием 15с"
+      ],
+      "actual_signal_count": 1,
+      "expected_signal_count": 1
+    },
+    {
+      "accounting": {
+        "version": "scan-observation-v1",
+        "storage": "bounded_process_local_not_persisted",
+        "capacity": 4096,
+        "cumulative": {
+          "expected_observed": 2,
+          "started": 2,
+          "computed": 2,
+          "discarded_after_compute": 1,
+          "accepted_current": 1
+        },
+        "retained": 2,
+        "outcomes": {
+          "discarded_after_compute": 1,
+          "accepted_current": 1
+        },
+        "evaluated_retained": 2,
+        "rows": [
+          {
+            "identity": [
+              "offline-test",
+              "SYNTHETIC",
+              0,
+              0,
+              "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+              900000
+            ],
+            "symbol": "SYNTHETIC",
+            "bar_close_at": 900000,
+            "stream_generation": 0,
+            "boundary": 0,
+            "rules_hash": "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+            "outcome": "discarded_after_compute",
+            "evaluated": true,
+            "attempts": 1,
+            "discard_reasons": [
+              "rules_change"
+            ],
+            "scheduled_at": 903000,
+            "updated_at": 903000,
+            "last_start_age_ms": 3000,
+            "last_schedule_to_start_ms": 0.39952299999868046,
+            "last_computed_positive": true
+          },
+          {
+            "identity": [
+              "offline-test",
+              "SYNTHETIC",
+              0,
+              0,
+              "5aa6e8a1e25382812771614572d32c551161a3e5a3103a2453f978fc78d36670",
+              900000
+            ],
+            "symbol": "SYNTHETIC",
+            "bar_close_at": 900000,
+            "stream_generation": 0,
+            "boundary": 0,
+            "rules_hash": "5aa6e8a1e25382812771614572d32c551161a3e5a3103a2453f978fc78d36670",
+            "outcome": "accepted_current",
+            "evaluated": true,
+            "attempts": 1,
+            "discard_reasons": [],
+            "scheduled_at": 903000,
+            "updated_at": 903000,
+            "last_start_age_ms": 3000,
+            "last_schedule_to_start_ms": 0.3204680000408189,
+            "last_computed_positive": false
+          }
+        ],
+        "actionability_attempts": [],
+        "limits": [
+          "Expected universe starts at first observed latest prefix per scope, then observed newer closed bars at scheduling/start; not all exchange closes.",
+          "No causal replay, no recall/precision; computed positive is not persisted baseline or author entry.",
+          "Outcomes are latest attempt per identity; cumulative stage counters are attempts, not unique identity denominators.",
+          "Restart clears telemetry; eviction/scope loss counters limit coverage claims; no claim of full history.",
+          "Actionability uses only retained completed OHLC, not ticks, executable quote, fill or new filter."
+        ],
+        "instrumentation_errors": 0
+      },
+      "test": "test_rules_change_discards_inflight_positive_and_retries",
+      "computed": [
+        {
+          "last_bar_open": 885000,
+          "positive": true
+        },
+        {
+          "last_bar_open": 885000,
+          "positive": false
+        }
+      ],
+      "recorded_trigger_close_at": [],
+      "queue_remaining": 0,
+      "reasons": [
+        "Данные обновились во время расчёта: назначен повторный проход",
+        "До цели волны 4 недостаточно R/R"
+      ],
+      "actual_signal_count": 0,
+      "expected_signal_count": 0
+    },
+    {
+      "accounting": {
+        "version": "scan-observation-v1",
+        "storage": "bounded_process_local_not_persisted",
+        "capacity": 4096,
+        "cumulative": {
+          "expected_observed": 3,
+          "superseded_before_start": 2,
+          "started": 1,
+          "computed": 1,
+          "accepted_current": 1
+        },
+        "retained": 3,
+        "outcomes": {
+          "superseded_before_start": 2,
+          "accepted_current": 1
+        },
+        "evaluated_retained": 1,
+        "rows": [
+          {
+            "identity": [
+              "offline-test",
+              "SYNTHETIC",
+              0,
+              0,
+              "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+              900000
+            ],
+            "symbol": "SYNTHETIC",
+            "bar_close_at": 900000,
+            "stream_generation": 0,
+            "boundary": 0,
+            "rules_hash": "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+            "outcome": "superseded_before_start",
+            "evaluated": false,
+            "attempts": 0,
+            "discard_reasons": [],
+            "scheduled_at": 903000
+          },
+          {
+            "identity": [
+              "offline-test",
+              "SYNTHETIC",
+              0,
+              0,
+              "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+              915000
+            ],
+            "symbol": "SYNTHETIC",
+            "bar_close_at": 915000,
+            "stream_generation": 0,
+            "boundary": 0,
+            "rules_hash": "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+            "outcome": "superseded_before_start",
+            "evaluated": false,
+            "attempts": 0,
+            "discard_reasons": [],
+            "scheduled_at": 918000
+          },
+          {
+            "identity": [
+              "offline-test",
+              "SYNTHETIC",
+              0,
+              0,
+              "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+              930000
+            ],
+            "symbol": "SYNTHETIC",
+            "bar_close_at": 930000,
+            "stream_generation": 0,
+            "boundary": 0,
+            "rules_hash": "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+            "outcome": "accepted_current",
+            "evaluated": true,
+            "attempts": 1,
+            "discard_reasons": [],
+            "scheduled_at": 933000,
+            "updated_at": 933000,
+            "last_start_age_ms": 3000,
+            "last_schedule_to_start_ms": 0.369680000005701,
+            "last_computed_positive": false
+          }
+        ],
+        "actionability_attempts": [],
+        "limits": [
+          "Expected universe starts at first observed latest prefix per scope, then observed newer closed bars at scheduling/start; not all exchange closes.",
+          "No causal replay, no recall/precision; computed positive is not persisted baseline or author entry.",
+          "Outcomes are latest attempt per identity; cumulative stage counters are attempts, not unique identity denominators.",
+          "Restart clears telemetry; eviction/scope loss counters limit coverage claims; no claim of full history.",
+          "Actionability uses only retained completed OHLC, not ticks, executable quote, fill or new filter."
+        ],
+        "instrumentation_errors": 0
+      },
+      "test": "test_three_prefix_burst_coalesces_with_explicit_misses",
+      "computed": [
+        {
+          "last_bar_open": 915000,
+          "positive": false
+        }
+      ],
+      "recorded_trigger_close_at": [],
+      "queue_remaining": 0,
+      "reasons": [
+        "Ожидание закрытого пробоя наклонной 15с"
+      ],
+      "actual_signal_count": 0,
+      "expected_signal_count": 0
+    },
+    {
+      "accounting": {
+        "version": "scan-observation-v1",
+        "storage": "bounded_process_local_not_persisted",
+        "capacity": 4096,
+        "cumulative": {
+          "expected_observed": 1,
+          "started": 1,
+          "computed": 1,
+          "accepted_current": 1
+        },
+        "retained": 1,
+        "outcomes": {
+          "accepted_current": 1
+        },
+        "evaluated_retained": 1,
+        "rows": [
+          {
+            "identity": [
+              "offline-test",
+              "SYNTHETIC",
+              0,
+              0,
+              "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+              900000
+            ],
+            "symbol": "SYNTHETIC",
+            "bar_close_at": 900000,
+            "stream_generation": 0,
+            "boundary": 0,
+            "rules_hash": "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+            "outcome": "accepted_current",
+            "evaluated": true,
+            "attempts": 1,
+            "discard_reasons": [],
+            "scheduled_at": 903000,
+            "updated_at": 903000,
+            "last_start_age_ms": 3000,
+            "last_schedule_to_start_ms": 0.35025200003246937,
+            "last_computed_positive": true
+          }
+        ],
+        "actionability_attempts": [],
+        "limits": [
+          "Expected universe starts at first observed latest prefix per scope, then observed newer closed bars at scheduling/start; not all exchange closes.",
+          "No causal replay, no recall/precision; computed positive is not persisted baseline or author entry.",
+          "Outcomes are latest attempt per identity; cumulative stage counters are attempts, not unique identity denominators.",
+          "Restart clears telemetry; eviction/scope loss counters limit coverage claims; no claim of full history.",
+          "Actionability uses only retained completed OHLC, not ticks, executable quote, fill or new filter."
+        ],
+        "instrumentation_errors": 0
+      },
+      "test": "test_control_timely_prefix_records_one_trigger",
+      "computed": [
+        {
+          "last_bar_open": 885000,
+          "positive": true
+        }
+      ],
+      "recorded_trigger_close_at": [
+        900000
+      ],
+      "queue_remaining": 0,
+      "reasons": [
+        "Пробой подтверждён закрытием 15с"
+      ],
+      "actual_signal_count": 1,
+      "expected_signal_count": 1
+    },
+    {
+      "accounting": {
+        "version": "scan-observation-v1",
+        "storage": "bounded_process_local_not_persisted",
+        "capacity": 4096,
+        "cumulative": {
+          "expected_observed": 2,
+          "generation_ended": 1,
+          "started": 1,
+          "computed": 1,
+          "accepted_current": 1
+        },
+        "retained": 2,
+        "outcomes": {
+          "generation_ended": 1,
+          "accepted_current": 1
+        },
+        "evaluated_retained": 1,
+        "rows": [
+          {
+            "identity": [
+              "offline-test",
+              "SYNTHETIC",
+              0,
+              0,
+              "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+              900000
+            ],
+            "symbol": "SYNTHETIC",
+            "bar_close_at": 900000,
+            "stream_generation": 0,
+            "boundary": 0,
+            "rules_hash": "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+            "outcome": "generation_ended",
+            "evaluated": false,
+            "attempts": 0,
+            "discard_reasons": [],
+            "scheduled_at": 903000
+          },
+          {
+            "identity": [
+              "offline-test",
+              "SYNTHETIC",
+              1,
+              0,
+              "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+              900000
+            ],
+            "symbol": "SYNTHETIC",
+            "bar_close_at": 900000,
+            "stream_generation": 1,
+            "boundary": 0,
+            "rules_hash": "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+            "outcome": "accepted_current",
+            "evaluated": true,
+            "attempts": 1,
+            "discard_reasons": [],
+            "scheduled_at": 903000,
+            "updated_at": 903000,
+            "last_start_age_ms": 3000,
+            "last_schedule_to_start_ms": 0.3802900000096088,
+            "last_computed_positive": true
+          }
+        ],
+        "actionability_attempts": [],
+        "limits": [
+          "Expected universe starts at first observed latest prefix per scope, then observed newer closed bars at scheduling/start; not all exchange closes.",
+          "No causal replay, no recall/precision; computed positive is not persisted baseline or author entry.",
+          "Outcomes are latest attempt per identity; cumulative stage counters are attempts, not unique identity denominators.",
+          "Restart clears telemetry; eviction/scope loss counters limit coverage claims; no claim of full history.",
+          "Actionability uses only retained completed OHLC, not ticks, executable quote, fill or new filter."
+        ],
+        "instrumentation_errors": 0
+      },
+      "test": "test_generation_reset_does_not_mix_identity",
+      "computed": [
+        {
+          "last_bar_open": 885000,
+          "positive": true
+        }
+      ],
+      "recorded_trigger_close_at": [
+        900000
+      ],
+      "queue_remaining": 0,
+      "reasons": [
+        "Пробой подтверждён закрытием 15с"
+      ],
+      "actual_signal_count": 1,
+      "expected_signal_count": 1
+    },
+    {
+      "accounting": {
+        "version": "scan-observation-v1",
+        "storage": "bounded_process_local_not_persisted",
+        "capacity": 4096,
+        "cumulative": {
+          "expected_observed": 2,
+          "started": 2,
+          "computed": 2,
+          "discarded_after_compute": 1,
+          "accepted_current": 1
+        },
+        "retained": 2,
+        "outcomes": {
+          "discarded_after_compute": 1,
+          "accepted_current": 1
+        },
+        "evaluated_retained": 2,
+        "rows": [
+          {
+            "identity": [
+              "offline-test",
+              "SYNTHETIC",
+              0,
+              0,
+              "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+              900000
+            ],
+            "symbol": "SYNTHETIC",
+            "bar_close_at": 900000,
+            "stream_generation": 0,
+            "boundary": 0,
+            "rules_hash": "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+            "outcome": "discarded_after_compute",
+            "evaluated": true,
+            "attempts": 1,
+            "discard_reasons": [
+              "newer_seconds_or_repair"
+            ],
+            "scheduled_at": 903000,
+            "updated_at": 918000,
+            "last_start_age_ms": 3000,
+            "last_schedule_to_start_ms": 0.3488339999648815,
+            "last_computed_positive": true
+          },
+          {
+            "identity": [
+              "offline-test",
+              "SYNTHETIC",
+              0,
+              0,
+              "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+              915000
+            ],
+            "symbol": "SYNTHETIC",
+            "bar_close_at": 915000,
+            "stream_generation": 0,
+            "boundary": 0,
+            "rules_hash": "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+            "outcome": "accepted_current",
+            "evaluated": true,
+            "attempts": 1,
+            "discard_reasons": [],
+            "scheduled_at": 918000,
+            "updated_at": 918000,
+            "last_start_age_ms": 3000,
+            "last_schedule_to_start_ms": 0.3172939999558366,
+            "last_computed_positive": false
+          }
+        ],
+        "actionability_attempts": [],
+        "limits": [
+          "Expected universe starts at first observed latest prefix per scope, then observed newer closed bars at scheduling/start; not all exchange closes.",
+          "No causal replay, no recall/precision; computed positive is not persisted baseline or author entry.",
+          "Outcomes are latest attempt per identity; cumulative stage counters are attempts, not unique identity denominators.",
+          "Restart clears telemetry; eviction/scope loss counters limit coverage claims; no claim of full history.",
+          "Actionability uses only retained completed OHLC, not ticks, executable quote, fill or new filter."
+        ],
+        "instrumentation_errors": 0
+      },
+      "test": "test_inflight_positive_is_discarded_then_next_prefix_has_no_cross",
+      "computed": [
+        {
+          "last_bar_open": 885000,
+          "positive": true
+        },
+        {
+          "last_bar_open": 900000,
+          "positive": false
+        }
+      ],
+      "recorded_trigger_close_at": [],
+      "queue_remaining": 0,
+      "reasons": [
+        "Данные обновились во время расчёта: назначен повторный проход",
+        "Ожидание закрытого пробоя наклонной 15с"
+      ],
+      "actual_signal_count": 0,
+      "expected_signal_count": 0
+    },
+    {
+      "accounting": {
+        "version": "scan-observation-v1",
+        "storage": "bounded_process_local_not_persisted",
+        "capacity": 4096,
+        "cumulative": {
+          "expected_observed": 1,
+          "started": 2,
+          "computed": 2,
+          "discarded_after_compute": 1,
+          "accepted_current": 1
+        },
+        "retained": 1,
+        "outcomes": {
+          "accepted_current": 1
+        },
+        "evaluated_retained": 1,
+        "rows": [
+          {
+            "identity": [
+              "offline-test",
+              "SYNTHETIC",
+              0,
+              0,
+              "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+              900000
+            ],
+            "symbol": "SYNTHETIC",
+            "bar_close_at": 900000,
+            "stream_generation": 0,
+            "boundary": 0,
+            "rules_hash": "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+            "outcome": "accepted_current",
+            "evaluated": true,
+            "attempts": 2,
+            "discard_reasons": [
+              "minute_update"
+            ],
+            "scheduled_at": 903000,
+            "updated_at": 903000,
+            "last_start_age_ms": 3000,
+            "last_schedule_to_start_ms": 1.2809520000018892,
+            "last_computed_positive": true
+          }
+        ],
+        "actionability_attempts": [],
+        "limits": [
+          "Expected universe starts at first observed latest prefix per scope, then observed newer closed bars at scheduling/start; not all exchange closes.",
+          "No causal replay, no recall/precision; computed positive is not persisted baseline or author entry.",
+          "Outcomes are latest attempt per identity; cumulative stage counters are attempts, not unique identity denominators.",
+          "Restart clears telemetry; eviction/scope loss counters limit coverage claims; no claim of full history.",
+          "Actionability uses only retained completed OHLC, not ticks, executable quote, fill or new filter."
+        ],
+        "instrumentation_errors": 0
+      },
+      "test": "test_minute_only_update_retries_same_trigger_and_recovers",
+      "computed": [
+        {
+          "last_bar_open": 885000,
+          "positive": true
+        },
+        {
+          "last_bar_open": 885000,
+          "positive": true
+        }
+      ],
+      "recorded_trigger_close_at": [
+        900000
+      ],
+      "queue_remaining": 0,
+      "reasons": [
+        "Данные обновились во время расчёта: назначен повторный проход",
+        "Пробой подтверждён закрытием 15с"
+      ],
+      "actual_signal_count": 1,
+      "expected_signal_count": 1
+    },
+    {
+      "accounting": {
+        "version": "scan-observation-v1",
+        "storage": "bounded_process_local_not_persisted",
+        "capacity": 4096,
+        "cumulative": {
+          "expected_observed": 2,
+          "superseded_before_start": 1,
+          "started": 1,
+          "computed": 1,
+          "accepted_current": 1
+        },
+        "retained": 2,
+        "outcomes": {
+          "superseded_before_start": 1,
+          "accepted_current": 1
+        },
+        "evaluated_retained": 1,
+        "rows": [
+          {
+            "identity": [
+              "offline-test",
+              "SYNTHETIC",
+              0,
+              0,
+              "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+              900000
+            ],
+            "symbol": "SYNTHETIC",
+            "bar_close_at": 900000,
+            "stream_generation": 0,
+            "boundary": 0,
+            "rules_hash": "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+            "outcome": "superseded_before_start",
+            "evaluated": false,
+            "attempts": 0,
+            "discard_reasons": [],
+            "scheduled_at": 903000
+          },
+          {
+            "identity": [
+              "offline-test",
+              "SYNTHETIC",
+              0,
+              0,
+              "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+              915000
+            ],
+            "symbol": "SYNTHETIC",
+            "bar_close_at": 915000,
+            "stream_generation": 0,
+            "boundary": 0,
+            "rules_hash": "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+            "outcome": "accepted_current",
+            "evaluated": true,
+            "attempts": 1,
+            "discard_reasons": [],
+            "scheduled_at": 918000,
+            "updated_at": 918000,
+            "last_start_age_ms": 3000,
+            "last_schedule_to_start_ms": 0.36096500002713583,
+            "last_computed_positive": false
+          }
+        ],
+        "actionability_attempts": [],
+        "limits": [
+          "Expected universe starts at first observed latest prefix per scope, then observed newer closed bars at scheduling/start; not all exchange closes.",
+          "No causal replay, no recall/precision; computed positive is not persisted baseline or author entry.",
+          "Outcomes are latest attempt per identity; cumulative stage counters are attempts, not unique identity denominators.",
+          "Restart clears telemetry; eviction/scope loss counters limit coverage claims; no claim of full history.",
+          "Actionability uses only retained completed OHLC, not ticks, executable quote, fill or new filter."
+        ],
+        "instrumentation_errors": 0
+      },
+      "test": "test_queued_prefix_is_superseded_before_worker_starts",
+      "computed": [
+        {
+          "last_bar_open": 900000,
+          "positive": false
+        }
+      ],
+      "recorded_trigger_close_at": [],
+      "queue_remaining": 0,
+      "reasons": [
+        "Ожидание закрытого пробоя наклонной 15с"
+      ],
+      "actual_signal_count": 0,
+      "expected_signal_count": 0
+    },
+    {
+      "accounting": {
+        "version": "scan-observation-v1",
+        "storage": "bounded_process_local_not_persisted",
+        "capacity": 4096,
+        "cumulative": {
+          "expected_observed": 1,
+          "started": 2,
+          "computed": 2,
+          "accepted_current": 2
+        },
+        "retained": 1,
+        "outcomes": {
+          "accepted_current": 1
+        },
+        "evaluated_retained": 1,
+        "rows": [
+          {
+            "identity": [
+              "offline-test",
+              "SYNTHETIC",
+              0,
+              0,
+              "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+              900000
+            ],
+            "symbol": "SYNTHETIC",
+            "bar_close_at": 900000,
+            "stream_generation": 0,
+            "boundary": 0,
+            "rules_hash": "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+            "outcome": "accepted_current",
+            "evaluated": true,
+            "attempts": 2,
+            "discard_reasons": [],
+            "scheduled_at": 903000,
+            "updated_at": 903000,
+            "last_start_age_ms": 3000,
+            "last_schedule_to_start_ms": 0.6442670000410544,
+            "last_computed_positive": true
+          }
+        ],
+        "actionability_attempts": [],
+        "limits": [
+          "Expected universe starts at first observed latest prefix per scope, then observed newer closed bars at scheduling/start; not all exchange closes.",
+          "No causal replay, no recall/precision; computed positive is not persisted baseline or author entry.",
+          "Outcomes are latest attempt per identity; cumulative stage counters are attempts, not unique identity denominators.",
+          "Restart clears telemetry; eviction/scope loss counters limit coverage claims; no claim of full history.",
+          "Actionability uses only retained completed OHLC, not ticks, executable quote, fill or new filter."
+        ],
+        "instrumentation_errors": 0
+      },
+      "test": "test_repeated_identical_prefix_deduplicates_sqlite_signal",
+      "computed": [
+        {
+          "last_bar_open": 885000,
+          "positive": true
+        },
+        {
+          "last_bar_open": 885000,
+          "positive": true
+        }
+      ],
+      "recorded_trigger_close_at": [
+        900000
+      ],
+      "queue_remaining": 0,
+      "reasons": [
+        "Пробой подтверждён закрытием 15с",
+        "Пробой подтверждён закрытием 15с"
+      ],
+      "actual_signal_count": 1,
+      "expected_signal_count": 1
+    },
+    {
+      "accounting": {
+        "version": "scan-observation-v1",
+        "storage": "bounded_process_local_not_persisted",
+        "capacity": 4096,
+        "cumulative": {
+          "expected_observed": 2,
+          "started": 2,
+          "computed": 2,
+          "discarded_after_compute": 1,
+          "accepted_current": 1
+        },
+        "retained": 2,
+        "outcomes": {
+          "discarded_after_compute": 1,
+          "accepted_current": 1
+        },
+        "evaluated_retained": 2,
+        "rows": [
+          {
+            "identity": [
+              "offline-test",
+              "SYNTHETIC",
+              0,
+              0,
+              "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+              900000
+            ],
+            "symbol": "SYNTHETIC",
+            "bar_close_at": 900000,
+            "stream_generation": 0,
+            "boundary": 0,
+            "rules_hash": "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+            "outcome": "discarded_after_compute",
+            "evaluated": true,
+            "attempts": 1,
+            "discard_reasons": [
+              "rules_change"
+            ],
+            "scheduled_at": 903000,
+            "updated_at": 903000,
+            "last_start_age_ms": 3000,
+            "last_schedule_to_start_ms": 0.34666499999502776,
+            "last_computed_positive": true
+          },
+          {
+            "identity": [
+              "offline-test",
+              "SYNTHETIC",
+              0,
+              0,
+              "5aa6e8a1e25382812771614572d32c551161a3e5a3103a2453f978fc78d36670",
+              900000
+            ],
+            "symbol": "SYNTHETIC",
+            "bar_close_at": 900000,
+            "stream_generation": 0,
+            "boundary": 0,
+            "rules_hash": "5aa6e8a1e25382812771614572d32c551161a3e5a3103a2453f978fc78d36670",
+            "outcome": "accepted_current",
+            "evaluated": true,
+            "attempts": 1,
+            "discard_reasons": [],
+            "scheduled_at": 903000,
+            "updated_at": 903000,
+            "last_start_age_ms": 3000,
+            "last_schedule_to_start_ms": 0.3191499999957159,
+            "last_computed_positive": false
+          }
+        ],
+        "actionability_attempts": [],
+        "limits": [
+          "Expected universe starts at first observed latest prefix per scope, then observed newer closed bars at scheduling/start; not all exchange closes.",
+          "No causal replay, no recall/precision; computed positive is not persisted baseline or author entry.",
+          "Outcomes are latest attempt per identity; cumulative stage counters are attempts, not unique identity denominators.",
+          "Restart clears telemetry; eviction/scope loss counters limit coverage claims; no claim of full history.",
+          "Actionability uses only retained completed OHLC, not ticks, executable quote, fill or new filter."
+        ],
+        "instrumentation_errors": 0
+      },
+      "test": "test_rules_change_discards_inflight_positive_and_retries",
+      "computed": [
+        {
+          "last_bar_open": 885000,
+          "positive": true
+        },
+        {
+          "last_bar_open": 885000,
+          "positive": false
+        }
+      ],
+      "recorded_trigger_close_at": [],
+      "queue_remaining": 0,
+      "reasons": [
+        "Данные обновились во время расчёта: назначен повторный проход",
+        "До цели волны 4 недостаточно R/R"
+      ],
+      "actual_signal_count": 0,
+      "expected_signal_count": 0
+    },
+    {
+      "accounting": {
+        "version": "scan-observation-v1",
+        "storage": "bounded_process_local_not_persisted",
+        "capacity": 4096,
+        "cumulative": {
+          "expected_observed": 3,
+          "superseded_before_start": 2,
+          "started": 1,
+          "computed": 1,
+          "accepted_current": 1
+        },
+        "retained": 3,
+        "outcomes": {
+          "superseded_before_start": 2,
+          "accepted_current": 1
+        },
+        "evaluated_retained": 1,
+        "rows": [
+          {
+            "identity": [
+              "offline-test",
+              "SYNTHETIC",
+              0,
+              0,
+              "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+              900000
+            ],
+            "symbol": "SYNTHETIC",
+            "bar_close_at": 900000,
+            "stream_generation": 0,
+            "boundary": 0,
+            "rules_hash": "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+            "outcome": "superseded_before_start",
+            "evaluated": false,
+            "attempts": 0,
+            "discard_reasons": [],
+            "scheduled_at": 903000
+          },
+          {
+            "identity": [
+              "offline-test",
+              "SYNTHETIC",
+              0,
+              0,
+              "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+              915000
+            ],
+            "symbol": "SYNTHETIC",
+            "bar_close_at": 915000,
+            "stream_generation": 0,
+            "boundary": 0,
+            "rules_hash": "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+            "outcome": "superseded_before_start",
+            "evaluated": false,
+            "attempts": 0,
+            "discard_reasons": [],
+            "scheduled_at": 918000
+          },
+          {
+            "identity": [
+              "offline-test",
+              "SYNTHETIC",
+              0,
+              0,
+              "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+              930000
+            ],
+            "symbol": "SYNTHETIC",
+            "bar_close_at": 930000,
+            "stream_generation": 0,
+            "boundary": 0,
+            "rules_hash": "67ece2a14b2b2144c8c817f9044e33334fad25de1036d98e082dd0ed3621cc41",
+            "outcome": "accepted_current",
+            "evaluated": true,
+            "attempts": 1,
+            "discard_reasons": [],
+            "scheduled_at": 933000,
+            "updated_at": 933000,
+            "last_start_age_ms": 3000,
+            "last_schedule_to_start_ms": 0.37606000000778295,
+            "last_computed_positive": false
+          }
+        ],
+        "actionability_attempts": [],
+        "limits": [
+          "Expected universe starts at first observed latest prefix per scope, then observed newer closed bars at scheduling/start; not all exchange closes.",
+          "No causal replay, no recall/precision; computed positive is not persisted baseline or author entry.",
+          "Outcomes are latest attempt per identity; cumulative stage counters are attempts, not unique identity denominators.",
+          "Restart clears telemetry; eviction/scope loss counters limit coverage claims; no claim of full history.",
+          "Actionability uses only retained completed OHLC, not ticks, executable quote, fill or new filter."
+        ],
+        "instrumentation_errors": 0
+      },
+      "test": "test_three_prefix_burst_coalesces_with_explicit_misses",
+      "computed": [
+        {
+          "last_bar_open": 915000,
+          "positive": false
+        }
+      ],
+      "recorded_trigger_close_at": [],
+      "queue_remaining": 0,
+      "reasons": [
+        "Ожидание закрытого пробоя наклонной 15с"
+      ],
+      "actual_signal_count": 0,
+      "expected_signal_count": 0
+    }
+  ],
+  "note": "Two failure-isolation tests assert separately and do not append a snapshot row."
+}
