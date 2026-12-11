@@ -14,8 +14,8 @@ from types import SimpleNamespace
 import mtf_liquidity
 
 SCHEMA = 'mtf-assessment-exact-call-v1'
-MAX_ROWS = 1000
-MAX_PAYLOAD_BYTES = 524288  # 512 KiB; logical JSON bound, not SQLite/WAL bound
+MAX_ROWS = 256
+MAX_PAYLOAD_BYTES = 2097152  # 2 MiB; logical JSON bound, not SQLite/WAL bound
 _CONSTANTS = ('TIMEFRAMES', 'LEFT', 'RIGHT', 'ATR_PERIOD', 'MAX_POOLS', 'CLOSE_GRACE_MS')
 
 

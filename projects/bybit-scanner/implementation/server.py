@@ -251,7 +251,7 @@ class Scanner(ManualTimeframes):
             row["mtf_evidence_availability"] = ("retained" if ref and self.db.execute(
                 "SELECT 1 FROM mtf_assessment_inputs WHERE table_name=? AND record_id=? AND assessment_sha256=?",
                 (table,row["id"],ref["assessment_sha256"])).fetchone() else
-                "not_stored_size_limit" if ref and ref["capture"] == "not_stored_size_limit" else
+                ref["capture"] if ref and ref["capture"].startswith("not_stored_") else
                 "not_retained" if ref else "legacy_or_not_assessed_unknown")
             ack = self.db.execute("SELECT at,payload FROM observation_journal WHERE table_name=? AND record_id=? AND kind='send_finished' ORDER BY id DESC", (table,row["id"])).fetchall()
             accepted = next(((at,json.loads(v)) for at,v in ack if json.loads(v).get("state") == "sent"), None)
@@ -1326,9 +1326,22 @@ class Scanner(ManualTimeframes):
         if outcome != "calculated":
             partial = {"acquisition": acquisition, "completed_native_timeframes": sorted(partial_histories),
                        "note": "partial_fetch_observations_not_formula_replay"}
-        evidence = mtf_snapshot.assessment(snapshot, info, outcome, completed_at=self.now(), partial=partial)
-        updated = mtf_snapshot.persist(self.db, table, ident, updated, evidence)
-        self.db.commit()
+        try:
+            evidence = mtf_snapshot.assessment(snapshot, info, outcome, completed_at=self.now(), partial=partial)
+            updated = mtf_snapshot.persist(self.db, table, ident, updated, evidence)
+            self.db.commit()
+        except Exception:
+            # Evidence-only storage failure must not become a new delivery gate.
+            # Roll back its entire transaction, then use the prior small result
+            # write path with an explicit NO-evidence marker. A global DB failure
+            # may still fail this pre-existing write; never pretend persistence.
+            self.db.rollback()
+            updated["mtf_assessment"] = {"schema": mtf_snapshot.SCHEMA,
+                "assessment_sha256": None, "input_sha256": None, "outcome": outcome,
+                "capture": "not_stored_observation_failure"}
+            self.db.execute(f"UPDATE {table} SET payload=? WHERE id=?",
+                            (json.dumps(updated, ensure_ascii=False), ident))
+            self.db.commit()
         data.clear()
         data.update(updated)
 

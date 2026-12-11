@@ -244,3 +244,16 @@ class IntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.s.records('manual_candidates')[0]['mtf_evidence_availability'],'retained')
         self.s.db.execute('DELETE FROM mtf_assessment_inputs');self.s.db.commit()
         self.assertEqual(self.s.records('manual_candidates')[0]['mtf_evidence_availability'],'not_retained')
+
+    async def test_evidence_only_storage_failure_does_not_kill_notification(self):
+        ident,data=self.create()
+        self.s.db.execute("CREATE TRIGGER inject_evidence_failure BEFORE INSERT ON mtf_assessment_inputs BEGIN SELECT RAISE(ABORT,'injected evidence only'); END;")
+        with patch('server.asyncio.sleep',new=AsyncMock()):
+            await self.s.notify_manual_candidate()
+        payload,delivery=self.s.db.execute('SELECT payload,delivery FROM manual_candidates WHERE id=?',(ident,)).fetchone()
+        stored=json.loads(payload)
+        self.assertEqual(delivery,'sent')
+        self.assertEqual(stored['mtf_assessment']['capture'],'not_stored_observation_failure')
+        self.assertIsNone(stored['mtf_assessment']['input_sha256'])
+        self.assertEqual(snap.export_rows(self.s.db),[])
+        self.assertEqual(self.s.records('manual_candidates')[0]['mtf_evidence_availability'],'not_stored_observation_failure')

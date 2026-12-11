@@ -1,0 +1,155 @@
+{
+  "scope": "synthetic random walk; temp filesystem; formula time EXCLUDED and unchanged; capture/detach/envelope/persist+commit measured; no Scanner scheduling/load/live I/O; no product capacity forecast",
+  "python": "3.13.5",
+  "sqlite": "3.46.1",
+  "policy": {
+    "max_rows": 256,
+    "max_payload_bytes": 2097152
+  },
+  "runs": [
+    {
+      "journal_mode": "DELETE",
+      "synchronous": "FULL",
+      "native_per_tf": 80,
+      "recent": 0,
+      "times": {
+        "baseline_result_update_commit": {
+          "n": 30,
+          "p50_ms": 0.209311,
+          "p95_ms": 0.322019
+        },
+        "recording": {
+          "n": 30,
+          "p50_ms": 4.016195,
+          "p95_ms": 4.205426
+        },
+        "recording_phase_p50_ms": {
+          "capture_ms": 1.303415,
+          "detach_ms": 0.162904,
+          "envelope_ms": 0.406138,
+          "persist_commit_ms": 2.129906
+        },
+        "assessment_json_bytes": 18317,
+        "retained_rows": 30
+      },
+      "files_before_close_bytes": {
+        "baseline_result_update_commit": {
+          "bench.db": 24576
+        },
+        "recording": {
+          "bench.db": 602112
+        }
+      }
+    },
+    {
+      "journal_mode": "DELETE",
+      "synchronous": "FULL",
+      "native_per_tf": 600,
+      "recent": 3000,
+      "times": {
+        "baseline_result_update_commit": {
+          "n": 30,
+          "p50_ms": 0.188945,
+          "p95_ms": 0.271022
+        },
+        "recording": {
+          "n": 30,
+          "p50_ms": 93.654328,
+          "p95_ms": 97.013333
+        },
+        "recording_phase_p50_ms": {
+          "capture_ms": 34.397161,
+          "detach_ms": 3.953617,
+          "envelope_ms": 10.98194,
+          "persist_commit_ms": 44.337709
+        },
+        "assessment_json_bytes": 585304,
+        "retained_rows": 30
+      },
+      "files_before_close_bytes": {
+        "baseline_result_update_commit": {
+          "bench.db": 20480
+        },
+        "recording": {
+          "bench.db": 17629184
+        }
+      }
+    },
+    {
+      "journal_mode": "WAL",
+      "synchronous": "FULL",
+      "native_per_tf": 80,
+      "recent": 0,
+      "times": {
+        "baseline_result_update_commit": {
+          "n": 30,
+          "p50_ms": 0.127734,
+          "p95_ms": 0.187534
+        },
+        "recording": {
+          "n": 30,
+          "p50_ms": 3.703721,
+          "p95_ms": 3.96354
+        },
+        "recording_phase_p50_ms": {
+          "capture_ms": 1.2745,
+          "detach_ms": 0.159612,
+          "envelope_ms": 0.400761,
+          "persist_commit_ms": 1.851003
+        },
+        "assessment_json_bytes": 18317,
+        "retained_rows": 30
+      },
+      "files_before_close_bytes": {
+        "baseline_result_update_commit": {
+          "bench.db-wal": 189552,
+          "bench.db": 4096,
+          "bench.db-shm": 32768
+        },
+        "recording": {
+          "bench.db-wal": 1219552,
+          "bench.db": 4096,
+          "bench.db-shm": 32768
+        }
+      }
+    },
+    {
+      "journal_mode": "WAL",
+      "synchronous": "FULL",
+      "native_per_tf": 600,
+      "recent": 3000,
+      "times": {
+        "baseline_result_update_commit": {
+          "n": 30,
+          "p50_ms": 0.108598,
+          "p95_ms": 0.133205
+        },
+        "recording": {
+          "n": 30,
+          "p50_ms": 93.902195,
+          "p95_ms": 101.849171
+        },
+        "recording_phase_p50_ms": {
+          "capture_ms": 34.239765,
+          "detach_ms": 4.016515,
+          "envelope_ms": 10.990854,
+          "persist_commit_ms": 43.672609
+        },
+        "assessment_json_bytes": 585304,
+        "retained_rows": 30
+      },
+      "files_before_close_bytes": {
+        "baseline_result_update_commit": {
+          "bench.db-wal": 156592,
+          "bench.db": 4096,
+          "bench.db-shm": 32768
+        },
+        "recording": {
+          "bench.db-wal": 4284832,
+          "bench.db": 16453632,
+          "bench.db-shm": 32768
+        }
+      }
+    }
+  ]
+}
