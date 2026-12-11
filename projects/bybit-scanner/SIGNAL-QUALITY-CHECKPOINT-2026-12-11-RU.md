@@ -1,4 +1,6 @@
-# Аудит качества сигналов — активный checkpoint 2026-12-11
+# Аудит качества сигналов — checkpoint 2026-12-11
+
+**Этап завершён. Итог опубликован commit `d5bebf13cd33d31247caa051ddd226d3df1adc51`. Читать SIGNAL-QUALITY-HANDOFF-2026-12-11-RU.md; текст ниже — ранняя историческая контрольная точка, не актуальный список незавершённого. Свежий full suite 474/1 failure; причина stale test fixture разобрана, production не менялся.**
 
 Новый этап: только анализ/план проверок, **без изменения кода scanner**, main/merge/deploy/live/настроек. Рабочая ветка `tasklet/event-semantics-latency-2026-12-11`. Исходный HEAD `e72022be7d12af2b5ba964467f1961ef21208027`; дерево 395 entries, без truncation. GitHub — основной handoff. Секреты/прокси не используются и не сохраняются.
 
