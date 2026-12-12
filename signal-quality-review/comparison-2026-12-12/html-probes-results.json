@@ -1,0 +1,131 @@
+{
+  "baseline_commit": "36490e0ca904cd28798080a1f08597e1d8bd4eee",
+  "html_sha256": "fe8b480ce733fb47ea1885b3545faa00a469adea82e369b681ed306b31ad9bb8",
+  "runtime": "v26.12.1",
+  "scope": "standalone HTML only; synthetic offline checks, NOT trading validation",
+  "checks": [
+    {
+      "name": "causal closed-bar prefixes seed 1",
+      "pass": true
+    },
+    {
+      "name": "LONG SHORT reflection seed 1",
+      "pass": true
+    },
+    {
+      "name": "causal closed-bar prefixes seed 2",
+      "pass": true
+    },
+    {
+      "name": "LONG SHORT reflection seed 2",
+      "pass": true
+    },
+    {
+      "name": "causal closed-bar prefixes seed 3",
+      "pass": true
+    },
+    {
+      "name": "LONG SHORT reflection seed 3",
+      "pass": true
+    },
+    {
+      "name": "causal closed-bar prefixes seed 4",
+      "pass": true
+    },
+    {
+      "name": "LONG SHORT reflection seed 4",
+      "pass": true
+    },
+    {
+      "name": "causal closed-bar prefixes seed 5",
+      "pass": true
+    },
+    {
+      "name": "LONG SHORT reflection seed 5",
+      "pass": true
+    },
+    {
+      "name": "causal closed-bar prefixes seed 6",
+      "pass": true
+    },
+    {
+      "name": "LONG SHORT reflection seed 6",
+      "pass": true
+    },
+    {
+      "name": "causal closed-bar prefixes seed 7",
+      "pass": true
+    },
+    {
+      "name": "LONG SHORT reflection seed 7",
+      "pass": true
+    },
+    {
+      "name": "causal closed-bar prefixes seed 8",
+      "pass": true
+    },
+    {
+      "name": "LONG SHORT reflection seed 8",
+      "pass": true
+    },
+    {
+      "name": "retest separate confirmation, side 1",
+      "pass": true
+    },
+    {
+      "name": "point2 invalidation wins over reclaim, side 1",
+      "pass": true
+    },
+    {
+      "name": "missing candle fails closed, side 1",
+      "pass": true
+    },
+    {
+      "name": "retest separate confirmation, side -1",
+      "pass": true
+    },
+    {
+      "name": "point2 invalidation wins over reclaim, side -1",
+      "pass": true
+    },
+    {
+      "name": "missing candle fails closed, side -1",
+      "pass": true
+    },
+    {
+      "name": "D1 current HTML reproduces incomplete-window false pass",
+      "pass": true
+    }
+  ],
+  "summary": {
+    "groups": 23,
+    "passed": 23,
+    "prefix_comparisons": 152,
+    "synthetic_signals": 17,
+    "mirrored_signals": 17
+  },
+  "D1": {
+    "true_count": 121,
+    "true_delta": -0.2396694214876033,
+    "returned": {
+      "cutoff": 1000000,
+      "windowSec": 120,
+      "buyUSDT": 46,
+      "sellUSDT": 0,
+      "totalUSDT": 46,
+      "count": 46,
+      "deltaRatio": 1,
+      "quote": {
+        "t": 1000000,
+        "bid": 1,
+        "ask": 1.0001,
+        "spreadPct": 0.00999950002499765
+      },
+      "available": true,
+      "flowOK": true,
+      "spreadOK": true,
+      "pass": true,
+      "reason": "условия потока выполнены"
+    }
+  }
+}
