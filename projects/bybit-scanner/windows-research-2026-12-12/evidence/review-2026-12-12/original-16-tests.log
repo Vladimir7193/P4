@@ -1,0 +1,22 @@
+test_bootstrap4500_closed_pages_and_no_lookahead (test_live.Tests.test_bootstrap4500_closed_pages_and_no_lookahead) ... ok
+test_bootstrap_missing_history_blocked (test_live.Tests.test_bootstrap_missing_history_blocked) ... ok
+test_endpoint_whitelist (test_live.Tests.test_endpoint_whitelist) ... ok
+test_future_or_open_minute_not_materialized (test_live.Tests.test_future_or_open_minute_not_materialized) ... ok
+test_invalid_trade_fails_closed_to_transport_caller (test_live.Tests.test_invalid_trade_fails_closed_to_transport_caller) ... ok
+test_ledger_rotation_manifest (test_live.Tests.test_ledger_rotation_manifest) ... ok
+test_live_clock_is_not_virtual (test_live.Tests.test_live_clock_is_not_virtual) ... ok
+test_native_internal_reset_also_invalidates_quote (test_live.Tests.test_native_internal_reset_also_invalidates_quote) ... ok
+test_positive_bridge_quote_rr_can_reject_without_changing_signal (test_live.Tests.test_positive_bridge_quote_rr_can_reject_without_changing_signal) ... Executing <Task pending name='Task-42' coro=<Tests.test_positive_bridge_quote_rr_can_reject_without_changing_signal() running at /tmp/p4/windows/tests/test_live.py:117> wait_for=<Future pending cb=[Task.task_wakeup()] created at /usr/local/lib/python3.15/asyncio/base_events.py:463> cb=[_run_until_complete_cb() at /usr/local/lib/python3.15/asyncio/base_events.py:183] created at /usr/local/lib/python3.15/asyncio/runners.py:110> took 0.101 seconds
+ok
+test_positive_live_bridge_to_native_finalizer_worker_shadow (test_live.Tests.test_positive_live_bridge_to_native_finalizer_worker_shadow) ... ok
+test_pre_ack_data_not_ingested (test_live.Tests.test_pre_ack_data_not_ingested) ... ok
+test_quote_snapshot_delta_regression_reset (test_live.Tests.test_quote_snapshot_delta_regression_reset) ... ok
+test_restart_disconnect_clears_ready_quote_and_fine_boundary (test_live.Tests.test_restart_disconnect_clears_ready_quote_and_fine_boundary) ... ok
+test_symbol_validation (test_live.Tests.test_symbol_validation) ... ok
+test_trade_dedup_and_topic_symbol_rejection (test_live.Tests.test_trade_dedup_and_topic_symbol_rejection) ... ok
+test_unsafe_native_start_and_notifier_forbidden (test_live.Tests.test_unsafe_native_start_and_notifier_forbidden) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 2.636s
+
+OK

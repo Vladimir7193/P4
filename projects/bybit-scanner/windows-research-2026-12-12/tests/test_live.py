@@ -6,11 +6,13 @@ import sys
 import tempfile
 import time
 import unittest
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock,patch
+from types import SimpleNamespace
+import aiohttp
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT/'core'),str(ROOT/'research')]
 from engine import Candle
-from live_bridge import Bridge,Ledger,LiveScanner,PublicClient,bootstrap,valid_symbol
+from live_bridge import Bridge,Ledger,LiveScanner,PublicClient,bootstrap,valid_symbol,warmup_progress
 from research_pipeline import deny_network
 from synthetic_market import complete_market
 
@@ -129,5 +131,105 @@ class Tests(unittest.IsolatedAsyncioTestCase):
         other.append('control',{'x':'a'*300});other.close()
         manifest=json.loads((self.root/'other'/'manifest.json').read_text())
         self.assertEqual(manifest['events'],1);self.assertEqual(len(manifest['files']),2)
+
+class SupervisorTests(unittest.IsolatedAsyncioTestCase):
+    asyncSetUp=Tests.asyncSetUp
+    asyncTearDown=Tests.asyncTearDown
+    clock=Tests.clock
+    def ws(self,ack=False):
+        queue=asyncio.Queue()
+        if ack:queue.put_nowait(SimpleNamespace(type=aiohttp.WSMsgType.TEXT,
+            data=json.dumps(dict(op='subscribe',req_id='p4-1',success=True))))
+        return SimpleNamespace(send_json=AsyncMock(),receive=queue.get)
+    async def test_silent_subscription_has_real_deadline(self):
+        self.b.active=False
+        with self.assertRaises(TimeoutError):
+            await asyncio.wait_for(self.b.consume(self.ws(),None,asyncio.Event(),ack_timeout=.02),.5)
+    async def test_wrong_ack_does_not_enable_or_extend_deadline(self):
+        self.b.active=False;ws=self.ws()
+        async def receive():
+            await asyncio.sleep(.001)
+            return SimpleNamespace(type=aiohttp.WSMsgType.TEXT,
+                data=json.dumps(dict(op='subscribe',req_id='wrong',success=True)))
+        ws.receive=receive
+        with self.assertRaises(TimeoutError):
+            await asyncio.wait_for(self.b.consume(ws,None,asyncio.Event(),ack_timeout=.02),.5)
+        self.assertFalse(self.b.active)
+    async def test_bootstrap_error_observed_without_next_payload(self):
+        self.b.active=False
+        with patch('live_bridge.bootstrap',new=AsyncMock(side_effect=ValueError('history_incomplete'))):
+            with self.assertRaises(ValueError):
+                await asyncio.wait_for(self.b.consume(self.ws(True),None,asyncio.Event()),.5)
+    async def test_stop_interrupts_silent_receive_and_cancels_bootstrap(self):
+        self.b.active=False;stop=asyncio.Event();started=asyncio.Event();cancelled=asyncio.Event()
+        async def bootstrap_wait(*args):
+            started.set()
+            try:await asyncio.Event().wait()
+            finally:cancelled.set()
+        with patch('live_bridge.bootstrap',new=bootstrap_wait):
+            task=asyncio.create_task(self.b.consume(self.ws(True),None,stop))
+            await asyncio.wait_for(started.wait(),.5);stop.set()
+            await asyncio.wait_for(task,.5)
+        self.assertTrue(cancelled.is_set())
+    async def test_bootstrap_success_does_not_end_stream(self):
+        self.b.active=False;stop=asyncio.Event()
+        with patch('live_bridge.bootstrap',new=AsyncMock()):
+            task=asyncio.create_task(self.b.consume(self.ws(True),None,stop))
+            await asyncio.sleep(.02);self.assertFalse(task.done());stop.set()
+            await asyncio.wait_for(task,.5)
+    async def test_bootstrap_deadline_even_with_continuous_ws_traffic(self):
+        self.b.active=False;ws=self.ws(True);first=ws.receive
+        count=0
+        async def receive():
+            nonlocal count
+            count+=1
+            if count==1:return await first()
+            await asyncio.sleep(.001)
+            return SimpleNamespace(type=aiohttp.WSMsgType.TEXT,data='{}')
+        ws.receive=receive
+        async def hung(*args):await asyncio.Event().wait()
+        with patch('live_bridge.bootstrap',new=hung),patch('live_bridge.BOOTSTRAP_TIMEOUT',.02):
+            with self.assertRaises(TimeoutError):
+                await asyncio.wait_for(self.b.consume(ws,None,asyncio.Event()),.5)
+        self.assertGreater(count,2)
+    async def test_ack_resets_reconnect_backoff_after_failure(self):
+        stop=asyncio.Event();delays=[];attempts=0
+        class Connection:
+            async def __aenter__(self):return object()
+            async def __aexit__(self,*args):pass
+        client=SimpleNamespace(proxy=None,session=SimpleNamespace(ws_connect=lambda *a,**k:Connection()))
+        async def consume(*args):
+            nonlocal attempts
+            attempts+=1
+            self.b.active=attempts==3
+            raise ValueError('control')
+        async def wait_for(awaitable,timeout):
+            awaitable.close();delays.append(timeout)
+            if len(delays)==3:stop.set()
+            raise asyncio.TimeoutError()
+        with patch.object(self.b,'consume',new=consume),patch('live_bridge.asyncio.wait_for',new=wait_for):
+            await self.b.run(client,stop)
+        self.assertEqual(delays,[2,4,2])
+    async def test_bootstrap_generation_change_cannot_mark_ready(self):
+        cutoff=self.s.now()-3000;last=int((cutoff-60000)//60000*60000)
+        candles=[Candle(last-i*60000,100,101,99,100,4) for i in range(5000)]
+        first=True
+        async def get(path,**params):
+            nonlocal first
+            if first:self.s.invalidate_streams(cause='clock_changed');first=False
+            return dict(result=dict(list=[[c.t,c.o,c.h,c.l,c.c,c.v] for c in candles if c.t<=params['end']][:1000]))
+        client=SimpleNamespace(s=self.s,ledger=self.ledger,get=get)
+        with self.assertRaisesRegex(ValueError,'generation_changed'):
+            await bootstrap(client,'BTCUSDT')
+        self.assertNotIn('BTCUSDT',self.s.ready)
+    async def test_status_excludes_old_fine_and_breaks_at_gap(self):
+        t=self.s.now()//15000*15000-15000;self.clock(t+18000)
+        self.s.seconds['BTCUSDT']=[Candle(t-i*15000,100,101,99,100,1) for i in range(4,-1,-1)]
+        self.s.allowed_from['BTCUSDT']=t-15000
+        self.assertEqual(warmup_progress(self.s,'BTCUSDT')['fine_bars_post_boundary'],2)
+        self.s.allowed_from['BTCUSDT']=0;del self.s.seconds['BTCUSDT'][-2]
+        self.assertEqual(warmup_progress(self.s,'BTCUSDT')['fine_bars_post_boundary'],1)
+        self.b.reset('stream_disconnect')
+        self.assertEqual(warmup_progress(self.s,'BTCUSDT')['fine_bars_post_boundary'],0)
 
 if __name__=='__main__':unittest.main()

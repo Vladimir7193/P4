@@ -17,6 +17,7 @@ from server import Scanner
 
 REST='https://api.bybit.com'
 STREAM='wss://stream.bybit.com/v5/public/linear'
+BOOTSTRAP_TIMEOUT=420 # 6 pages * (3 REST attempts * 20s + retry sleeps), with margin.
 ALLOWED=frozenset(('/v5/market/time','/v5/market/kline'))
 
 def canonical(x):return json.dumps(x,sort_keys=True,separators=(',',':'),allow_nan=False)
@@ -107,7 +108,8 @@ class PublicClient:
 
 async def bootstrap(client,symbol):
     """Fixed as-of closed cutoff, no open candles/lookahead. Merge live tail via put."""
-    s=client.s;cutoff=s.now()-3000;end=cutoff-60000;rows={}
+    s=client.s;generation=s.temporal_generation[symbol]
+    cutoff=s.now()-3000;end=cutoff-60000;rows={}
     for _ in range(6):
         data=await client.get('/v5/market/kline',category='linear',symbol=symbol,
                               interval='1',end=end,limit=1000)
@@ -128,6 +130,9 @@ async def bootstrap(client,symbol):
     if len(history)!=4500 or any(b.t-a.t!=60000 for a,b in zip(history,history[1:])):
         raise ValueError('history_incomplete')
     if not 0<=s.now()-(history[-1].t+60000)<=90000:raise ValueError('history_stale')
+    # An internal clock/finalizer reset during REST invalidates this bootstrap.
+    if generation!=s.temporal_generation[symbol] or not s.synchronized():
+        raise ValueError('bootstrap_generation_changed_or_clock_unknown')
     s.put(symbol,60,history);s.db.commit();s.ready.add(symbol);s.history_pending.pop(symbol,None)
     client.ledger.append('bootstrap_ready',dict(symbol=symbol,minutes=len(history),as_of_cutoff_ms=cutoff))
 
@@ -184,47 +189,85 @@ class Bridge:
                 self.s.observe_quote(bid,ask,receive_mono_ns=at)
             except (KeyError,ValueError,IndexError,TypeError):self.s.quote=None
         self.ledger.append('ingest_complete',dict(source_seq=row['seq']),transport=self.transport)
+    async def consume(self,ws,client,stop,*,ack_timeout=15,idle_timeout=30):
+        """Observe deadlines, stop and bootstrap independently of arriving data."""
+        req=f'p4-{self.transport}'
+        await ws.send_json(dict(op='subscribe',args=self.topics,req_id=req))
+        deadline=time.monotonic()+ack_timeout
+        warm=None;reader=None;stopper=asyncio.create_task(stop.wait())
+        try:
+            while not stop.is_set():
+                if not self.active and time.monotonic()>=deadline:
+                    raise TimeoutError('subscription_timeout')
+                if reader is None:reader=asyncio.create_task(ws.receive())
+                watched={reader,stopper}
+                if warm is not None:watched.add(warm)
+                timeout=idle_timeout if self.active else max(0,deadline-time.monotonic())
+                done,_=await asyncio.wait(watched,timeout=timeout,return_when=asyncio.FIRST_COMPLETED)
+                if stopper in done:return
+                if not done:raise TimeoutError('stream_idle' if self.active else 'subscription_timeout')
+                # Propagate bootstrap failure even when no market payload arrives.
+                if warm in done:
+                    warm.result();warm=None
+                if reader not in done:continue
+                msg=reader.result();reader=None
+                if msg.type!=aiohttp.WSMsgType.TEXT:
+                    if msg.type in (aiohttp.WSMsgType.ERROR,aiohttp.WSMsgType.CLOSED,aiohttp.WSMsgType.CLOSE):
+                        raise ConnectionError('stream_closed')
+                    continue
+                at=time.monotonic_ns();payload=json.loads(msg.data)
+                if not self.active:
+                    self.ledger.append('ws_before_ack',payload,transport=self.transport)
+                    if payload.get('op')=='subscribe' and payload.get('req_id')==req:
+                        if payload.get('success') is not True:raise RuntimeError('subscription_rejected')
+                        if time.monotonic()>deadline:raise TimeoutError('subscription_timeout')
+                        self.active=True
+                        self.s.invalidate_streams([self.symbol],cause='stream_connect')
+                        self.s.shards={0:dict(connected=True,last=time.monotonic(),symbols=[self.symbol])}
+                        warm=asyncio.create_task(asyncio.wait_for(
+                            bootstrap(client,self.symbol),timeout=BOOTSTRAP_TIMEOUT))
+                    continue
+                self.accept(payload,at)
+        finally:
+            pending=[t for t in (reader,warm,stopper) if t is not None]
+            for task in pending:
+                if not task.done():task.cancel()
+            await asyncio.gather(*pending,return_exceptions=True)
+
     async def run(self,client,stop):
         delay=2
         while not stop.is_set():
-            self.transport+=1;self.reset('stream_connect');warm=None
+            self.transport+=1;self.reset('stream_connect')
             try:
                 async with client.session.ws_connect(STREAM,proxy=client.proxy,heartbeat=20,
                     receive_timeout=30,max_msg_size=16*1024*1024,autoping=True) as ws:
-                    req=f'p4-{self.transport}'
-                    await ws.send_json(dict(op='subscribe',args=self.topics,req_id=req))
-                    deadline=time.monotonic()+15
-                    async for msg in ws:
-                        if stop.is_set():break
-                        if msg.type!=aiohttp.WSMsgType.TEXT:
-                            if msg.type in (aiohttp.WSMsgType.ERROR,aiohttp.WSMsgType.CLOSED):break
-                            continue
-                        at=time.monotonic_ns();p=json.loads(msg.data)
-                        if not self.active:
-                            self.ledger.append('ws_before_ack',p,transport=self.transport)
-                            if p.get('op')=='subscribe' and p.get('req_id')==req:
-                                if p.get('success') is not True:raise RuntimeError('subscription_rejected')
-                                self.active=True
-                                # Boundary starts AFTER acknowledgement, never pre-ACK trades.
-                                self.s.invalidate_streams([self.symbol],cause='stream_connect')
-                                self.s.shards={0:dict(connected=True,last=time.monotonic(),symbols=[self.symbol])}
-                                warm=asyncio.create_task(bootstrap(client,self.symbol))
-                                delay=2
-                            elif time.monotonic()>deadline:raise RuntimeError('subscription_timeout')
-                            continue
-                        self.accept(p,at)
-                        if warm and warm.done():warm.result()
+                    await self.consume(ws,client,stop)
+                    delay=2
             except asyncio.CancelledError:raise
             except Exception as exc:
                 self.ledger.append('transport_failure',dict(error_type=type(exc).__name__),transport=self.transport)
             finally:
-                if warm:
-                    if not warm.done():warm.cancel()
-                    await asyncio.gather(warm,return_exceptions=True)
+                # A successful ACK restores short reconnect backoff, even if the
+                # later stream/bootstrap fails rather than returning normally.
+                if self.active:delay=2
                 self.reset('stream_disconnect')
             try:await asyncio.wait_for(stop.wait(),delay)
             except asyncio.TimeoutError:pass
             delay=min(delay*2,60)
+
+def warmup_progress(s,symbol):
+    """Informational contiguous suffix, never a substitute for admission guards."""
+    boundary=s.allowed_from.get(symbol,s.now())
+    tail=[]
+    for candle in reversed(s.seconds.get(symbol,[])):
+        if candle.t<boundary:break
+        if candle.t+15000>s.now() or not s._valid_candle(candle):break
+        if tail and tail[-1].t-candle.t!=15000:break
+        tail.append(candle)
+        if len(tail)==240:break
+    return dict(fine_bars_post_boundary=len(tail),fine_boundary_ms=boundary,
+        fine_tail_last_close_ms=tail[0].t+15000 if tail else None,
+        fine_tail_current=bool(tail and 0<=s.now()-(tail[0].t+15000)<=18000))
 
 async def monitor(s,client,stop):
     last_clock=0
@@ -239,8 +282,9 @@ async def monitor(s,client,stop):
             minute_bars=len(s.minutes.get(s.symbols[0],[])),fine_bars=len(s.seconds.get(s.symbols[0],[])),
             ready=s.symbols[0] in s.ready,history_pending=s.symbols[0] in s.history_pending,
             signals=s.db.execute('SELECT count(*) FROM signals').fetchone()[0],runtime_errors=s.runtime_errors,
-            transport_connected=any(x['connected'] for x in s.shards.values()))
+            transport_connected=any(x['connected'] for x in s.shards.values()),
+            **warmup_progress(s,s.symbols[0]))
         temp=s.data_dir.parent/'status.tmp';temp.write_text(json.dumps(status,indent=2),encoding='utf-8')
         os.replace(temp,s.data_dir.parent/'status.json')
-        print(f"clock={status['clock_synced']} minutes={status['minute_bars']}/4500 fine={min(status['fine_bars'],240)}/240 signals={status['signals']}",flush=True)
+        print(f"clock={status['clock_synced']} minutes={status['minute_bars']}/4500 fine={status['fine_bars_post_boundary']}/240 signals={status['signals']}",flush=True)
         await asyncio.sleep(10)

@@ -1,0 +1,30 @@
+{
+  "base_commit": "b0fa00c75a481b6c21d34ff342f2ee88f536c501",
+  "core_changed": false,
+  "files": {
+    "research/live_bridge.py": {
+      "bytes": 16531,
+      "sha256": "05408a07c5e2c7c926f69aea523fe634500670919c953d0148a09a160c7f9a8e"
+    },
+    "tests/test_live.py": {
+      "bytes": 14630,
+      "sha256": "f4c7173e50d46ee129cab349409fe86a8a5b7da62e7c4a3cd532c67d573611e9"
+    },
+    "REVIEW-CHECKPOINT-RU.md": {
+      "bytes": 9470,
+      "sha256": "7bffaafb88dec1ac42b869503aaf4c727438a6f602c9c4ebfa448bedb82d53c3"
+    },
+    "evidence/review-2026-12-12/bridge-25-tests.log": {
+      "bytes": 3548,
+      "sha256": "46f5f17dbe163f899bee27dc215cf55868e86156854a2b9ea645a0bb65f83c54"
+    },
+    "evidence/review-2026-12-12/candidate-535-tests.log": {
+      "bytes": 79736,
+      "sha256": "bda113e65705db3b0056d519e8cc4d1607d40103a2fc25923150922b92adc01d"
+    },
+    "evidence/review-2026-12-12/original-16-tests.log": {
+      "bytes": 2336,
+      "sha256": "e8689cdea16cf094f806f684c1dde7e07fbde72fb162ff258c853820e806734a"
+    }
+  }
+}
