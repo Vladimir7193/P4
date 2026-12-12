@@ -1,0 +1,19 @@
+test_after_T_revision_is_allowed_when_usable_by_D (test_temporal_slice.TemporalSliceTests.test_after_T_revision_is_allowed_when_usable_by_D) ... ok
+test_clock_regression_rejected (test_temporal_slice.TemporalSliceTests.test_clock_regression_rejected) ... ok
+test_close_boundary_cuts_future_minute (test_temporal_slice.TemporalSliceTests.test_close_boundary_cuts_future_minute) ... ok
+test_corrected_revision_not_usable_at_past_D (test_temporal_slice.TemporalSliceTests.test_corrected_revision_not_usable_at_past_D) ... ok
+test_duplicate_input_rejected (test_temporal_slice.TemporalSliceTests.test_duplicate_input_rejected) ... ok
+test_eviction_is_unknown (test_temporal_slice.TemporalSliceTests.test_eviction_is_unknown) ... ok
+test_identical_frozen_inputs_reproduce (test_temporal_slice.TemporalSliceTests.test_identical_frozen_inputs_reproduce) ... ok
+test_invalid_clocks_rejected (test_temporal_slice.TemporalSliceTests.test_invalid_clocks_rejected) ... ok
+test_missing_exact_trigger_rejected (test_temporal_slice.TemporalSliceTests.test_missing_exact_trigger_rejected) ... ok
+test_old_snapshot_is_unknown_after_correction (test_temporal_slice.TemporalSliceTests.test_old_snapshot_is_unknown_after_correction) ... ok
+test_same_revision_keeps_actual_first_observation (test_temporal_slice.TemporalSliceTests.test_same_revision_keeps_actual_first_observation) ... ok
+test_unknown_future_row_is_excluded_not_required (test_temporal_slice.TemporalSliceTests.test_unknown_future_row_is_excluded_not_required) ... ok
+test_unknown_history_fails_closed (test_temporal_slice.TemporalSliceTests.test_unknown_history_fails_closed) ... ok
+test_wrong_symbol_does_not_reuse_provenance (test_temporal_slice.TemporalSliceTests.test_wrong_symbol_does_not_reuse_provenance) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.001s
+
+OK
