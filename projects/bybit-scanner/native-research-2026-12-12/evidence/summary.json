@@ -1,0 +1,124 @@
+{
+  "scope": "SYNTHETIC_NATIVE_CORE_CONFORMANCE_NOT_MARKET",
+  "python": "3.15.1",
+  "aiohttp": "3.14.5",
+  "timings": "local execution incl fsync instrumentation overhead; no live SLA",
+  "source_sha256": {
+    "shadow_economics.py": "43d7fd5255d555feac7a90f3735b86db0e44d85adaa1749e6284794234d80261",
+    "run_synthetic_control.py": "3d473bbe5904bef6fe36a8c406917aa860874fe93d50640504181cedb56407c9",
+    "research_pipeline.py": "c27859953636cc1f19d331d44f4a43638177abdac7081985a8ae89fe218b0eff",
+    "test_research.py": "51f7f7edf0d27526def030c30c38fad847c95edf26c18138ef3c51a3dd06e3bc"
+  },
+  "controls": [
+    {
+      "control": "test_positive_real_detector_worker_and_paired_rr",
+      "rows": 11,
+      "pairs": [
+        {
+          "baseline_eligible": true,
+          "economics": [
+            {
+              "fee_bps": 0,
+              "result": {
+                "adverse_slippage_bps_each_leg": 0,
+                "entry_fee_bps": 0,
+                "exit_fee_bps": 0,
+                "fill": 96.81003372448978,
+                "min_rr": 1.5,
+                "net_reward": 2.28996627551021,
+                "net_risk": 12.976475561224476,
+                "net_rr": 0.17647058823529477,
+                "reason": "min_rr",
+                "side": "ask",
+                "state": "rejected",
+                "stop_exit": 83.83355816326531,
+                "target_exit": 99.1
+              },
+              "slippage_bps": 0
+            },
+            {
+              "fee_bps": 5,
+              "result": {
+                "adverse_slippage_bps_each_leg": 2,
+                "entry_fee_bps": 5,
+                "exit_fee_bps": 5,
+                "fill": 96.82939573123468,
+                "min_rr": 1.5,
+                "net_reward": 2.152829480899698,
+                "net_risk": 13.102927373193463,
+                "net_rr": 0.1643014129273165,
+                "reason": "min_rr",
+                "side": "ask",
+                "state": "rejected",
+                "stop_exit": 83.81679145163265,
+                "target_exit": 99.08018
+              },
+              "slippage_bps": 2
+            }
+          ],
+          "admission_to_worker_ms": 0.44606,
+          "detector_elapsed_ms": 7.595904,
+          "worker_to_shadow_ms": 101.495755,
+          "mtf_ms": null,
+          "notification_ms": null
+        }
+      ],
+      "audit_sha256": "8b8959f5e9690f41f808ec445827693c04acea052c65ce9820f4888effe66122"
+    },
+    {
+      "control": "test_positive_native_trade_finalizer_to_worker",
+      "rows": 9,
+      "pairs": [
+        {
+          "baseline_eligible": true,
+          "economics": [
+            {
+              "fee_bps": 0,
+              "result": {
+                "adverse_slippage_bps_each_leg": 0,
+                "entry_fee_bps": 0,
+                "exit_fee_bps": 0,
+                "fill": 84.2801,
+                "min_rr": 1.5,
+                "net_reward": 14.81989999999999,
+                "net_risk": 0.4465418367346956,
+                "net_rr": 33.18815569078458,
+                "reason": "meets_min_rr",
+                "side": "ask",
+                "state": "pass",
+                "stop_exit": 83.83355816326531,
+                "target_exit": 99.1
+              },
+              "slippage_bps": 0
+            },
+            {
+              "fee_bps": 5,
+              "result": {
+                "adverse_slippage_bps_each_leg": 2,
+                "entry_fee_bps": 5,
+                "exit_fee_bps": 5,
+                "fill": 84.29695602,
+                "min_rr": 1.5,
+                "net_reward": 14.691535411990003,
+                "net_risk": 0.564221442103159,
+                "net_rr": 26.03859817384233,
+                "reason": "meets_min_rr",
+                "side": "ask",
+                "state": "pass",
+                "stop_exit": 83.81679145163265,
+                "target_exit": 99.08018
+              },
+              "slippage_bps": 2
+            }
+          ],
+          "admission_to_worker_ms": 0.255899,
+          "detector_elapsed_ms": 7.954286,
+          "worker_to_shadow_ms": 94.219843,
+          "mtf_ms": null,
+          "notification_ms": null
+        }
+      ],
+      "audit_sha256": "1cefb9a5452fbf33f8389d530d0a52bb78818de78b014038c3f51dddbb84a97f"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+test_duplicate_unordered_and_lookahead_cannot_bypass_context (test_research.NativeResearch.test_duplicate_unordered_and_lookahead_cannot_bypass_context) ... ok
+test_insufficient_history_unknown_not_negative (test_research.NativeResearch.test_insufficient_history_unknown_not_negative) ... ok
+test_minute_gap_and_fine_gap_block (test_research.NativeResearch.test_minute_gap_and_fine_gap_block) ... ok
+test_missing_quote_on_positive (test_research.NativeResearch.test_missing_quote_on_positive) ... ok
+test_native_freshness_guard_preserved (test_research.NativeResearch.test_native_freshness_guard_preserved) ... ok
+test_new_directory_only (test_research.NativeResearch.test_new_directory_only) ... ok
+test_positive_native_trade_finalizer_to_worker (test_research.NativeResearch.test_positive_native_trade_finalizer_to_worker) ... ok
+test_positive_real_detector_worker_and_paired_rr (test_research.NativeResearch.test_positive_real_detector_worker_and_paired_rr) ... ok
+test_quote_validation (test_research.NativeResearch.test_quote_validation) ... ok
+test_reset_requires_full_new_fine_tail_and_clears_quote (test_research.NativeResearch.test_reset_requires_full_new_fine_tail_and_clears_quote) ... ok
+test_stale_or_missing_quote_is_unknown_on_positive (test_research.NativeResearch.test_stale_or_missing_quote_is_unknown_on_positive) ... ok
+test_superseded_ticket_identity_and_prefix_are_separate (test_research.NativeResearch.test_superseded_ticket_identity_and_prefix_are_separate) ... ok
+test_unsafe_paths_explicitly_forbidden (test_research.NativeResearch.test_unsafe_paths_explicitly_forbidden) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 2.439s
+
+OK
