@@ -87,5 +87,12 @@
     "test_p3_measurements.py": "d94e35b14ad2ba7bb5a6959efb3e566c49c471a4c02cb875dde1a35792a389a6",
     "mtf_snapshot.py": "b56c14f5cfd5575748a482015c10771542939544c5cda4a0536e3d0695ded0e6",
     "wave_context.py": "6997f97b6ce8168069d977be91488306116247a3dfba675c661887f806316c9e"
-  }
+  },
+  "final_full_integration": {
+    "run": 524,
+    "failures": 19,
+    "errors": 18,
+    "accepted": false
+  },
+  "latest_source_commit": "a6dff37dce05d5b2d66859e19ead4246fb673bea"
 }
