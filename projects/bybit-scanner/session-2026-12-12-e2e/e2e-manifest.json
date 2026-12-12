@@ -1,0 +1,19 @@
+{
+  "input_commit": "5254e35a3bef93fccbf6904606db7ee6ad95ffb0",
+  "stage": "first actual Scanner boundary matrix, controls pending",
+  "files": {
+    "e2e_boundary.py": "6578c91825455ec048d2e0f4a4d0457c9cc0474c88954ae7c0112ad3c5117b83",
+    "e2e-result.json": "1835ba6130fb50396cabd519a586aa3b780c873ad8d13d53be236ea7b79922a9",
+    "E2E-CHECKPOINT-RU.md": "c097ee64af8df0e649ef014e058f923ff23f4fb1e4603bcc2b6301ffbc66f3c2"
+  },
+  "checks": [
+    "10 scenario matrix exit0 after installing aiohttp/yarl",
+    "actual runtime_errors=0 each case",
+    "repeat schedule: persisted count unchanged, local sends <=1"
+  ],
+  "not_run": [
+    "full regression suite",
+    "live network",
+    "profitability backtest"
+  ]
+}

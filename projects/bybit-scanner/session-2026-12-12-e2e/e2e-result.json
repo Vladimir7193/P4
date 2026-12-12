@@ -1,0 +1,718 @@
+{
+  "schema": "actual-scanner-boundary-v1",
+  "input_commit": "5254e35a3bef93fccbf6904606db7ee6ad95ffb0",
+  "source_hashes": {
+    "stale_delivery.py": "4315d6f46973b9cdc3c15779820dfd29cef8009c0530285debf72efd3f819299",
+    "test_stale_delivery.py": "31c0fd5fd220a3e034965f267caebdd3e9a9659ca65c2c4bebea9ba48b37432d",
+    "manual_timeframes.py": "ad60d82131b87ae3ab7b2162c25e9c486160e5f3dc50ac58d36ed0934484d04f",
+    "engine.py": "f55f4fcfb4c8eb8f2cdc904460afb2341dca08a9353345cec3571614f7601f6e",
+    "server.py": "d8065b7da71e25febd67481d35add43879e4c3a6799f26c619a2c47739592041",
+    "scan_observation.py": "1d172f7a7f125d656651049ad45984233a243317c6410e8623ae1de6074d0130",
+    "test_reliability_delivery.py": "473bfa656e3da33ffb8252cfece9898011f05f74cc52e49b1f16608137d7ac9c",
+    "event_contract.py": "be68562389419134282df945d838a45e95546cc2e786ec1a5ff21e1d986faa51",
+    "mtf_snapshot.py": "b56c14f5cfd5575748a482015c10771542939544c5cda4a0536e3d0695ded0e6"
+  },
+  "trigger_close": 45345000,
+  "boundary": 45360000,
+  "reference_stop": 83.83955816326531,
+  "reference_rr": 33.64802969189115,
+  "cases": [
+    {
+      "offset_ms": 0,
+      "order": "minute_first",
+      "now": 45360000,
+      "latest_seconds_close": 45345000,
+      "pending": false,
+      "signals": [
+        {
+          "trigger_close": 45345000,
+          "setup_max_close": 45360000,
+          "ahead_ms": 15000,
+          "stop": 83.84313367346938,
+          "rr": 33.923420277532585,
+          "setup_id": "long:43680000",
+          "delivery": "sent"
+        }
+      ],
+      "count_before_repeat": 1,
+      "count_after_repeat": 1,
+      "local_receiver_count": 1,
+      "attempts": [
+        [
+          "sent"
+        ]
+      ],
+      "trace": [
+        {
+          "action": "schedule",
+          "at": 45318000
+        },
+        {
+          "action": "schedule",
+          "at": 45333000
+        },
+        {
+          "action": "schedule",
+          "at": 45348000
+        },
+        {
+          "action": "start",
+          "at": 45360000
+        },
+        {
+          "action": "computed",
+          "at": 45360000
+        },
+        {
+          "action": "accepted_current",
+          "at": 45360000
+        },
+        {
+          "action": "schedule",
+          "at": 45360000
+        },
+        {
+          "action": "start",
+          "at": 45360000
+        },
+        {
+          "action": "computed",
+          "at": 45360000
+        },
+        {
+          "action": "accepted_current",
+          "at": 45360000
+        },
+        {
+          "action": "actionability",
+          "at": 45360000
+        }
+      ],
+      "runtime_errors": 0,
+      "reason": "Пробой подтверждён закрытием 15с"
+    },
+    {
+      "offset_ms": 1,
+      "order": "minute_first",
+      "now": 45360001,
+      "latest_seconds_close": 45345000,
+      "pending": false,
+      "signals": [
+        {
+          "trigger_close": 45345000,
+          "setup_max_close": 45360000,
+          "ahead_ms": 15000,
+          "stop": 83.84313367346938,
+          "rr": 33.923420277532585,
+          "setup_id": "long:43680000",
+          "delivery": "sent"
+        }
+      ],
+      "count_before_repeat": 1,
+      "count_after_repeat": 1,
+      "local_receiver_count": 1,
+      "attempts": [
+        [
+          "sent"
+        ]
+      ],
+      "trace": [
+        {
+          "action": "schedule",
+          "at": 45318000
+        },
+        {
+          "action": "schedule",
+          "at": 45333000
+        },
+        {
+          "action": "schedule",
+          "at": 45348000
+        },
+        {
+          "action": "start",
+          "at": 45360001
+        },
+        {
+          "action": "computed",
+          "at": 45360001
+        },
+        {
+          "action": "accepted_current",
+          "at": 45360001
+        },
+        {
+          "action": "schedule",
+          "at": 45360001
+        },
+        {
+          "action": "start",
+          "at": 45360001
+        },
+        {
+          "action": "computed",
+          "at": 45360001
+        },
+        {
+          "action": "accepted_current",
+          "at": 45360001
+        },
+        {
+          "action": "actionability",
+          "at": 45360001
+        }
+      ],
+      "runtime_errors": 0,
+      "reason": "Пробой подтверждён закрытием 15с"
+    },
+    {
+      "offset_ms": 2999,
+      "order": "minute_first",
+      "now": 45362999,
+      "latest_seconds_close": 45345000,
+      "pending": false,
+      "signals": [
+        {
+          "trigger_close": 45345000,
+          "setup_max_close": 45360000,
+          "ahead_ms": 15000,
+          "stop": 83.84313367346938,
+          "rr": 33.923420277532585,
+          "setup_id": "long:43680000",
+          "delivery": "sent"
+        }
+      ],
+      "count_before_repeat": 1,
+      "count_after_repeat": 1,
+      "local_receiver_count": 1,
+      "attempts": [
+        [
+          "sent"
+        ]
+      ],
+      "trace": [
+        {
+          "action": "schedule",
+          "at": 45318000
+        },
+        {
+          "action": "schedule",
+          "at": 45333000
+        },
+        {
+          "action": "schedule",
+          "at": 45348000
+        },
+        {
+          "action": "start",
+          "at": 45362999
+        },
+        {
+          "action": "computed",
+          "at": 45362999
+        },
+        {
+          "action": "accepted_current",
+          "at": 45362999
+        },
+        {
+          "action": "schedule",
+          "at": 45362999
+        },
+        {
+          "action": "start",
+          "at": 45362999
+        },
+        {
+          "action": "computed",
+          "at": 45362999
+        },
+        {
+          "action": "accepted_current",
+          "at": 45362999
+        },
+        {
+          "action": "actionability",
+          "at": 45362999
+        }
+      ],
+      "runtime_errors": 0,
+      "reason": "Пробой подтверждён закрытием 15с"
+    },
+    {
+      "offset_ms": 3000,
+      "order": "minute_first",
+      "now": 45363000,
+      "latest_seconds_close": 45360000,
+      "pending": false,
+      "signals": [],
+      "count_before_repeat": 0,
+      "count_after_repeat": 0,
+      "local_receiver_count": 0,
+      "attempts": [],
+      "trace": [
+        {
+          "action": "schedule",
+          "at": 45318000
+        },
+        {
+          "action": "schedule",
+          "at": 45333000
+        },
+        {
+          "action": "schedule",
+          "at": 45348000
+        },
+        {
+          "action": "schedule",
+          "at": 45363000
+        },
+        {
+          "action": "start",
+          "at": 45363000
+        },
+        {
+          "action": "computed",
+          "at": 45363000
+        },
+        {
+          "action": "accepted_current",
+          "at": 45363000
+        },
+        {
+          "action": "schedule",
+          "at": 45363000
+        },
+        {
+          "action": "start",
+          "at": 45363000
+        },
+        {
+          "action": "computed",
+          "at": 45363000
+        },
+        {
+          "action": "accepted_current",
+          "at": 45363000
+        }
+      ],
+      "runtime_errors": 0,
+      "reason": "Ожидание закрытого пробоя наклонной 15с"
+    },
+    {
+      "offset_ms": 3001,
+      "order": "minute_first",
+      "now": 45363001,
+      "latest_seconds_close": 45360000,
+      "pending": false,
+      "signals": [],
+      "count_before_repeat": 0,
+      "count_after_repeat": 0,
+      "local_receiver_count": 0,
+      "attempts": [],
+      "trace": [
+        {
+          "action": "schedule",
+          "at": 45318000
+        },
+        {
+          "action": "schedule",
+          "at": 45333000
+        },
+        {
+          "action": "schedule",
+          "at": 45348000
+        },
+        {
+          "action": "schedule",
+          "at": 45363001
+        },
+        {
+          "action": "start",
+          "at": 45363001
+        },
+        {
+          "action": "computed",
+          "at": 45363001
+        },
+        {
+          "action": "accepted_current",
+          "at": 45363001
+        },
+        {
+          "action": "schedule",
+          "at": 45363001
+        },
+        {
+          "action": "start",
+          "at": 45363001
+        },
+        {
+          "action": "computed",
+          "at": 45363001
+        },
+        {
+          "action": "accepted_current",
+          "at": 45363001
+        }
+      ],
+      "runtime_errors": 0,
+      "reason": "Ожидание закрытого пробоя наклонной 15с"
+    },
+    {
+      "offset_ms": 0,
+      "order": "seconds_first",
+      "now": 45360000,
+      "latest_seconds_close": 45345000,
+      "pending": false,
+      "signals": [
+        {
+          "trigger_close": 45345000,
+          "setup_max_close": 45360000,
+          "ahead_ms": 15000,
+          "stop": 83.84313367346938,
+          "rr": 33.923420277532585,
+          "setup_id": "long:43680000",
+          "delivery": "sent"
+        }
+      ],
+      "count_before_repeat": 1,
+      "count_after_repeat": 1,
+      "local_receiver_count": 1,
+      "attempts": [
+        [
+          "sent"
+        ]
+      ],
+      "trace": [
+        {
+          "action": "schedule",
+          "at": 45318000
+        },
+        {
+          "action": "schedule",
+          "at": 45333000
+        },
+        {
+          "action": "schedule",
+          "at": 45348000
+        },
+        {
+          "action": "start",
+          "at": 45360000
+        },
+        {
+          "action": "computed",
+          "at": 45360000
+        },
+        {
+          "action": "accepted_current",
+          "at": 45360000
+        },
+        {
+          "action": "schedule",
+          "at": 45360000
+        },
+        {
+          "action": "start",
+          "at": 45360000
+        },
+        {
+          "action": "computed",
+          "at": 45360000
+        },
+        {
+          "action": "accepted_current",
+          "at": 45360000
+        },
+        {
+          "action": "actionability",
+          "at": 45360000
+        }
+      ],
+      "runtime_errors": 0,
+      "reason": "Пробой подтверждён закрытием 15с"
+    },
+    {
+      "offset_ms": 1,
+      "order": "seconds_first",
+      "now": 45360001,
+      "latest_seconds_close": 45345000,
+      "pending": false,
+      "signals": [
+        {
+          "trigger_close": 45345000,
+          "setup_max_close": 45360000,
+          "ahead_ms": 15000,
+          "stop": 83.84313367346938,
+          "rr": 33.923420277532585,
+          "setup_id": "long:43680000",
+          "delivery": "sent"
+        }
+      ],
+      "count_before_repeat": 1,
+      "count_after_repeat": 1,
+      "local_receiver_count": 1,
+      "attempts": [
+        [
+          "sent"
+        ]
+      ],
+      "trace": [
+        {
+          "action": "schedule",
+          "at": 45318000
+        },
+        {
+          "action": "schedule",
+          "at": 45333000
+        },
+        {
+          "action": "schedule",
+          "at": 45348000
+        },
+        {
+          "action": "start",
+          "at": 45360001
+        },
+        {
+          "action": "computed",
+          "at": 45360001
+        },
+        {
+          "action": "accepted_current",
+          "at": 45360001
+        },
+        {
+          "action": "schedule",
+          "at": 45360001
+        },
+        {
+          "action": "start",
+          "at": 45360001
+        },
+        {
+          "action": "computed",
+          "at": 45360001
+        },
+        {
+          "action": "accepted_current",
+          "at": 45360001
+        },
+        {
+          "action": "actionability",
+          "at": 45360001
+        }
+      ],
+      "runtime_errors": 0,
+      "reason": "Пробой подтверждён закрытием 15с"
+    },
+    {
+      "offset_ms": 2999,
+      "order": "seconds_first",
+      "now": 45362999,
+      "latest_seconds_close": 45345000,
+      "pending": false,
+      "signals": [
+        {
+          "trigger_close": 45345000,
+          "setup_max_close": 45360000,
+          "ahead_ms": 15000,
+          "stop": 83.84313367346938,
+          "rr": 33.923420277532585,
+          "setup_id": "long:43680000",
+          "delivery": "sent"
+        }
+      ],
+      "count_before_repeat": 1,
+      "count_after_repeat": 1,
+      "local_receiver_count": 1,
+      "attempts": [
+        [
+          "sent"
+        ]
+      ],
+      "trace": [
+        {
+          "action": "schedule",
+          "at": 45318000
+        },
+        {
+          "action": "schedule",
+          "at": 45333000
+        },
+        {
+          "action": "schedule",
+          "at": 45348000
+        },
+        {
+          "action": "start",
+          "at": 45362999
+        },
+        {
+          "action": "computed",
+          "at": 45362999
+        },
+        {
+          "action": "accepted_current",
+          "at": 45362999
+        },
+        {
+          "action": "schedule",
+          "at": 45362999
+        },
+        {
+          "action": "start",
+          "at": 45362999
+        },
+        {
+          "action": "computed",
+          "at": 45362999
+        },
+        {
+          "action": "accepted_current",
+          "at": 45362999
+        },
+        {
+          "action": "actionability",
+          "at": 45362999
+        }
+      ],
+      "runtime_errors": 0,
+      "reason": "Пробой подтверждён закрытием 15с"
+    },
+    {
+      "offset_ms": 3000,
+      "order": "seconds_first",
+      "now": 45363000,
+      "latest_seconds_close": 45360000,
+      "pending": false,
+      "signals": [],
+      "count_before_repeat": 0,
+      "count_after_repeat": 0,
+      "local_receiver_count": 0,
+      "attempts": [],
+      "trace": [
+        {
+          "action": "schedule",
+          "at": 45318000
+        },
+        {
+          "action": "schedule",
+          "at": 45333000
+        },
+        {
+          "action": "schedule",
+          "at": 45348000
+        },
+        {
+          "action": "schedule",
+          "at": 45363000
+        },
+        {
+          "action": "start",
+          "at": 45363000
+        },
+        {
+          "action": "computed",
+          "at": 45363000
+        },
+        {
+          "action": "accepted_current",
+          "at": 45363000
+        },
+        {
+          "action": "schedule",
+          "at": 45363000
+        },
+        {
+          "action": "start",
+          "at": 45363000
+        },
+        {
+          "action": "computed",
+          "at": 45363000
+        },
+        {
+          "action": "accepted_current",
+          "at": 45363000
+        }
+      ],
+      "runtime_errors": 0,
+      "reason": "Ожидание закрытого пробоя наклонной 15с"
+    },
+    {
+      "offset_ms": 3001,
+      "order": "seconds_first",
+      "now": 45363001,
+      "latest_seconds_close": 45360000,
+      "pending": false,
+      "signals": [],
+      "count_before_repeat": 0,
+      "count_after_repeat": 0,
+      "local_receiver_count": 0,
+      "attempts": [],
+      "trace": [
+        {
+          "action": "schedule",
+          "at": 45318000
+        },
+        {
+          "action": "schedule",
+          "at": 45333000
+        },
+        {
+          "action": "schedule",
+          "at": 45348000
+        },
+        {
+          "action": "schedule",
+          "at": 45363001
+        },
+        {
+          "action": "start",
+          "at": 45363001
+        },
+        {
+          "action": "computed",
+          "at": 45363001
+        },
+        {
+          "action": "accepted_current",
+          "at": 45363001
+        },
+        {
+          "action": "schedule",
+          "at": 45363001
+        },
+        {
+          "action": "start",
+          "at": 45363001
+        },
+        {
+          "action": "computed",
+          "at": 45363001
+        },
+        {
+          "action": "accepted_current",
+          "at": 45363001
+        }
+      ],
+      "runtime_errors": 0,
+      "reason": "Ожидание закрытого пробоя наклонной 15с"
+    }
+  ],
+  "substitutions": [
+    "Synthetic continuous market history seeded via actual put; final minute generated via trade from four OHLC prints/bar.",
+    "Server imported and Scanner constructed in clean temp dir; start/websocket/REST not started; external connect and DNS denied.",
+    "now controlled; synchronized uses real offset/last_sync guard; finalizer sleep driven by permits without changing body or 3s grace.",
+    "Actual scan_worker withheld to create backlog, then queue drained; actual SQLite/evaluate/freeze/notifier/stale guards.",
+    "Independent manual candidates disabled; optional MTF network enrichment replaced with no-op.",
+    "Only telegram transport replaced by local async receiver returning explicit LOCAL acknowledgement; sent is simulated local ACK, not Telegram delivery."
+  ],
+  "limits": [
+    "Deterministic synthetic reachability witness, not observed exchange occurrence/frequency or profitability.",
+    "Historical seed is not replayed trade-by-trade; only boundary minute is.",
+    "WebSocket parsing/subscription behavior and actual network/API ACK not tested."
+  ]
+}
