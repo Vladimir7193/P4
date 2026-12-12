@@ -1,0 +1,59 @@
+{
+  "input_commit": "7efd6bffc38c67f2346ee84985f675ede8d443e5",
+  "scope": "docs-only independent audit; no product changes/deploy/live",
+  "zip_sha256": "cc5ea2a5628a15d10ceedfb2a4aa2a703713484ad27f440de2d2dfcf2bc462ca",
+  "patch_sha256": "61ad653ad982b18da3f9bad570a5ed6fa5d7afc40be0ac280da715762f51bdcf",
+  "saved_transcript_sha256": "910b77a75ee540435100ea53a2e5e580b7589895522134ca7c5661b62e3f0280",
+  "environment": {
+    "python": "3.13.5",
+    "aiohttp": "3.14.5",
+    "yarl": "1.25.1",
+    "sqlite": "3.46.1",
+    "node": "26.12.1"
+  },
+  "results": {
+    "canonical_assets_equal": 78,
+    "full_suite": 501,
+    "focused_stale": 19,
+    "ack_fault_characterization": 6,
+    "contract_oracle": 15,
+    "e2e_cases": 15,
+    "e2e_saved_signals": 9,
+    "runtime_errors": 0,
+    "paired_profiles": [
+      "archive",
+      "overlay"
+    ]
+  },
+  "commands": [
+    "python projects/bybit-scanner/results/audit-2026-12-12/reproduce.py ZIP PROJECT_DIR NEW_SCRATCH_DIR",
+    "python run_offline_tests.py test_ack_fault_review.py  # separate scratch, copied characterization test",
+    "cd projects/bybit-scanner/session-2026-12-12-contract && python -B -m unittest -v",
+    "python -B projects/bybit-scanner/session-2026-12-12-e2e/e2e_boundary_controls.py --repo REPO --output OUTPUT",
+    "python -B projects/bybit-scanner/session-2026-12-12-paired/paired_offline.py --repo REPO --profile archive --output OUTPUT",
+    "python -B projects/bybit-scanner/session-2026-12-12-paired/paired_offline.py --repo REPO --profile overlay --output OUTPUT"
+  ],
+  "evidence_sha256": {
+    "dependencies.log": "362542426901d0a3aa73a3ec3083bf4c62eea00975d55f7f7ab6af34876b4c26",
+    "canonical-run.log": "fd8f68119a61d264b7657595b7e558c562b6eb0b8d3a8b99cc945316abf3cec2",
+    "patch-apply.log": "ea2aecc38ef349d20a961acd5ed36a6d7d394f30a3b55f3cf85fd95e4c40105b",
+    "patch-verification.json": "7a60679fe2a16a0a2eb1b24392ac7c3dd147c05b66cba4b5fb453d710ec4f372",
+    "focused.log": "08a8b30153c592db69368a4a8713ca27c2cd594e1e4f5b6c80a29c9293d2c81f",
+    "full-suite.log": "8b615f68533735648a5e6ad912098f184eb31abb379b283ef44ca5e3a90672ca",
+    "invariance.json": "8c83e9b3226e3072c40a9d34bc8a8f210c9311a88a861103184bce65f280ec05",
+    "initial-incomplete-assets.log": "b0d8c8f50068cefb81da950fdec419851121ff0b72e58bb8891f8602c9ecb125",
+    "ack-fault-tests.log": "d324b3be81a3a4de6f06745cd7772b86d0ff9e9bac01b3f552e1fbe0d9376134",
+    "ack-fault-results.json": "dd88ced3b6bf4a32de914a6d754fb89039d689d324f6fe5e185db79dac6ebbb1",
+    "contract-tests.log": "a7965063e3b68b7cbd9750ce8919cd3bafbbbef0d6fe2918af0661ab1c49cb1e",
+    "e2e-controls-result.json": "206a205ec5b6109e19d968e256406d2ca2e014bbd14d0be7b1c22c7c16c47f40",
+    "archive-paired-result.json": "b7621945ca23788352ca6a40541bcda1a5b1d5aa91f9e029afec377a2f33f627",
+    "overlay-paired-result.json": "7e4496e38d31e1abae109d848bcc7c18cedd960550482b745faba0c834dd5dd6"
+  },
+  "limitations": [
+    "No active user config/build verification",
+    "No live frequency, latency, market performance or AV fidelity claims",
+    "Python network guard is not OS sandbox",
+    "Initial incomplete .cjs scratch failure retained; canonical rerun passed",
+    "ACK tests characterize unrepaired failures"
+  ]
+}

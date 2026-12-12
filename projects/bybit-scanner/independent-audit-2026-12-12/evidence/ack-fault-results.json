@@ -1,0 +1,101 @@
+[
+  {
+    "case": "outcome_fault_before_restart",
+    "state": "sending",
+    "attempts": [
+      null
+    ],
+    "transport_calls": 1,
+    "api_acceptance": "accepted",
+    "acceptance_provenance": "durable_attempt_journal",
+    "pending": 1
+  },
+  {
+    "case": "outcome_fault_after_restart",
+    "state": "unknown",
+    "attempts": [
+      null
+    ],
+    "transport_calls": 1,
+    "api_acceptance": "accepted",
+    "acceptance_provenance": "durable_attempt_journal",
+    "pending": 1
+  },
+  {
+    "case": "final_state_fault_with_observation",
+    "state": "sending",
+    "attempts": [
+      "sent"
+    ],
+    "transport_calls": 1,
+    "api_acceptance": "accepted",
+    "acceptance_provenance": "durable_attempt_journal",
+    "pending": 1
+  },
+  {
+    "case": "durable_ack_without_optional_journal_before_restart",
+    "state": "sending",
+    "attempts": [
+      "sent"
+    ],
+    "transport_calls": 1,
+    "api_acceptance": "unknown",
+    "acceptance_provenance": "unknown",
+    "pending": 0
+  },
+  {
+    "case": "durable_ack_without_optional_journal_after_restart",
+    "state": "unknown",
+    "attempts": [
+      "sent"
+    ],
+    "transport_calls": 1,
+    "api_acceptance": "unknown",
+    "acceptance_provenance": "unknown",
+    "pending": 0
+  },
+  {
+    "case": "no_durable_ack_after_two_faults",
+    "state": "unknown",
+    "attempts": [
+      null
+    ],
+    "transport_calls": 1,
+    "api_acceptance": "unknown",
+    "acceptance_provenance": "unknown",
+    "pending": 0
+  },
+  {
+    "case": "cancel_during_mock_transport",
+    "state": "sending",
+    "attempts": [
+      null
+    ],
+    "transport_calls": 1,
+    "api_acceptance": "unknown",
+    "acceptance_provenance": "unknown",
+    "pending": 0
+  },
+  {
+    "case": "cancel_after_restart",
+    "state": "unknown",
+    "attempts": [
+      null
+    ],
+    "transport_calls": 1,
+    "api_acceptance": "unknown",
+    "acceptance_provenance": "unknown",
+    "pending": 0
+  },
+  {
+    "case": "clean_send_without_optional_journal",
+    "state": "sent",
+    "attempts": [
+      "sent"
+    ],
+    "transport_calls": 1,
+    "api_acceptance": "accepted",
+    "acceptance_provenance": "legacy_delivery_state",
+    "pending": 0
+  }
+]
