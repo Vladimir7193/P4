@@ -1,0 +1,273 @@
+{
+  "capture": {
+    "sourceStart": 6160,
+    "startedWall": 1797065995778,
+    "samples": [
+      {
+        "wall": 1797065996784,
+        "t": 6160.773122,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797065997784,
+        "t": 6161.772962,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797065998784,
+        "t": 6162.772942,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797065999784,
+        "t": 6163.772951,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066000784,
+        "t": 6164.771832,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066001784,
+        "t": 6165.772936,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066002784,
+        "t": 6166.772935,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066003784,
+        "t": 6167.772929,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066004784,
+        "t": 6168.773005,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066005784,
+        "t": 6169.772973,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066006784,
+        "t": 6170.772926,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066007784,
+        "t": 6171.77291,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066008784,
+        "t": 6172.772912,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066009784,
+        "t": 6173.772927,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066010784,
+        "t": 6174.773558,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066011784,
+        "t": 6175.773407,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066012784,
+        "t": 6176.773027,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066013784,
+        "t": 6177.773009,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066014784,
+        "t": 6178.772929,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066015784,
+        "t": 6179.770881,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066016784,
+        "t": 6180.77305,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066017784,
+        "t": 6181.772947,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066018784,
+        "t": 6182.773107,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066019784,
+        "t": 6183.772103,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066020784,
+        "t": 6184.773029,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066021784,
+        "t": 6185.773315,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066022784,
+        "t": 6186.772931,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066023784,
+        "t": 6187.772956,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066024784,
+        "t": 6188.772986,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066025784,
+        "t": 6189.772941,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066026784,
+        "t": 6190.772913,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066027784,
+        "t": 6191.772942,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066028784,
+        "t": 6192.772952,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066029789,
+        "t": 6193.776923,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066030784,
+        "t": 6194.763091,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066031784,
+        "t": 6195.77192,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066032784,
+        "t": 6196.772979,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066033784,
+        "t": 6197.772985,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066034784,
+        "t": 6198.772812,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066035784,
+        "t": 6199.771142,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066036784,
+        "t": 6200.772979,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066037784,
+        "t": 6201.773017,
+        "paused": false,
+        "ready": 4
+      },
+      {
+        "wall": 1797066038784,
+        "t": 0,
+        "paused": true,
+        "ready": 0
+      }
+    ],
+    "sourceEnd": 0,
+    "stoppedWall": 1797066038788,
+    "size": 7935077
+  },
+  "rec": "inactive",
+  "current": 0,
+  "paused": true,
+  "playerError": "Something went wrong. Refresh or try again later.\nLearn more"
+}

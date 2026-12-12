@@ -1,0 +1,46 @@
+[
+  {
+    "part": 1,
+    "sourceSeekSeconds": 6118,
+    "path": "/tasklet/drive/downloads/P4-DnVzKVdBuY0-6118-part1.webm",
+    "bytes": 11806757,
+    "sha256": "8e17fcdb7a97e48dad14a544c42d8a1eb16bd33d95256fe95a3e000ed8ea8878",
+    "packetEndSeconds": {
+      "0": 44.445,
+      "1": 44.406
+    }
+  },
+  {
+    "part": 2,
+    "sourceSeekSeconds": 6160,
+    "path": "/tasklet/drive/downloads/P4-DnVzKVdBuY0-6160-part2.webm",
+    "bytes": 7935077,
+    "sha256": "0e8c4d070f05705426102e71826d812334bdda933126aa2d198610832253bfce",
+    "packetEndSeconds": {
+      "0": 42.094,
+      "1": 42.051
+    }
+  },
+  {
+    "part": 3,
+    "sourceSeekSeconds": 6199,
+    "path": "/tasklet/drive/downloads/P4-DnVzKVdBuY0-6199-part3.webm",
+    "bytes": 9362630,
+    "sha256": "7471140085ef9004d990b970efc8fdc068dc9c5e25e8666d48858f4d53b2f130",
+    "packetEndSeconds": {
+      "0": 41.556999999999995,
+      "1": 41.542
+    }
+  },
+  {
+    "part": 4,
+    "sourceSeekSeconds": 6238,
+    "path": "/tasklet/drive/downloads/P4-DnVzKVdBuY0-6238-part4.webm",
+    "bytes": 5621405,
+    "sha256": "a6a3c306952dbb555a8c6cb12b153ea2a0c69cb58d34980edc206fbcf8ef5702",
+    "packetEndSeconds": {
+      "0": 21.179,
+      "1": 21.219
+    }
+  }
+]
