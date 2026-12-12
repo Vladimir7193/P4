@@ -1,0 +1,17 @@
+patching file engine.py
+patching file event_contract.py
+patching file index.html
+patching file manual_timeframes.py
+patching file mtf_snapshot.py
+patching file run_offline_tests.py
+patching file scan_observation.py
+patching file server.py
+patching file stale_delivery.py
+patching file test_event_contract.py
+patching file test_manual_candidates.py
+patching file test_manual_timeframes.py
+patching file test_mtf_snapshot.py
+patching file test_reliability_delivery.py
+patching file test_scan_observation.py
+patching file test_stale_delivery.py
+patching file verify_invariance.py

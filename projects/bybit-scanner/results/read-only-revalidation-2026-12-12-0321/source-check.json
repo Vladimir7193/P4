@@ -1,0 +1,16 @@
+{
+  "primary_url": "https://www.youtube.com/watch?v=3ST1jeb3tI4",
+  "access_date_utc": "2026-12-12",
+  "fresh_extraction_sha256": "c6873824a7c4c58b1c36e634dccfade9f60678e293e1f2ff2ed24292cca385e8",
+  "fresh_extraction_has_transcript_heading": true,
+  "fresh_extraction_transcript_language": "English; translation/ASR/original track status unverified",
+  "uploader_handle_present": true,
+  "audio_visual_review": false,
+  "prior_russian_displayed_transcript_repo_path": "projects/bybit-scanner/results/bounded-accounting-2026-12-11/youtube-3ST1jeb3tI4-transcript.txt",
+  "prior_russian_transcript_sha256": "910b77a75ee540435100ea53a2e5e580b7589895522134ca7c5661b62e3f0280",
+  "prior_provenance": "Existing repo file says browser-displayed Russian transcript; its acquisition not independently repeated",
+  "secondary_url": "https://www.youtube.com/watch?v=fqloAOmIIVk",
+  "secondary_scope": "Fresh readable metadata with error marker; title 30s+7m, description RSI/waves/divergences, no audiovisual review",
+  "conclusion": "Qualitative examples support nested waves, local/higher trendlines, retest in example, clusters and discretionary exit/abstention; no universal scanner CCI/ATR/RR parameters established",
+  "full_third_party_transcripts_republished": false
+}
