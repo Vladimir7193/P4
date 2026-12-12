@@ -1,0 +1,33 @@
+test_adverse_slippage_each_leg (test_public.EconomicsTests.test_adverse_slippage_each_leg) ... ok
+test_crossed_rejected_locked_allowed (test_public.EconomicsTests.test_crossed_rejected_locked_allowed) ... ok
+test_independent_fee_notional_arithmetic (test_public.EconomicsTests.test_independent_fee_notional_arithmetic) ... ok
+test_input_not_mutated (test_public.EconomicsTests.test_input_not_mutated) ... ok
+test_invalid_cost_direction (test_public.EconomicsTests.test_invalid_cost_direction) ... ok
+test_invalid_nonfinite_and_missing (test_public.EconomicsTests.test_invalid_nonfinite_and_missing) ... ok
+test_near_threshold_cost_veto (test_public.EconomicsTests.test_near_threshold_cost_veto) ... ok
+test_outside_levels_both_directions (test_public.EconomicsTests.test_outside_levels_both_directions) ... ok
+test_short_fee_notional_arithmetic (test_public.EconomicsTests.test_short_fee_notional_arithmetic) ... ok
+test_spread_not_midprice_both_sides (test_public.EconomicsTests.test_spread_not_midprice_both_sides) ... ok
+test_zero_cost_long_ask (test_public.EconomicsTests.test_zero_cost_long_ask) ... ok
+test_zero_cost_short_bid (test_public.EconomicsTests.test_zero_cost_short_bid) ... ok
+test_chunk_tamper (test_public.LedgerTests.test_chunk_tamper) ... ok
+test_integrity_and_repeat (test_public.LedgerTests.test_integrity_and_repeat) ... ok
+test_monotonic_regression (test_public.LedgerTests.test_monotonic_regression) ... ok
+test_no_historical_fine_fabrication (test_public.LedgerTests.test_no_historical_fine_fabrication) ... ok
+test_payload_tamper_even_with_new_chunk_hash (test_public.LedgerTests.test_payload_tamper_even_with_new_chunk_hash) ... ok
+test_sequence_gap_even_with_new_chunk_hash (test_public.LedgerTests.test_sequence_gap_even_with_new_chunk_hash) ... ok
+test_session_mismatch (test_public.LedgerTests.test_session_mismatch) ... ok
+test_usable_before_receive (test_public.LedgerTests.test_usable_before_receive) ... ok
+test_cross_sequence_regression_invalidates (test_public.QuoteTests.test_cross_sequence_regression_invalidates) ... ok
+test_missing_crossed_and_zero_size (test_public.QuoteTests.test_missing_crossed_and_zero_size) ... ok
+test_no_initial_quote_and_reset (test_public.QuoteTests.test_no_initial_quote_and_reset) ... ok
+test_regression_invalidates (test_public.QuoteTests.test_regression_invalidates) ... ok
+test_repeat_id_is_not_automatic_gap (test_public.QuoteTests.test_repeat_id_is_not_automatic_gap) ... ok
+test_snapshot_and_freshness (test_public.QuoteTests.test_snapshot_and_freshness) ... ok
+test_u1_restart_snapshot (test_public.QuoteTests.test_u1_restart_snapshot) ... ok
+test_unsupported_delta_unknown (test_public.QuoteTests.test_unsupported_delta_unknown) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 0.004s
+
+OK
