@@ -1,0 +1,87 @@
+{
+  "html_sha256": "fe8b480ce733fb47ea1885b3545faa00a469adea82e369b681ed306b31ad9bb8",
+  "tests": [
+    {
+      "name": "Late detection rejects an otherwise populated historical flow snapshot",
+      "classification": "verified architectural behavior",
+      "status": "pass",
+      "detail": {
+        "count": 31,
+        "delta": 1,
+        "reason": "событие обнаружено с задержкой"
+      }
+    },
+    {
+      "name": "Mixed old 120s record and new 30s collector can falsely claim complete coverage",
+      "classification": "verified defect reproduction",
+      "status": "pass",
+      "detail": {
+        "reportedAvailable": true,
+        "reportedPass": true,
+        "reportedTrades": 46,
+        "actualWindowTrades": 121,
+        "reportedDelta": 0.9565217391304348,
+        "actualDelta": -0.256198347107438,
+        "explanation": "trade() retention uses current cfg.flowWindow; snapshot() uses frozen r.cfg.flowWindow. Reproducible code defect, not proven in attached records."
+      }
+    },
+    {
+      "name": "Trade retention can remove event-window trades before delayed snapshot",
+      "classification": "verified data limitation",
+      "status": "pass",
+      "detail": {
+        "reportedTrades": 0,
+        "reason": "нет свежих сделок; нет свежего bid/ask; событие обнаружено с задержкой",
+        "explanation": "Correct fail-closed availability, but zeros are missing historical data, not true zero market turnover."
+      }
+    },
+    {
+      "name": "Retest cannot confirm on same candle as first touch",
+      "classification": "regression",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "name": "Point-2 wick invalidation wins over simultaneous reclaim",
+      "classification": "regression",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "name": "Missing retest candle becomes gap, never a confirmation",
+      "classification": "regression",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "name": "Closed-bar filter excludes unfinished bars and duplicate timestamp",
+      "classification": "regression",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "name": "Engine historical signals are invariant to future bars on seeded fixture",
+      "classification": "regression",
+      "status": "pass",
+      "detail": {
+        "signals": 6,
+        "prefixes": 281,
+        "bars": 320,
+        "scope": "One deterministic fixture only, not proof of all causality or profit."
+      }
+    },
+    {
+      "name": "Base breakout Safety has no retest/CCI/flow gate",
+      "classification": "verified design boundary",
+      "status": "pass",
+      "detail": {
+        "hasCCI": false,
+        "hasRetest": false,
+        "hasFlow": false,
+        "explanation": "Deliberate independent pipeline, not an implementation bug."
+      }
+    }
+  ],
+  "passed": 9,
+  "note": "Audit only; assertions verify existing behavior including defect reproductions, not fixes. No production source modified."
+}

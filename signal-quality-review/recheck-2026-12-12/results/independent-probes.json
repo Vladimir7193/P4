@@ -1,0 +1,53 @@
+{
+  "html_sha256": "fe8b480ce733fb47ea1885b3545faa00a469adea82e369b681ed306b31ad9bb8",
+  "passed": 6,
+  "tests": [
+    {
+      "name": "Causal historical signal prefixes across eight deterministic seeds",
+      "status": "pass",
+      "detail": {
+        "seeds": 8,
+        "prefixes": 1608,
+        "signals": 57,
+        "note": "Limited synthetic coverage; not a universal proof or backtest."
+      }
+    },
+    {
+      "name": "LONG and SHORT retest states mirror on touch, confirm and point-2 invalidation",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "name": "Fresh complete 30s window can pass; duplicate trade IDs do not inflate count",
+      "status": "pass",
+      "detail": {
+        "count": 31
+      }
+    },
+    {
+      "name": "Receive gap and capacity overflow demand new warmup",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "name": "Increasing requested snapshot to 120s with retained 30s history can flip delta and falsely pass",
+      "status": "pass",
+      "detail": {
+        "classification": "existing defect reproduction, NOT fix",
+        "retainedTrades": 46,
+        "actualTrades": 121,
+        "reportedDelta": 0.9565217391304348,
+        "trueDelta": -0.256198347107438
+      }
+    },
+    {
+      "name": "7m aggregation ignores future incomplete bucket and fails closed on missing minute",
+      "status": "pass",
+      "detail": {
+        "grid": 86100000,
+        "note": "Buckets anchored at Unix epoch, not reset at midnight; source chart alignment unverified."
+      }
+    }
+  ],
+  "scope": "Pure offline helpers only. No production changes, DOM/live checks, trades or profitability estimates."
+}
