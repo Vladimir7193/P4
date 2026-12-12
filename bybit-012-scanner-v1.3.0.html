@@ -508,17 +508,20 @@ const EntryCore=(()=>{
  }
  class Tape{
   constructor(){this.reset();}
-  reset(){this.since=null;this.trades=[];this.ids=new Map();this.quotes=[];this.latestTrade=0;this.tradeReceive=0;this.bookReceive=0;this.problem='';}
+  reset(reason='reset'){this.epoch=(this.epoch||0)+1;this.resetReason=reason;this.since=null;this.retainedFrom=null;this.trades=[];this.ids=new Map();this.quotes=[];this.latestTrade=0;this.tradeReceive=0;this.bookReceive=0;this.problem='';}
   trade(rows,now,windowMs){
-   if(this.tradeReceive&&now-this.tradeReceive>15000)this.reset();
+   if(this.tradeReceive&&now-this.tradeReceive>15000)this.reset('trade_receive_gap');
+   if(this.tradeReceive&&now<this.tradeReceive)this.reset('receive_clock_regression');
    if(this.since===null)this.since=now;
    this.tradeReceive=now;
    const min=now-windowMs-15000;
+   // A longer later request cannot restore events already discarded by a shorter collector.
+   this.retainedFrom=Math.max(this.retainedFrom??this.since,min);
    this.trades=this.trades.filter(x=>x.t>=min);for(const [id,t] of this.ids)if(t<min)this.ids.delete(id);
    for(const x of rows){const t=+x.T,p=+x.p,v=+x.v,id=String(x.i??'');if(!id||this.ids.has(id)||!['Buy','Sell'].includes(x.S)||![t,p,v].every(Number.isFinite)||p<=0||v<=0||t>now+2000||t<min)continue;
     this.ids.set(id,t);this.trades.push({t,n:p*v,d:x.S==='Buy'?1:-1});this.latestTrade=Math.max(this.latestTrade,t);
    }
-   if(this.trades.length>20000||this.ids.size>22000){this.reset();this.since=now;this.problem='Переполнение буфера: повторный прогрев';}
+   if(this.trades.length>20000||this.ids.size>22000){this.reset('buffer_overflow');this.since=now;this.retainedFrom=now;this.problem='Переполнение буфера: повторный прогрев';}
   }
   book(data,ts,now){
    const bid=+data?.b?.[0]?.[0],ask=+data?.a?.[0]?.[0],bv=+data?.b?.[0]?.[1],av=+data?.a?.[0]?.[1];
@@ -533,16 +536,20 @@ const EntryCore=(()=>{
    let buy=0,sell=0;for(const x of ts){if(x.d===1)buy+=x.n;else sell+=x.n;}
    const total=buy+sell,delta=total?(buy-sell)/total:0,last=ts.reduce((m,x)=>Math.max(m,x.t),0);
    const quote=this.quotes.filter(x=>x.t<=cutoff).sort((a,b)=>b.t-a.t)[0]||null;
-   const reasons=[];
-   if(this.since===null||this.since>start)reasons.push('неполное окно наблюдения');
-   if(!last||cutoff-last>c.freshSec*1000)reasons.push('нет свежих сделок');
-   if(!quote||cutoff-quote.t>c.freshSec*1000)reasons.push('нет свежего bid/ask');
-   if(now-cutoff>c.freshSec*1000)reasons.push('событие обнаружено с задержкой');
-   if(cutoff>now+2000)reasons.push('несогласованное время');
-   if(!reasons.length&&ts.length<c.minTrades)reasons.push('мало сделок');
-   if(!reasons.length&&total<c.minNotional)reasons.push('малый оборот окна');
+   const reasons=[],reasonCodes=[];
+   const coverageStart=this.since===null||this.retainedFrom===null?null:Math.max(this.since,this.retainedFrom);
+   const complete=coverageStart!==null&&coverageStart<=start;
+   if(!complete){reasons.push('неполное окно наблюдения/хранения');reasonCodes.push('incomplete_window');}
+   if(!last||cutoff-last>c.freshSec*1000){reasons.push('нет свежих сделок');reasonCodes.push('stale_or_missing_trades');}
+   if(!quote||cutoff-quote.t>c.freshSec*1000){reasons.push('нет свежего bid/ask');reasonCodes.push('stale_or_missing_quote');}
+   if(now-cutoff>c.freshSec*1000){reasons.push('событие обнаружено с задержкой');reasonCodes.push('late_detection');}
+   if(cutoff>now+2000){reasons.push('несогласованное время');reasonCodes.push('future_cutoff');}
+   if(!reasons.length&&ts.length<c.minTrades){reasons.push('мало сделок');reasonCodes.push('insufficient_trades');}
+   if(!reasons.length&&total<c.minNotional){reasons.push('малый оборот окна');reasonCodes.push('insufficient_notional');}
    const available=!reasons.length,spreadOK=!!quote&&quote.spreadPct<=c.flowSpread,flowOK=available&&d*delta>=c.minDelta;
-   return {cutoff,windowSec:c.flowWindow,buyUSDT:buy,sellUSDT:sell,totalUSDT:total,count:ts.length,deltaRatio:delta,quote,available,flowOK,spreadOK,pass:available&&spreadOK&&(!c.requireFlow||flowOK),reason:reasons.join('; ')||(!spreadOK?'спред выше лимита':!flowOK?'дельта не подтверждает направление':'условия потока выполнены')};
+   if(available&&!spreadOK)reasonCodes.push('spread_limit');
+   if(available&&!flowOK)reasonCodes.push('directional_delta');
+   return {cutoff,windowSec:c.flowWindow,coverage:{schemaVersion:1,kind:'local_observed_retained_interval',requestedStart:start,requestedEnd:cutoff,observedSince:this.since,retainedFrom:this.retainedFrom,coverageStart,complete,epoch:this.epoch,resetReason:this.resetReason,lastTradeEventTime:last||null,lastTradeReceiveTime:this.tradeReceive||null,lastBookReceiveTime:this.bookReceive||null,decisionTime:now},reasonCodes,buyUSDT:buy,sellUSDT:sell,totalUSDT:total,count:ts.length,deltaRatio:delta,quote,available,flowOK,spreadOK,pass:available&&spreadOK&&(!c.requireFlow||flowOK),reason:reasons.join('; ')||(!spreadOK?'спред выше лимита':!flowOK?'дельта не подтверждает направление':'условия потока выполнены')};
   }
  }
  return {active,create,step,Tape};
@@ -606,7 +613,7 @@ const Entry=(()=>{
   if(remove.length){send('unsubscribe',topics(remove));for(const s of remove){subscribed.delete(s);tapes.delete(s);}}
   if(add.length){for(const s of add){subscribed.add(s);tapes.set(s,new EntryCore.Tape());}send('subscribe',topics(add));}
  }
- function invalidate(){for(const t of tapes.values())t.reset();}
+ function invalidate(){for(const t of tapes.values())t.reset('runtime_invalidate');}
  function connect(){
   if(!enabled||!cfg.flow||ws)return;
   wsText='Подключение…';const socket=new WebSocket(cfg.wsHost);ws=socket;lastMessage=Date.now();
@@ -615,7 +622,7 @@ const Entry=(()=>{
    if(m.req_id&&pending.has(m.req_id)){pending.delete(m.req_id);if(m.success===false){wsText='Ошибка подписки: '+String(m.ret_msg||m.retMsg||'отказ');log(wsText,'warn');socket.close();return;}}
    if(!m.topic)return;retryCount=0;const symbol=m.topic.split('.').at(-1),tape=tapes.get(symbol);if(!tape)return;const now=Date.now()+exchangeOffset;
    if(m.topic==='publicTrade.'+symbol&&Array.isArray(m.data))tape.trade(m.data,now,cfg.flowWindow*1000);
-   if(m.topic==='orderbook.1.'+symbol){if(m.type!=='snapshot'){tape.reset();return;}tape.book(m.data,Number(m.ts),now);}
+   if(m.topic==='orderbook.1.'+symbol){if(m.type!=='snapshot'){tape.reset('unexpected_book_type');return;}tape.book(m.data,Number(m.ts),now);}
   };
   socket.onerror=()=>{if(ws===socket)wsText='Ошибка WebSocket (сеть/регион); повтор после отключения';};
   socket.onclose=()=>{if(ws!==socket)return;ws=null;subscribed.clear();pending.clear();tapes.clear();if(!enabled||!cfg.flow)return;const delay=Math.min(60000,2000*2**Math.min(retryCount++,5));wsText='Отключён; повтор через '+delay/1000+' с';retry=setTimeout(()=>{retry=null;connect();},delay);};
