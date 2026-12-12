@@ -16,3 +16,9 @@
 Никаких production/default/TTL/queue/торговых изменений, live API, Telegram, proxy или сделок. Нужен отдельный выбор пользователя перед внедрением контракта или фильтра. До независимого chronological holdout нет доказанного улучшения precision/recall/PnL.
 
 Прогресс сохраняется отдельно в `projects/bybit-scanner/session-2026-12-12-contract/`, прежние evidence и implementation не перезаписываются. На первом контроле recorded общий расход текущего запроса — 120/380; это не бюджетная цель, остановиться с резервом.
+
+## Итог ограниченного этапа
+
+Читать сначала `REPORT-RU.md`: ranked practical recommendations, source comparison, dual-clock specification и следующий продуктовый выбор. Новый pure research oracle + **15 tests OK**, py_compile OK; Scanner заново не запускался. Read-only adapter проверил старые E2E outputs: 15 cases / 9 signals, 8 event-bound violations в намеренно boundary-focused synthetic матрице, decision-time admissibility всех 9 unknown без полного usable_at ledger. Это не оценка live частоты.
+
+Последний контроль перед финальным сохранением — recorded общий расход 210/380 (округлённый display). Исследование завершено раньше лимита; остаток не расходовать на повтор старых экспериментов. Production/settings/filters/TTL/queue/main/PR/merge/deploy/торговля не менялись. Следующий шаг — **отдельно согласовать контракт и shadow-сбор/replay**, а не внедрять новый фильтр по этой записке.

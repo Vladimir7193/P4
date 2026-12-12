@@ -1,0 +1,20 @@
+test_all_exact_cutoff_boundaries_inclusive (test_shadow_contract.ContractTests.test_all_exact_cutoff_boundaries_inclusive) ... ok
+test_conflicting_sequence_rejected (test_shadow_contract.ContractTests.test_conflicting_sequence_rejected) ... ok
+test_cross_generation_and_symbol_isolation (test_shadow_contract.ContractTests.test_cross_generation_and_symbol_isolation) ... ok
+test_future_decision_rejected (test_shadow_contract.ContractTests.test_future_decision_rejected) ... ok
+test_future_usable_input_fails_both (test_shadow_contract.ContractTests.test_future_usable_input_fails_both) ... ok
+test_grace_is_not_lookahead (test_shadow_contract.ContractTests.test_grace_is_not_lookahead) ... ok
+test_known_event_violation_survives_unknown_availability (test_shadow_contract.ContractTests.test_known_event_violation_survives_unknown_availability) ... ok
+test_late_correction_does_not_rewrite_frozen_decision (test_shadow_contract.ContractTests.test_late_correction_does_not_rewrite_frozen_decision) ... ok
+test_missing_ledger_yields_no_coverage_claim (test_shadow_contract.ContractTests.test_missing_ledger_yields_no_coverage_claim) ... ok
+test_mixed_boundary_witness (test_shadow_contract.ContractTests.test_mixed_boundary_witness) ... ok
+test_newer_setup_excluded_by_event_cutoff (test_shadow_contract.ContractTests.test_newer_setup_excluded_by_event_cutoff) ... ok
+test_order_invariance_and_content_identity (test_shadow_contract.ContractTests.test_order_invariance_and_content_identity) ... ok
+test_same_timestamp_revision_order (test_shadow_contract.ContractTests.test_same_timestamp_revision_order) ... ok
+test_unclosed_input_rejected (test_shadow_contract.ContractTests.test_unclosed_input_rejected) ... ok
+test_unknown_usable_at_not_inferred_from_close (test_shadow_contract.ContractTests.test_unknown_usable_at_not_inferred_from_close) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.001s
+
+OK

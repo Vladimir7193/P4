@@ -1,0 +1,112 @@
+{
+  "schema": "saved-e2e-bounds-audit-v1",
+  "evidence_sha256": "1cb718dca9a0f6b4b04d76015aeb1fb01191fad0b1b2cab3fdf3b4475136e47a",
+  "case_count": 15,
+  "signal_count": 9,
+  "rows": [
+    {
+      "case_index": 0,
+      "mode": "normal",
+      "trigger_close": 45345000,
+      "decision_at": 45360000,
+      "setup_max_close": 45360000,
+      "max_input_usable_at": null,
+      "state": "observed_bounds_only",
+      "event_time_ok": false,
+      "decision_time_ok": null
+    },
+    {
+      "case_index": 1,
+      "mode": "normal",
+      "trigger_close": 45345000,
+      "decision_at": 45360001,
+      "setup_max_close": 45360000,
+      "max_input_usable_at": null,
+      "state": "observed_bounds_only",
+      "event_time_ok": false,
+      "decision_time_ok": null
+    },
+    {
+      "case_index": 2,
+      "mode": "normal",
+      "trigger_close": 45345000,
+      "decision_at": 45362999,
+      "setup_max_close": 45360000,
+      "max_input_usable_at": null,
+      "state": "observed_bounds_only",
+      "event_time_ok": false,
+      "decision_time_ok": null
+    },
+    {
+      "case_index": 5,
+      "mode": "normal",
+      "trigger_close": 45345000,
+      "decision_at": 45360000,
+      "setup_max_close": 45360000,
+      "max_input_usable_at": null,
+      "state": "observed_bounds_only",
+      "event_time_ok": false,
+      "decision_time_ok": null
+    },
+    {
+      "case_index": 6,
+      "mode": "normal",
+      "trigger_close": 45345000,
+      "decision_at": 45360001,
+      "setup_max_close": 45360000,
+      "max_input_usable_at": null,
+      "state": "observed_bounds_only",
+      "event_time_ok": false,
+      "decision_time_ok": null
+    },
+    {
+      "case_index": 7,
+      "mode": "normal",
+      "trigger_close": 45345000,
+      "decision_at": 45362999,
+      "setup_max_close": 45360000,
+      "max_input_usable_at": null,
+      "state": "observed_bounds_only",
+      "event_time_ok": false,
+      "decision_time_ok": null
+    },
+    {
+      "case_index": 10,
+      "mode": "preexisting",
+      "trigger_close": 45345000,
+      "decision_at": 45360001,
+      "setup_max_close": 44940000,
+      "max_input_usable_at": null,
+      "state": "observed_bounds_only",
+      "event_time_ok": null,
+      "decision_time_ok": null
+    },
+    {
+      "case_index": 11,
+      "mode": "inflight_update",
+      "trigger_close": 45345000,
+      "decision_at": 45360001,
+      "setup_max_close": 45360000,
+      "max_input_usable_at": null,
+      "state": "observed_bounds_only",
+      "event_time_ok": false,
+      "decision_time_ok": null
+    },
+    {
+      "case_index": 13,
+      "mode": "zero_final",
+      "trigger_close": 45345000,
+      "decision_at": 45360001,
+      "setup_max_close": 45360000,
+      "max_input_usable_at": null,
+      "state": "observed_bounds_only",
+      "event_time_ok": false,
+      "decision_time_ok": null
+    }
+  ],
+  "limits": [
+    "Historical saved evidence; no fresh Scanner run.",
+    "No complete usable_at revision ledger: decision-time admissibility not proven.",
+    "False event bound is necessary-contract violation, not trading loss."
+  ]
+}

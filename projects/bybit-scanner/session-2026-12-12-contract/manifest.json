@@ -1,0 +1,30 @@
+{
+  "schema": "signal-quality-contract-research-v1",
+  "python": "3.15.1",
+  "production_changed": false,
+  "fresh_scanner_run": false,
+  "fresh_tests": 15,
+  "test_failures": 0,
+  "test_errors": 0,
+  "input_tree_sha": "cccf487043184312d71e8967d09d06f10173dcbd",
+  "zip_sha256": "cc5ea2a5628a15d10ceedfb2a4aa2a703713484ad27f440de2d2dfcf2bc462ca",
+  "files": {
+    "audit_saved_witness.py": "42a3304dd841536f44df8a74784ece4402d04baa1cede7b08d5833cebed2d9b7",
+    "shadow_contract.py": "e1e86bacebd21e5c1700fd6457af390732b1b97ffc46f37e49378dec6bdf58a5",
+    "test_shadow_contract.py": "b301de506d0e2f1c925d71331c34610da101e46f7eeffeb8e409c00e85114931",
+    "tests.log": "a7965063e3b68b7cbd9750ce8919cd3bafbbbef0d6fe2918af0661ab1c49cb1e",
+    "witness-audit.json": "30b12427f7b8b95118b36dd263ed4d1177177ff5f11b84b3b34ee01ea735079e",
+    "REPORT-RU.md": "0de146e6240d5db4768ab4834d425d8b7485ffc79ce6cc0a21cae0bbad0838ce"
+  },
+  "input_evidence_sha256": "1cb718dca9a0f6b4b04d76015aeb1fb01191fad0b1b2cab3fdf3b4475136e47a",
+  "inspected_overlay_sha256": {
+    "engine.py": "f55f4fcfb4c8eb8f2cdc904460afb2341dca08a9353345cec3571614f7601f6e",
+    "event_contract.py": "be68562389419134282df945d838a45e95546cc2e786ec1a5ff21e1d986faa51",
+    "server.py": "d8065b7da71e25febd67481d35add43879e4c3a6799f26c619a2c47739592041"
+  },
+  "network_used": "GitHub connection and public web extracts only; no Bybit/Telegram/proxy/market replay",
+  "limits": [
+    "Only research oracle tests freshly run; historical E2E evidence reclassified, not rerun.",
+    "No performance or live incidence estimate."
+  ]
+}
