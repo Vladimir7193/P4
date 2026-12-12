@@ -1,0 +1,12 @@
+{
+  "modules": [
+    "test_reliability_delivery",
+    "test_stale_delivery",
+    "test_candle_recovery"
+  ],
+  "tests_run": 42,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "successful": true
+}

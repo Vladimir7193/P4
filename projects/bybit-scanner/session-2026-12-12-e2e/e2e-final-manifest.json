@@ -1,0 +1,39 @@
+{
+  "schema": "actual-scanner-final-checkpoint-v1",
+  "input_commit": "5254e35a3bef93fccbf6904606db7ee6ad95ffb0",
+  "first_checkpoint_commit": "47c1fba74102c9a2151817d799c6e4fd0941ac3b",
+  "first_harness_superseded": "backward controlled now across bars, corrected final controls enforce monotonic advance",
+  "files": {
+    "e2e_boundary_controls.py": "e4b931429c1ffb864caacf78a264934697575ba6b17b16eb3d75b2846ed61c66",
+    "e2e-controls-result.json": "1cb718dca9a0f6b4b04d76015aeb1fb01191fad0b1b2cab3fdf3b4475136e47a",
+    "regressions.py": "9833e276a27d6d62ac4b17fc10d18a013d4092c9fe5d5e1f6737181c38a08304",
+    "regression-result.json": "a0f2012e96952b755f708090cc2617ccc0c1f5bf9d1aa871beecdfa22718d603",
+    "E2E-FINAL-REPORT-RU.md": "694e731a1393ca0336e35a4bcc3b3a27c09db4a549b2324e10853c99f0500d67"
+  },
+  "checks": {
+    "final_complete_overlay_scenario_count": 15,
+    "complete_overlay_runs": 2,
+    "result_bytes_identical": true,
+    "clock_monotonic_assertions": true,
+    "anchors_equal_to_reference_assertions": true,
+    "compile_exit": 0,
+    "regressions": {
+      "modules": [
+        "test_reliability_delivery",
+        "test_stale_delivery",
+        "test_candle_recovery"
+      ],
+      "tests_run": 42,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "successful": true
+    }
+  },
+  "limits": [
+    "No live historical incidence/frequency estimate",
+    "No actual Telegram/API ACK",
+    "No profitability or precision lift claim",
+    "No production changes"
+  ]
+}
