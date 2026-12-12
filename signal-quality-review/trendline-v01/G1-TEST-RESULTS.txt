@@ -1,0 +1,27 @@
+$ node test-context.cjs
+PASS context: hand oracle, prefix/closed, ATR exact parity/gap, validation, ties/dual, native subset, quality equality
+exit 0
+
+$ node test-trendline.cjs
+PASS trendline: numerical oracle, freeze/plan, strict trigger, next-bar, priority, terminal, H1, snapshot transition, prefix replay
+exit 0
+
+$ node test-parity.cjs
+PASS parity: 48 seeded histories x 160 bars, native alternating chain/raw highs/geometry/quality/p0-validity before horizontal gates
+exit 0
+
+$ node test-default.cjs
+PASS default 4/3: exact full OHLC oracle, raw B40/B48 selects B48, confirmation close, T1 signal64/H1 pending, all prefixes, no fallback
+exit 0
+
+$ node test-matrix.cjs
+PASS matrix: inclusive ret/span/swing/quality, full OHLC B105 failure/no-B/equal-A/dual, lower/higher p2/new leg/quality rejects, prearm all closes, 79/80 priority, T1/H1 prefixes
+exit 0
+
+$ node test-incremental.cjs
+PASS incremental: sequential/batch exact, T1/H1 restart every prefix, terminal dedup keys, repeated delivery, unclosed updates, config/corrupt/revision rejection, atomicity, active gap/ATR reset
+exit 0
+
+$ node test-baseline-invariance.cjs
+PASS baseline invariance: exact pinned HTML SHA256, Engine LONG/SHORT off/T1/H1 outputs and inputs identical, Safety/retest/CCI candidate contracts, D1 fail-closed/healthy, pure-only networkless imports
+exit 0

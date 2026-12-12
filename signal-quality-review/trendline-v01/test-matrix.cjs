@@ -37,6 +37,15 @@ const higher=build(replaceKnots.map(v=>v[0]===72?[72,104]:v));assert.ok(!context
 // A quality reject must not consume a leg: first p2 fails efficiency-independent ATR threshold,
 // and later replacements remain observable as quality rejects rather than leg_consumed.
 const qr=contexts(collect(replacement,{...cfg,qualityEnabled:true,minImpulseATR:100}));assert.ok(qr.length>=2);assert.ok(qr.slice(0,2).every(v=>v.reason==='quality'));
+// Geometry equality/below p0, first unsuitable p2 not consumed, terminal rejects never reopen.
+for(const price of [80,70]){const b=build([[0,100],[20,80],[32,140],[56,price],[75,125]]);assert.equal(contexts(collect(b))[0].reason,'geometry');}
+const late=contexts(collect(replacement,{...cfg,minRet:.7}));assert.deepEqual(late.slice(0,2).map(v=>[v.type,v.reason||null,v.p2.i]),[['context_rejected','retracement',56],['context_eligible',null,72]]);
+for(const knots of [
+ [[0,100],[20,80],[32,140],[56,100],[64,115],[72,96],[80,115]],
+ [[0,100],[20,80],[32,140],[36,125],[40,132],[44,101],[48,104],[56,100],[64,102],[72,96],[80,115]]
+]){const bars=build(knots),r=collect(bars),cs=contexts(r),re=replay(bars,cfg,{asOf:bars.length*ms});assert.deepEqual(cs.slice(0,2).map(v=>[v.type,v.reason||null,v.p2.i]),[['context_eligible',null,56],['context_rejected','leg_consumed',72]]);assert.equal(re.states.length,1);assert.equal(re.events.length,1);assert.equal(re.events[0].type,'setup_rejected');assert.ok(['no_anchors','missed_before_armed'].includes(re.events[0].reason));}
+// A raw high above A changes the native same-kind p1, rather than being treated as B.
+const above=structuredClone(f.bars);above[48].h=142;assert.ok(contexts(collect(above)).every(v=>v.p1.i!==32||v.B?.i!==48));
 // T07-T09: priority, all prearm closes, equality/shadows, frozen terminal state.
 function unit(){const bars=Array.from({length:110},(_,i)=>({t:i*ms,o:100,h:101,l:99,c:100}));const ctx={type:'context_eligible',key:'unit',index:23,eventAt:24*ms,atr:2,p0:{t:0,i:0,p:80},p1:{t:0,i:0,p:140,confirmedAt:4*ms},p2:{t:20*ms,i:20,p:90,confirmedAt:24*ms},A:{t:0,p:140,confirmedAt:4*ms},B:{t:10*ms,p:130,confirmedAt:14*ms}};return {bars,ctx};}
 for(const i of [20,21,22,23]){const u=unit();u.bars[i].c=u.bars[i].o=u.bars[i].h=141;assert.equal(createSetup(u.ctx,u.bars,cfg).event.reason,'missed_before_armed');}
@@ -48,5 +57,12 @@ assert.equal(stepSetup(s,u.bars[23],{...b,t:24*ms,l:90,c:141,h:142},24).event.re
 // Bad anchors are unit contract probes (not claimed to be causally generated pivots).
 for(const B of [{...e.B,p:e.A.p},{...e.B,p:e.A.p+1},{...e.B,t:e.p1.t},{...e.B,t:e.p2.t}])assert.equal(createSetup({...e,B},f.bars,cfg).event.reason,'invalid_anchors');
 for(const bars of [bad,none,replacement,eq,dual])for(const arm of ['T1','H1']){const full=replay(bars,cfg,{asOf:bars.length*ms,arm});for(let n=0;n<=bars.length;n++)assert.deepEqual(replay(bars,cfg,{asOf:n*ms,arm}).events,full.events.filter(v=>v.eventAt<=n*ms));}
+
+for(const f of require('./fixtures/matrix-cases.json').cases){
+ assert.deepEqual(build(f.knots),f.bars);const r=collect(f.bars,f.config),eligible=contexts(r).filter(v=>v.type==='context_eligible');
+ assert.deepEqual(eligible.map(v=>[v.p0.i,v.p1.i,v.p2.i,v.index]),f.expected.context);
+ assert.deepEqual(eligible[0].B&&[eligible[0].B.i,eligible[0].B.p],f.expected.B);
+ assert.deepEqual(replay(f.bars,f.config,{asOf:f.asOf}).events.map(v=>[v.type,v.reason||null,v.index]),f.expected.events);
+}
+
 console.log('PASS matrix: inclusive ret/span/swing/quality, full OHLC B105 failure/no-B/equal-A/dual, lower/higher p2/new leg/quality rejects, prearm all closes, 79/80 priority, T1/H1 prefixes');
-module.exports={build,badKnots,replaceKnots};

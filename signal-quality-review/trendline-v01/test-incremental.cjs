@@ -29,4 +29,11 @@ const gr=replay(gap,cfg,{asOf:gap.at(-1).t+ms});assert.equal(gr.events[1].reason
 const gc=createCollector(cfg);for(const b of gap)gc.ingest([b],{asOf:b.t+ms});assert.deepEqual(gc.result(),gr);
 // A historical hole cannot silently be backfilled/reordered after later bars are accepted.
 assert.throws(()=>gc.ingest([{...bars[61]}],{asOf:gap.at(-1).t+ms}),/historical_bar_insertion/);
+// Restart through no_anchors/missed terminal states, consumed replacement and a genuinely new leg.
+for(const f of require('./fixtures/matrix-cases.json').cases)for(const arm of ['T1','H1']){
+ let c=createCollector(f.config,{arm});const keys=[];
+ for(const b of f.bars){const r=c.ingest([b],{asOf:b.t+ms});keys.push(...r.delta.map(v=>v.key));const snapshot=JSON.parse(JSON.stringify(c.snapshot()));c=createCollector(f.config,{arm,snapshot});assert.equal(c.ingest([b],{asOf:b.t+ms}).delta.length,0);}
+ assert.deepEqual(c.result(),replay(f.bars,f.config,{asOf:f.asOf,arm}));assert.equal(new Set(keys).size,keys.length);
+ assert.equal(c.ingest(f.bars,{asOf:f.asOf}).delta.length,0);
+}
 console.log('PASS incremental: sequential/batch exact, T1/H1 restart every prefix, terminal dedup keys, repeated delivery, unclosed updates, config/corrupt/revision rejection, atomicity, active gap/ATR reset');

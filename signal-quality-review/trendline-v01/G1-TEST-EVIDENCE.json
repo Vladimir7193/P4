@@ -1,0 +1,74 @@
+{
+  "scope": "G1 offline synthetic contracts only; no G2/G3, no market result, no UI runtime test",
+  "node": "v26.12.1",
+  "baselineSha256": "6df3c025097f59119ac61200aba9d8abe2bc83f0f096358b54adee6b4e28c75e",
+  "files": {
+    "context-adapter.js": "8dc38b698283b01ab4f61d76b2e3492a25771d218a1a901aad6eacf6dfdb2d08",
+    "trendline-core.js": "78393d78c7441658e7665ecb528239d404ca17015588810d2bb12c4a4eab32df",
+    "incremental-replay.js": "a8c62e5aac6805779a0acc152616e0426d6a17691c310353d50fcad89d828e27",
+    "baseline-loader.cjs": "788f6345d4b6918f2079e85ae68e6ae588b10a199ad7fbaaf66df9634ae95d47",
+    "test-context.cjs": "6dde86e6bff555a77d79350e0a60ad65217d76b19a108cd4a751d0f4cdd71176",
+    "test-trendline.cjs": "a1fcd6820bb66ff1c08b73212ffd6dec410f00cbdb50bc886ed3c9a014f44dc7",
+    "test-parity.cjs": "9d0bb79e2069dbcfd97b94c912d09996ca1903f2a6681d181d0fc942fa366654",
+    "test-default.cjs": "f715f86fbe7f2840c4cf3a7bae7321a241124a66fa425cb26b6dd6461e69e437",
+    "test-matrix.cjs": "577df48196e3dfd50db0cd712a0641e7429f8a1e10fd247b3f3f627cd9172829",
+    "test-incremental.cjs": "f14c60a746060733dfa206df0dc9b44866f6bc6c589b769ac8132d8508f2b644",
+    "test-baseline-invariance.cjs": "672e5679164a0b5975b0171c18c0f1d409d983604743aac735df2b12fb9b26a2",
+    "run-g1.cjs": "3d43eec467c128f93b6146e54f87044fffa308a501b1ca1a3782e57366185cc3",
+    "fixtures/line-oracle.json": "9ea3d9c65d1b67b8cf8711fd013dd3dc3252d2aaba61c2193cdb0a3342cf78ce",
+    "fixtures/default-4-3.json": "bf0e0244b6243da4d6ed99ff43a83fd39ac6442379240151b396fe84cf76ad30",
+    "fixtures/matrix-cases.json": "d004080d5c5666be54480d65adbde2a6d268da9e01017ec00d663dfc08b8df52"
+  },
+  "results": [
+    {
+      "test": "test-context.cjs",
+      "exitCode": 0,
+      "stdout": "PASS context: hand oracle, prefix/closed, ATR exact parity/gap, validation, ties/dual, native subset, quality equality\n",
+      "stderr": "",
+      "error": null
+    },
+    {
+      "test": "test-trendline.cjs",
+      "exitCode": 0,
+      "stdout": "PASS trendline: numerical oracle, freeze/plan, strict trigger, next-bar, priority, terminal, H1, snapshot transition, prefix replay\n",
+      "stderr": "",
+      "error": null
+    },
+    {
+      "test": "test-parity.cjs",
+      "exitCode": 0,
+      "stdout": "PASS parity: 48 seeded histories x 160 bars, native alternating chain/raw highs/geometry/quality/p0-validity before horizontal gates\n",
+      "stderr": "",
+      "error": null
+    },
+    {
+      "test": "test-default.cjs",
+      "exitCode": 0,
+      "stdout": "PASS default 4/3: exact full OHLC oracle, raw B40/B48 selects B48, confirmation close, T1 signal64/H1 pending, all prefixes, no fallback\n",
+      "stderr": "",
+      "error": null
+    },
+    {
+      "test": "test-matrix.cjs",
+      "exitCode": 0,
+      "stdout": "PASS matrix: inclusive ret/span/swing/quality, full OHLC B105 failure/no-B/equal-A/dual, lower/higher p2/new leg/quality rejects, prearm all closes, 79/80 priority, T1/H1 prefixes\n",
+      "stderr": "",
+      "error": null
+    },
+    {
+      "test": "test-incremental.cjs",
+      "exitCode": 0,
+      "stdout": "PASS incremental: sequential/batch exact, T1/H1 restart every prefix, terminal dedup keys, repeated delivery, unclosed updates, config/corrupt/revision rejection, atomicity, active gap/ATR reset\n",
+      "stderr": "",
+      "error": null
+    },
+    {
+      "test": "test-baseline-invariance.cjs",
+      "exitCode": 0,
+      "stdout": "PASS baseline invariance: exact pinned HTML SHA256, Engine LONG/SHORT off/T1/H1 outputs and inputs identical, Safety/retest/CCI candidate contracts, D1 fail-closed/healthy, pure-only networkless imports\n",
+      "stderr": "",
+      "error": null
+    }
+  ],
+  "passed": true
+}
