@@ -58,9 +58,10 @@ class ReliabilityTests(unittest.IsolatedAsyncioTestCase):
             await task
             self.assertEqual(self.s.db.execute('SELECT count(*) FROM signals').fetchone()[0], 0)
             self.assertEqual(self.s.scan_queue.qsize(), 1)
-            symbol = self.s.scan_queue.get_nowait()
+            admission = self.s.scan_queue.get_nowait()
+            symbol = admission.symbol
             self.s.scan_queued.discard(symbol)
-            await self.s.evaluate_async(symbol)
+            await self.s.evaluate_async(symbol, admission=admission)
         self.assertEqual(self.s.db.execute('SELECT count(*) FROM signals').fetchone()[0], 1)
 
     async def test_change_to_earlier_15s_candle_invalidates_inflight_snapshot(self):

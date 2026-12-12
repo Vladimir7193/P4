@@ -1,3 +1,4 @@
+from scan_admission import Admission, AdmissionQueue
 from temporal_slice import ObservedRevisions, TemporalUnknown
 """Local-only Bybit research scanner. Python 3.11+, no exchange API key needed."""
 import argparse
@@ -188,7 +189,8 @@ class Scanner(ManualTimeframes):
         self.history_slots = asyncio.Semaphore(3)
         self.symbol_locks = {}
         self.stopping = False
-        self.scan_queue = asyncio.Queue()
+        self.scan_queue = AdmissionQueue(maxsize=100)
+        self.scan_admission_counts = Counter()
         self.scan_queued = set()
         self.async_setup_cache = {}
         self.reason_counts = Counter()
@@ -455,7 +457,7 @@ class Scanner(ManualTimeframes):
             "counters_since_start": {"runtime_errors": self.runtime_errors,
                 "trades_late": self.trades_late, "process_resets": self.process_resets,
                 "candle_recovery": {k: self.candle_recovery[k] for k in recovery_keys}},
-            "scan_queue": self.scan_queue.qsize(), "symbols": symbols,
+            "scan_queue": self.scan_queue.qsize(), "scan_admission_counts": dict(self.scan_admission_counts), "symbols": symbols,
             "history": {"retained": total, "exported": len(rows),
                 "truncated": total > len(rows), "order": "newest_first",
                 "events": [dict(zip(columns, row)) for row in rows]}}
@@ -722,6 +724,10 @@ class Scanner(ManualTimeframes):
             for c in candles:
                 if self._valid_candle(c):
                     index.observe(symbol, tf, c, usable_mono_ns=at)
+                else:
+                    # Invalid material must invalidate the old revision too;
+                    # otherwise invalid->old-valid ABA could reuse old D.
+                    index.rows.pop((symbol, tf, c.t), None)
         except TemporalUnknown:
             # Clock-domain uncertainty cannot certify the old cache.
             self.temporal_revisions.pop(symbol, None)
@@ -1199,7 +1205,7 @@ class Scanner(ManualTimeframes):
         result, entry_reason = entry_15s(bars15, setup, rules) if setup else (None, setup_reason)
         return (key, setup, setup_reason), (setup, setup_reason, result, entry_reason)
 
-    async def evaluate_async(self, symbol):
+    async def evaluate_async(self, symbol, admission=None):
         observation_key = self.scan_observe("start", symbol)
         # Cheap guards stay on the event loop. Indicator calculations do not.
         if (not self.config["scan_enabled"] or symbol not in self.ready
@@ -1214,7 +1220,14 @@ class Scanner(ManualTimeframes):
         if latest_minutes and 0 <= self.now()-(latest_minutes[-1].t+60000) <= 90000:
             self.record_manual_candidate(symbol, self.current_setup(symbol)[0])
         try:
-            entry_context = self.capture_entry_context(symbol)
+            if admission is not None:
+                if admission.symbol != symbol or admission.context is None:
+                    raise TemporalUnknown("admission_unknown")
+                entry_context = admission.context
+                if not self.entry_context_current(symbol, entry_context):
+                    raise TemporalUnknown("admission_superseded_before_compute")
+            else:
+                entry_context = self.capture_entry_context(symbol)
         except TemporalUnknown as exc:
             self.reason(symbol, "Временная доступность входных данных неизвестна: " + str(exc))
             self.scan_observe("guard_blocked", key=observation_key)
@@ -1256,21 +1269,29 @@ class Scanner(ManualTimeframes):
 
     def queue_symbol(self, symbol):
         self.scan_observe("schedule", symbol)
-        if symbol not in self.scan_queued:
+        try:
+            context = self.capture_entry_context(symbol)
+        except TemporalUnknown:
+            context = None
+        ticket = Admission.capture(symbol, context, self.temporal_generation[symbol])
+        outcome = self.scan_queue.admit(ticket)
+        self.scan_admission_counts[outcome] += 1
+        if outcome != "overload_rejected":
             self.scan_queued.add(symbol)
-            self.scan_queue.put_nowait(symbol)
+        return outcome
 
     async def scan_worker(self):
         while True:
             self.worker_heartbeat = time.monotonic()
             try:
-                symbol = await asyncio.wait_for(self.scan_queue.get(), timeout=1)
+                admission = await asyncio.wait_for(self.scan_queue.get(), timeout=1)
+                symbol = admission.symbol
             except asyncio.TimeoutError:
                 continue
             self.scan_queued.discard(symbol)
             try:
                 if symbol in self.symbols:
-                    await self.evaluate_async(symbol)
+                    await self.evaluate_async(symbol, admission=admission)
             except asyncio.CancelledError:
                 self.scan_observe("cancelled", symbol)
                 raise

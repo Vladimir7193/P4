@@ -110,7 +110,7 @@ class RuntimeReleaseTests(unittest.IsolatedAsyncioTestCase):
         s=self.s
         s.symbols=['BADUSDT','GOODUSDT']
         finished=asyncio.Event()
-        async def evaluate(symbol):
+        async def evaluate(symbol, **kwargs):
             if symbol=='BADUSDT':
                 raise ValueError('SECRET_MUST_NOT_BE_LOGGED')
             finished.set()
