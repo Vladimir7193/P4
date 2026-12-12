@@ -1,0 +1,87 @@
+{
+  "sourceCommit": "4a42abcf129096f57c3c4f2b967a1248307076f6",
+  "htmlSHA256": "6df3c025097f59119ac61200aba9d8abe2bc83f0f096358b54adee6b4e28c75e",
+  "media": [
+    {
+      "clip": "A",
+      "repoPath": "DnVzKVdBuY0/partial-early-fragment/sloping-A-valid.mp4",
+      "sha256": "66e3a4eafae0942f8f996b78415ff802b19d21ac08bac0cb78d77d50c27486f8",
+      "audioCodec": "aac",
+      "asrInput": "normalized mono16k MP3; atempo=1",
+      "rawTranscript": "asr-raw/sloping-A.txt",
+      "sourceStartSeconds": null,
+      "sourceEndSeconds": null,
+      "timeAccuracy": "uncertain; previous approximate coverage 20:35–20:57"
+    },
+    {
+      "clip": "B",
+      "repoPath": "DnVzKVdBuY0/recordings/DnVzKVdBuY0-sloping-B.webm",
+      "sha256": "04fbc09ac33d7777e0aa457ce6a52493eeee5d53462e684a326a17926331279c",
+      "audioCodec": "opus",
+      "asrInput": "normalized mono16k MP3; atempo=0.5",
+      "rawTranscript": "asr-raw/sloping-B.txt",
+      "mapRepoPath": "DnVzKVdBuY0/recordings/DnVzKVdBuY0-sloping-B-map.json",
+      "sourceStartSeconds": 1270.052601,
+      "sourceEndSeconds": 1310.458133,
+      "captureRate": 2,
+      "timeAccuracy": "approximate player mapping; not word-aligned"
+    },
+    {
+      "clip": "C",
+      "repoPath": "DnVzKVdBuY0/recordings/DnVzKVdBuY0-sloping-C.webm",
+      "sha256": "0e57fcc45e4963543cd3846359da69bc1c5a253ef671a1b8f3041071eb2e9a0b",
+      "audioCodec": "opus",
+      "asrInput": "normalized mono16k MP3; atempo=0.5",
+      "rawTranscript": "asr-raw/sloping-C.txt",
+      "mapRepoPath": "DnVzKVdBuY0/recordings/DnVzKVdBuY0-sloping-C-map.json",
+      "sourceStartSeconds": 1300.015543,
+      "sourceEndSeconds": 1340.418765,
+      "captureRate": 2,
+      "timeAccuracy": "approximate player mapping; not word-aligned"
+    },
+    {
+      "clip": "D",
+      "repoPath": "DnVzKVdBuY0/recordings/DnVzKVdBuY0-sloping-D.webm",
+      "sha256": "e2d1d2ce261091f8cdbe1698cae831ee1b95374ec8ce885232f18d4cae517a1f",
+      "audioCodec": "opus",
+      "asrInput": "normalized mono16k MP3; atempo=0.5",
+      "rawTranscript": "asr-raw/sloping-D.txt",
+      "mapRepoPath": "DnVzKVdBuY0/recordings/DnVzKVdBuY0-sloping-D-map.json",
+      "sourceStartSeconds": 1335.018904,
+      "sourceEndSeconds": 1370.369514,
+      "captureRate": 2,
+      "timeAccuracy": "approximate player mapping; not word-aligned"
+    }
+  ],
+  "rawTranscriptHashes": [
+    {
+      "repoRelativePath": "asr-raw/sloping-A.txt",
+      "sha256": "09ce7f72e890674e48099f7e41e7f9ebd0a699302071ac59982273e14f84d5cc"
+    },
+    {
+      "repoRelativePath": "asr-raw/sloping-B.txt",
+      "sha256": "ec2d5ef29c5312b9cf0c9d91f7126661c68ae6f5a341cfd1002dbcc1dbd258f8"
+    },
+    {
+      "repoRelativePath": "asr-raw/sloping-C.txt",
+      "sha256": "7cea69a1294be6b18e90934f6b82a29aad3684f7b96f5c372f9df9ad64b43e5f"
+    },
+    {
+      "repoRelativePath": "asr-raw/sloping-D.txt",
+      "sha256": "7466185aa2d0d1f9cda94f9b5dad0fa58835ee615ec9bb83d393234fa2e1a138"
+    },
+    {
+      "repoRelativePath": "asr-raw/sloping-A-6-17s.txt",
+      "sha256": "bce1ac88b12dc0bc880d48fadd93e935c08b3c499b94fcb6868a061f3eb2e72a"
+    },
+    {
+      "repoRelativePath": "asr-raw/sloping-C-10-31s.txt",
+      "sha256": "97dbb8a5f3300b70358a27df2e9776bcb04649da23ff081a8aa93777082b5d64"
+    },
+    {
+      "repoRelativePath": "asr-raw/sloping-D-20-35s.txt",
+      "sha256": "1ab086fb5d3e2956d5afa8ba9d08e2f2876875f5a34c08d134a1505f6343f2fb"
+    }
+  ],
+  "status": "fresh machine transcription, not native listening; no word confidence/timestamps returned; no code change"
+}
