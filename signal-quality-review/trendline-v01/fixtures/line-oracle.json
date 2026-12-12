@@ -1,0 +1,8 @@
+{
+  "description": "T06 unit oracle from accepted protocol. Not a full pivot/OHLC availability fixture.",
+  "A": {"t": 0, "p": 120},
+  "B": {"t": 10, "p": 110},
+  "previous": {"t": 20, "close": 99.8, "line": 100},
+  "current": {"t": 21, "close": 99.5, "line": 99},
+  "expectedCrossover": true
+}

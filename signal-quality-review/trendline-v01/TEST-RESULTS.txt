@@ -1,0 +1,3 @@
+PASS context: hand oracle, prefix/closed, ATR exact parity/gap, validation, ties/dual, native subset, quality equality
+PASS trendline: numerical oracle, freeze/plan, strict trigger, next-bar, priority, terminal, H1, snapshot transition, prefix replay
+PASS parity: 48 seeded histories x 160 bars, native alternating chain/raw highs/geometry/quality/p0-validity before horizontal gates
