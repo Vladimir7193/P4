@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-12",
+  "input_commit": "d4f794183ba9954caab9a6fa227111a349bcc324",
+  "checkpoint_commit": "9fc52fd1b44031ba411e9508dca21ab7e19c20a1",
+  "verified_runtime_commit": "795e9767f311a5ae885442c61347bffbc69d0cab",
+  "zip_sha256": "cc5ea2a5628a15d10ceedfb2a4aa2a703713484ad27f440de2d2dfcf2bc462ca",
+  "fresh_results": {
+    "focused": {
+      "tests": 19,
+      "seconds": 0.223,
+      "result": "OK"
+    },
+    "full_patched_tree": {
+      "tests": 501,
+      "seconds": 12.99,
+      "result": "OK"
+    },
+    "patch_selected_assets": 78,
+    "patch_equality": true,
+    "invariance": "PASS"
+  },
+  "production_changes": false,
+  "limits": [
+    "synthetic offline only",
+    "Python socket guard not OS sandbox; reviewed local Node/P3 subprocesses",
+    "no Windows/live/deploy/trades",
+    "no market precision/recall/PnL"
+  ],
+  "evidence_sha256": {
+    "focused.log": "75647c5f2c448ba603bba6633270a3df2873457c8f8b00f996472f1e8a8732bf",
+    "full-suite.log": "a3d36be9ad17add764af7824de936c1c413774ec7280b38b48fd3255cdbc169a",
+    "invariance.json": "8383205e5bb4cb1bc06dae68f3084a18529ee9cafba9a3ff58c26e6ed5a118c5",
+    "patch-verification.json": "0ec6c29397e882dfcd86e7b2036715a6d96d9f200d6309573b03de8061c2b920",
+    "patch-apply.log": "ea2aecc38ef349d20a961acd5ed36a6d7d394f30a3b55f3cf85fd95e4c40105b",
+    "author-source-check.json": "45c82f4782414e02e7b040b28d7c9d47c19ca090d21600208bd0613f4105f7c1",
+    "environment.json": "0ce602cb3f41eab3d55183f17adeafd7eded18921d336a916f6d53ea93511256",
+    "reproduce.py": "29c4986c97ce1917dc0cac2348c1a4b937e6a55a9122fdd0626e321376cafdab",
+    "reproduction.log": "fd8f68119a61d264b7657595b7e558c562b6eb0b8d3a8b99cc945316abf3cec2"
+  },
+  "reproduction_runner_result": "PASS: clean patch equality, focused/full offline tests and synthetic invariance"
+}

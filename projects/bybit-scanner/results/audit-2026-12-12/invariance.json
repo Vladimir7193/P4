@@ -1,0 +1,22 @@
+{
+  "result": "PASS",
+  "sources": {
+    "baseline_engine": {
+      "path": "/tmp/bybit-patch-check/original/engine.py",
+      "sha256": "cc4e84b53a06187b8967c00457e0525eab3776d8bf940d56ccf9131ccc7277f1"
+    },
+    "current_engine": {
+      "path": "/tmp/bybit-current/engine.py",
+      "sha256": "f55f4fcfb4c8eb8f2cdc904460afb2341dca08a9353345cec3571614f7601f6e"
+    },
+    "runner_sha256": "ddced7307a0e07435fb27ae7af5eb99a4c1e274345048c7d9884221a466d25f7"
+  },
+  "scope": "synthetic invariance only; original fields and rejection reasons identical after removing added evidence",
+  "counts": {
+    "entry_comparisons": 1490,
+    "positive_entries": 150,
+    "setup_comparisons": 864,
+    "full_prefix_comparisons": 680,
+    "frozen_prefix_checks": 2
+  }
+}

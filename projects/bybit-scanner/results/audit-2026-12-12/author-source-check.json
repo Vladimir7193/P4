@@ -1,0 +1,17 @@
+{
+  "url": "https://www.youtube.com/watch?v=fqloAOmIIVk",
+  "extraction_sha256": "05312a467139bcc5b8377101b359e718276b6469733e18f8a242f3b54249908d",
+  "extraction_characters": 45456,
+  "has_error_401_marker": true,
+  "transcript_section_found": false,
+  "evidence": "title/description/chapters only; no audio/video reviewed",
+  "title": "Как я использую в торговле волны + дивергенции. Торгую 30 сек график + 7 минутный период.",
+  "uploader_handle": "@igor_kripta",
+  "description_terms": [
+    "Фибоначчи",
+    "RSI",
+    "дивергенций",
+    "волнового анализа"
+  ],
+  "numerical_scanner_rules_verified": false
+}
