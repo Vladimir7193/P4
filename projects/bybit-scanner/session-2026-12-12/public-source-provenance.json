@@ -1,0 +1,19 @@
+{
+  "url": "https://www.youtube.com/watch?v=3ST1jeb3tI4",
+  "retrieved_utc": "2026-12-12",
+  "kind": "web text extraction, not original audio or visual verification",
+  "raw_result_sha256": "ade818384e3f3e4df55d7dc8b7bc624029306731ced2b2e1c8952ab468d418ad",
+  "raw_result_local": "/tasklet/threads/a_7h3scagav4beyx01v46n/blocks/b_stsg1n5yebmpazss8frt/result",
+  "has_error_marker": true,
+  "description_supports": [
+    "1m and 5m example",
+    "main five-wave structure and local mini-waves"
+  ],
+  "unresolved": [
+    "exact anchors",
+    "mandatory retest",
+    "entry time",
+    "closed candle convention"
+  ],
+  "note": "No complete transcript republished. Available English text may be translated or dubbed."
+}
