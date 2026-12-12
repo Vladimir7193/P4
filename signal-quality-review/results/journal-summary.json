@@ -1,0 +1,93 @@
+{
+  "version": "1.3.0",
+  "exported_utc": "2026-12-12T07:46:48.983Z",
+  "input_manifest": {
+    "observations": {
+      "name": "bybit-012-v1.3.0-observations.json",
+      "bytes": 247546,
+      "sha256": "67fc63f4e3dc2372349d0df2ece4abeba18b087e17e7b73056b68427b4ee4055"
+    },
+    "retests": {
+      "name": "bybit-012-v1.3.0-retests (1).csv",
+      "bytes": 4986,
+      "sha256": "16eead27fd49b4bce0cb126dc1879d8e67a6b5709f5af8a8b1bc56e103f0550e"
+    },
+    "events": {
+      "name": "bybit-012-v1.3.0-events.csv",
+      "bytes": 3295,
+      "sha256": "2a2a31c002ab66d18cdbbafbd45585a80a9af23dc6620aa96ba876fbce3071db"
+    }
+  },
+  "rows": {
+    "observations": 12,
+    "retests": 12,
+    "events": 12,
+    "unique_observations": 12
+  },
+  "states": {
+    "invalid": 4,
+    "confirmed": 7,
+    "touched": 1
+  },
+  "timeframes": {
+    "5": 6,
+    "15": 5,
+    "60": 1
+  },
+  "directions": {
+    "1": 6,
+    "-1": 6
+  },
+  "telegram": {
+    "expired": 2,
+    "uncertain": 1,
+    "sent": 1,
+    "off": 8
+  },
+  "symbol_count": 11,
+  "breakout_range_utc": [
+    "2026-12-12T03:00:00+00:00",
+    "2026-12-12T07:25:00+00:00"
+  ],
+  "breakout_delay_sec": {
+    "min": 2.648,
+    "median": 30.136000000000003,
+    "max": 76.362
+  },
+  "breakouts_detected_after_10s": 11,
+  "confirmed_flow": {
+    "n": 7,
+    "available": 0,
+    "pass": 0,
+    "reason_counts": {
+      "неполное окно наблюдения": 6,
+      "нет свежих сделок": 5,
+      "событие обнаружено с задержкой": 7,
+      "нет свежего bid/ask": 4
+    }
+  },
+  "rr_gross": {
+    "min": 1.5607913088426062,
+    "median": 1.9345958978659756,
+    "max": 2.63042856137133
+  },
+  "risk_pct": {
+    "min": 0.028210453094093806,
+    "median": 1.4830119158796449,
+    "max": 13.597933644040312
+  },
+  "rr_fee_scenario": {
+    "fee_pct_each_side": 0.055,
+    "not_actual_fee": true,
+    "below_1_5": 5
+  },
+  "csv_json_consistency": "12 IDs/state/bars and breakout price, points, RR, telegram matched; all stored source bars end at breakout, no retest replay bars",
+  "limitations": [
+    "not trades or outcomes",
+    "no full base-engine configuration",
+    "no full signal universe/rejection denominators",
+    "detected is browser clock, no saved exchange offset",
+    "no retest detection timestamp or raw flow; missing flow is not negative delta",
+    "all saved candles stop at breakout; cannot assess future MFE/MAE, SL/target outcomes"
+  ]
+}
