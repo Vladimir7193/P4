@@ -1,0 +1,251 @@
+--- /tasklet/drive/projects/bybit-scanner/build-2026-12-12-continuation/server.py	2026-12-12 05:42:37.058000000 +0000
++++ /tmp/bybit-work/Bybit-Scanner-MANUAL-MTF/server.py	2026-12-12 05:45:08.987706840 +0000
+@@ -1,3 +1,4 @@
++from temporal_slice import ObservedRevisions, TemporalUnknown
+ """Local-only Bybit research scanner. Python 3.11+, no exchange API key needed."""
+ import argparse
+ import asyncio
+@@ -161,6 +162,8 @@
+         self.tickers = {}
+         self.minutes = {}
+         self.seconds = {}
++        self.temporal_revisions = {}
++        self.temporal_generation = Counter()
+         self.context = {}
+         self.liquidity_history = {}
+         self.builders = {}
+@@ -215,15 +218,25 @@
+                         (table, ident, kind, self.now(), json.dumps(values, ensure_ascii=False)))
+         self.db.commit()
+ 
+-    def freeze_event(self, data, candidate, symbol, delivery, timeframe=7):
++    def freeze_event(self, data, candidate, symbol, delivery, timeframe=7, entry_context=None):
+         table = "manual_candidates" if candidate else "signals"
+         if self.db.execute(f"SELECT 1 FROM {table} WHERE symbol=? AND setup_id=?", (symbol, data["setup_id"])).fetchone():
+             return None
+         bars = (self.minutes.get(symbol, []) if timeframe == 7
+                 else self.mtf_bars.get((symbol, timeframe), []))
++        if entry_context is not None and not candidate:
++            bars = entry_context["slice"].minutes
+         prefix = {"setup_bars": [c.json() for c in bars],
+                   "bars15": [] if candidate else [c.json() for c in self.seconds.get(symbol, [])
+                       if c.t >= self.allowed_from.get(symbol, 0)]}
++        if entry_context is not None and not candidate:
++            selected = entry_context["slice"]
++            prefix["bars15"] = [c.json() for c in selected.seconds]
++            data["temporal_contract"] = {"version": "A-current-revision-v1",
++                "trigger_close_ms": selected.trigger_close_ms,
++                "decision_mono_ns": selected.decision_mono_ns,
++                "max_usable_mono_ns": selected.max_usable_mono_ns,
++                "generation": entry_context["generation"], "run_id": self.run_id}
+         freeze(data, candidate, self.now(), self.market_observations.get(symbol),
+                digest(prefix), delivery == "pending", self.implementation_hash)
+         if candidate:
+@@ -675,6 +688,7 @@
+ 
+     def invalidate_streams(self, symbols=None, cause="unspecified"):
+         for symbol in symbols if symbols is not None else self.symbols:
++            self.temporal_generation[symbol] += 1
+             self.builders.pop(symbol, None)
+             self.finalized_builders.pop(symbol, None)
+             self.candle_pending.pop(symbol, None)
+@@ -695,6 +709,23 @@
+         merged = {c.t: c for c in target.get(symbol, [])}
+         merged.update({c.t: c for c in candles})
+         target[symbol] = sorted(merged.values(), key=lambda c: c.t)[-limit:]
++        # Record only actual validated materialization, never OHLC close+grace.
++        # One bounded index per cached symbol mirrors the two bounded raw tails.
++        index = self.temporal_revisions.setdefault(symbol, ObservedRevisions(capacity=5700))
++        retained = {(symbol, 60, c.t) for c in self.minutes.get(symbol, [])}
++        retained.update((symbol, 15, c.t) for c in self.seconds.get(symbol, []))
++        for key in list(index.rows):
++            if key not in retained:
++                index.rows.pop(key, None)
++        try:
++            at = time.monotonic_ns()
++            for c in candles:
++                if self._valid_candle(c):
++                    index.observe(symbol, tf, c, usable_mono_ns=at)
++        except TemporalUnknown:
++            # Clock-domain uncertainty cannot certify the old cache.
++            self.temporal_revisions.pop(symbol, None)
++            self.temporal_generation[symbol] += 1
+         if tf == 60:
+             self.reconcile_candles(symbol, candles)
+ 
+@@ -732,6 +763,13 @@
+                     if not repair:
+                         rows = self.db.execute("SELECT t,o,h,l,c,v FROM candles WHERE symbol=? AND tf=15 ORDER BY t DESC LIMIT 1200", (symbol,)).fetchall()
+                         self.seconds[symbol] = sorted((Candle(*r) for r in rows), key=lambda c:c.t)
++                        # Reloaded bytes have no revision availability provenance.
++                        index = self.temporal_revisions.get(symbol)
++                        if index is not None:
++                            for key in list(index.rows):
++                                if key[1] == 15:
++                                    index.rows.pop(key, None)
++                        self.temporal_generation[symbol] += 1
+                         self.reconcile_candles(symbol)
+                     self.ready.add(symbol)
+                     if self.history_pending.get(symbol) is revision:
+@@ -776,7 +814,7 @@
+                 self.ready.discard(symbol)
+                 for mapping in (self.minutes, self.seconds, self.context, self.builders,
+                                 self.allowed_from, self.reasons, self.setup_cache,
+-                                self.history_pending, self.async_setup_cache):
++                                self.history_pending, self.async_setup_cache, self.temporal_revisions):
+                     mapping.pop(symbol, None)
+                 self.finalized_builders.pop(symbol, None)
+                 self.candle_pending.pop(symbol, None)
+@@ -951,6 +989,10 @@
+             # amend a past entry; stop until a new contiguous live window forms.
+             self.db.execute("DELETE FROM candles WHERE symbol=? AND tf=15 AND t=?", (symbol, bucket))
+             self.seconds[symbol] = [c for c in self.seconds.get(symbol, []) if c.t != bucket]
++            index = self.temporal_revisions.get(symbol)
++            if index is not None:
++                index.rows.pop((symbol, 15, bucket), None)
++            self.temporal_generation[symbol] += 1
+             self._revoke_candle_signals(symbol, "Поздняя сделка изменила закрытую свечу")
+             retained = self.finalized_builders.get(symbol, {}).get(bucket)
+             self.journal_continuity("late_trade", symbol,
+@@ -1008,7 +1050,46 @@
+         self.setup_cache[symbol] = (key, setup, reason)
+         return setup, reason, bars
+ 
+-    def evaluate(self, symbol, analysis=None):
++    def capture_entry_context(self, symbol):
++        """Called without await on the event loop; all calculations use this slice."""
++        minutes = tuple(self.minutes.get(symbol, []))
++        seconds = tuple(c for c in self.seconds.get(symbol, [])
++                        if c.t >= self.allowed_from.get(symbol, 0))
++        if not seconds:
++            raise TemporalUnknown("missing_trigger")
++        index = self.temporal_revisions.get(symbol)
++        if index is None:
++            raise TemporalUnknown("revision_unknown")
++        D = time.monotonic_ns()
++        if D < index.last_observed_ns:
++            self.temporal_revisions.clear()
++            raise TemporalUnknown("clock_regression")
++        selected = index.select(symbol, minutes, seconds,
++            trigger_close_ms=seconds[-1].t+15000, decision_mono_ns=D)
++        return {"slice": selected, "raw_minutes": minutes, "raw_seconds": seconds,
++                "boundary": self.allowed_from.get(symbol, 0),
++                "generation": self.temporal_generation[symbol], "index": index,
++                "rules": copy.deepcopy(self.config["rules"])}
++
++    def entry_context_current(self, symbol, context):
++        index = self.temporal_revisions.get(symbol)
++        if index is not context["index"]:
++            return False
++        try:
++            # Detect correction-away-and-back even when OHLC equality recurs.
++            index.select(symbol, context["raw_minutes"], context["raw_seconds"],
++                trigger_close_ms=context["slice"].trigger_close_ms,
++                decision_mono_ns=context["slice"].decision_mono_ns)
++        except TemporalUnknown:
++            return False
++        return (context["generation"] == self.temporal_generation[symbol]
++                and context["boundary"] == self.allowed_from.get(symbol, 0)
++                and context["rules"] == self.config["rules"]
++                and context["raw_minutes"] == tuple(self.minutes.get(symbol, []))
++                and context["raw_seconds"] == tuple(c for c in self.seconds.get(symbol, [])
++                    if c.t >= self.allowed_from.get(symbol, 0)))
++
++    def evaluate(self, symbol, analysis=None, entry_context=None):
+         if not self.config["scan_enabled"] or symbol not in self.ready:
+             self.reason(symbol, "Сканирование выключено" if not self.config["scan_enabled"]
+                         else "Загрузка минутной истории")
+@@ -1025,11 +1106,25 @@
+             return
+         # A manual 7m candidate is separate from a confirmed entry. Its own
+         # history, clock and setup gates stay mandatory; no 15s gate applies.
++        manual_setup, _, _ = self.current_setup(symbol)
++        self.record_manual_candidate(symbol, manual_setup)
++        if symbol in getattr(self, "candle_pending", {}):
++            self.reason(symbol, "Проверка непрерывности 15с по минутным свечам")
++            return
++        try:
++            if entry_context is None:
++                entry_context = self.capture_entry_context(symbol)
++                # Supplied analysis alone must never bypass the temporal gate.
++                analysis = None
++            if not self.entry_context_current(symbol, entry_context):
++                raise TemporalUnknown("context_changed")
++        except TemporalUnknown as exc:
++            self.reason(symbol, "Временная доступность входных данных неизвестна: " + str(exc))
++            return
+         if analysis is None:
+-            setup, setup_reason, _ = self.current_setup(symbol)
+-        else:
+-            setup, setup_reason, _, _ = analysis
+-        self.record_manual_candidate(symbol, setup)
++            _, analysis = self.calculate_snapshot(entry_context["slice"].minutes,
++                entry_context["slice"].seconds, entry_context["rules"], None)
++        setup, setup_reason, _, _ = analysis
+         if symbol in getattr(self, "candle_pending", {}):
+             self.reason(symbol, "Проверка непрерывности 15с по минутным свечам")
+             return
+@@ -1056,7 +1151,7 @@
+             delivery = "pending" if self.config["telegram_enabled"] else "off"
+             if not result["p3_eligible_at_detection"]:
+                 delivery = "p3_filtered"
+-            inputs = self.freeze_event(result, False, symbol, delivery)
++            inputs = self.freeze_event(result, False, symbol, delivery, entry_context=entry_context)
+             cursor = self.db.execute("INSERT OR IGNORE INTO signals(symbol,setup_id,t,payload,delivery) VALUES(?,?,?,?,?)",
+                 (symbol, result["setup_id"], result["time"], json.dumps(result, ensure_ascii=False), delivery))
+             if cursor.rowcount:
+@@ -1113,17 +1208,22 @@
+             self.evaluate(symbol)
+             self.scan_observe("guard_blocked", key=observation_key)
+             return
+-        minutes = list(self.minutes.get(symbol, []))
+-        boundary = self.allowed_from.get(symbol, 0)
+-        bars15 = [c for c in self.seconds.get(symbol, []) if c.t >= boundary]
++        try:
++            entry_context = self.capture_entry_context(symbol)
++        except TemporalUnknown as exc:
++            self.reason(symbol, "Временная доступность входных данных неизвестна: " + str(exc))
++            self.scan_observe("guard_blocked", key=observation_key)
++            return
++        minutes = list(entry_context["slice"].minutes)
++        bars15 = list(entry_context["slice"].seconds)
++        boundary = entry_context["boundary"]
+         now = self.now()
+         if (not minutes or not bars15
+                 or not 0 <= now-(minutes[-1].t+60000) <= 90000
+                 or not 0 <= now-(bars15[-1].t+15000) <= 20000):
+-            self.evaluate(symbol)
+             self.scan_observe("guard_blocked", key=observation_key)
+             return
+-        rules = copy.deepcopy(self.config["rules"])
++        rules = entry_context["rules"]
+         cached, analysis = await asyncio.to_thread(self.calculate_snapshot, minutes, bars15, rules,
+                                                    self.async_setup_cache.get(symbol))
+         self.scan_observe("computed", key=observation_key, positive=analysis[2] is not None)
+@@ -1133,8 +1233,7 @@
+         current_seconds = [c for c in self.seconds.get(symbol, [])
+                            if c.t >= self.allowed_from.get(symbol, 0)]
+         if (symbol not in self.symbols or self.allowed_from.get(symbol, 0) != boundary
+-                or self.config["rules"] != rules or current_minutes != minutes
+-                or current_seconds != bars15):
++                or not self.entry_context_current(symbol, entry_context)):
+             reasons = [name for name, changed in (
+                 ("symbol_removed", symbol not in self.symbols),
+                 ("stream_generation", self.allowed_from.get(symbol, 0) != boundary),
+@@ -1147,7 +1246,7 @@
+                 self.queue_symbol(symbol)
+             return
+         self.async_setup_cache[symbol] = cached
+-        self.evaluate(symbol, analysis)
++        self.evaluate(symbol, analysis, entry_context=entry_context)
+         self.scan_observe("accepted_current", key=observation_key)
+ 
+     def queue_symbol(self, symbol):
+@@ -1396,6 +1495,7 @@
+         updated["mtf_liquidity"] = info
+         updated.setdefault("assessment_provenance", {})["mtf_liquidity"] = {
+             "version": "mtf-liquidity-closed-native-info-v1", "basis": "experimental_information_not_filter",
++            "temporal_scope": "post_decision_information_not_contract_A",
+             "code_hash": self.implementation_hash, "evaluated_at": self.now()}
+         partial = None
+         if outcome != "calculated":
