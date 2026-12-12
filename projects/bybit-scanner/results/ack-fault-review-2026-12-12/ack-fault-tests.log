@@ -1,0 +1,11 @@
+test_01_outcome_write_fault_kills_notifier_but_optional_ack_survives (test_ack_fault_review.AckFaultReview.test_01_outcome_write_fault_kills_notifier_but_optional_ack_survives) ... ok
+test_02_final_write_fault_leaves_durable_sent_attempt (test_ack_fault_review.AckFaultReview.test_02_final_write_fault_leaves_durable_sent_attempt) ... ok
+test_03_durable_sent_attempt_not_used_when_optional_journal_missing (test_ack_fault_review.AckFaultReview.test_03_durable_sent_attempt_not_used_when_optional_journal_missing) ... ok
+test_04_combined_optional_and_outcome_fault_is_truthfully_unknown (test_ack_fault_review.AckFaultReview.test_04_combined_optional_and_outcome_fault_is_truthfully_unknown) ... ok
+test_05_cancel_during_mock_request_never_returns_to_pending (test_ack_fault_review.AckFaultReview.test_05_cancel_during_mock_request_never_returns_to_pending) ... ok
+test_06_control_optional_journal_absent_clean_send_still_accepted (test_ack_fault_review.AckFaultReview.test_06_control_optional_journal_absent_clean_send_still_accepted) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.105s
+
+OK
