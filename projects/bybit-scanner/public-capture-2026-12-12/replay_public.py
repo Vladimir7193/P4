@@ -100,7 +100,10 @@ def reference_inputs(rows):
     Source minutes filtered to trigger close; all receive-known at decision_seq.
     """
     minutes={}; trades=defaultdict(list); seen=set(); fine={}; pending=[]; stats=Counter(); current_transport=None
-    snapshots=[]; eval_start=None; lower_exchange=None; confirmed=set(); proofed=set()
+    snapshots=[]; eval_start=None; lower_exchange=None; confirmed=set(); proofed=set(); late_invalidations=[]; ack=False
+    window=next((r['payload'] for r in rows if r['kind']=='window_start'),None)
+    start_mono=next((r['receive_mono_ns'] for r in rows if r['kind']=='window_start'),None)
+    first_ts=next((r['payload'].get('ts') for r in rows if r['kind']=='ws_message' and isinstance(r['payload'].get('ts'),int)),None)
     for row in rows:
         p=row['payload'];kind=row['kind']
         if kind=='window_start':eval_start=p['evaluation_start_mono_ns']
@@ -112,11 +115,19 @@ def reference_inputs(rows):
                 t=int(b[0]);c=dict(zip(('o','h','l','c','v'),map(float,b[1:6])));c['t']=t
                 if t+60000<=now:minutes[t]=c
             stats['rest_closed_minutes']=len(minutes)
-        if kind=='stream_reset':
-            current_transport=row['transport_session'];trades.clear();fine.clear();seen.clear();confirmed.clear();proofed.clear();lower_exchange=None
+        if kind in ('stream_reset','recording_gap','stream_error','stream_end'):
+            current_transport=row.get('transport_session');trades.clear();fine.clear();seen.clear();confirmed.clear();proofed.clear();lower_exchange=None;ack=False
         if kind!='ws_message':continue
+        if not window or not start_mono<=row['receive_mono_ns']<window['end_mono_ns']:
+            stats['outside_fixed_receive_window_messages']+=1;continue
+        if p.get('op')=='subscribe':
+            ack=p.get('success') is True
+            stats['subscription_ack_success' if ack else 'subscription_ack_failure']+=1
+            continue
         topic=p.get('topic','')
         if not topic:continue
+        if not ack:
+            stats['unacknowledged_topic_messages']+=1;continue
         if lower_exchange is None and isinstance(p.get('ts'),int):lower_exchange=((p['ts']//60000)+1)*60000
         if topic.startswith('publicTrade.'):
             for t in p.get('data',[]):
@@ -124,7 +135,9 @@ def reference_inputs(rows):
                 if tid is None:stats['missing_trade_id']+=1;continue
                 if key in seen:stats['duplicate_trades']+=1;continue
                 seen.add(key);T=int(t['T']);minute=T//60000*60000
-                if minute in proofed:stats['late_after_frozen_minute']+=1
+                if minute in proofed:
+                    stats['late_after_frozen_minute']+=1
+                    late_invalidations.append({'minute_ms':minute,'late_seq':row['seq'],'transport_session':current_transport})
                 trades[T//15000*15000].append((T,float(t['p']),float(t['v']),row['seq']))
         if topic.startswith('kline.1.'):
             for k in p.get('data',[]):
@@ -152,17 +165,17 @@ def reference_inputs(rows):
                     close=b['t']+15000
                     if eval_start is None or row['receive_mono_ns']<eval_start:stats['warmup_prefix_excluded']+=1;continue
                     # Only a decision whose trigger close is after diagnostic warmup exchange boundary.
-                    start_row=next(r for r in rows if r['kind']=='window_start')
-                    first_ts=next((r['payload'].get('ts') for r in rows if r['kind']=='ws_message' and isinstance(r['payload'].get('ts'),int)),None)
                     if first_ts is None or close<first_ts+60000:stats['warmup_prefix_excluded']+=1;continue
                     payload={'minute':[minutes[x] for x in sorted(minutes) if x+60000<=close],
                              'fine':[fine[x] for x in sorted(fine) if x+15000<=close],
                              'decision_seq':row['seq'],'decision_mono_ns':row['receive_mono_ns'],'decision_exchange_ms':p.get('ts'),
                              'delivery_closed':[fine[x] for x in sorted(fine)],
-                             'trigger_close_ms':close,'profile':'post_minute_confirm_code_reference',
+                             'trigger_close_ms':close,'profile':'post_minute_confirm_code_reference','native_lookback_coverage':'not_proven; retained REST minute history plus contiguous observed fine suffix; not native eligibility',
                              'transport_session':current_transport}
                     payload['input_sha256']=digest({'minute':payload['minute'],'fine':payload['fine']})
                     snapshots.append(payload)
+    for snap in snapshots:
+        snap['future_late_trade_invalidations']=[x for x in late_invalidations if x['transport_session']==snap['transport_session'] and x['late_seq']>snap['decision_seq'] and x['minute_ms']<snap['trigger_close_ms']]
     return snapshots,dict(stats)
 
 WORKER=r'''
@@ -182,7 +195,7 @@ for p in rows:
  start=time.perf_counter_ns();bars=engine.aggregate(m,7,engine.DEFAULT_RULES['anchor_7m']);setup,reason=engine.setup_7m(bars,engine.DEFAULT_RULES);setup_end=time.perf_counter_ns()
  signal,entry_reason=engine.entry_15s(f,setup,engine.DEFAULT_RULES) if setup else (None,reason);end=time.perf_counter_ns()
  delivery=stale_delivery.check(signal,now=p['decision_exchange_ms'],closed=p['delivery_closed']) if signal and stale_delivery and isinstance(p.get('decision_exchange_ms'),int) else None
- out.append({'existing_helper_reference':delivery,'input_sha256':p['input_sha256'],'decision_seq':p['decision_seq'],'trigger_close_ms':p['trigger_close_ms'],'setup':setup,'signal':signal,'reason':entry_reason,'setup_ns':setup_end-start,'entry_ns':end-setup_end})
+ out.append({'existing_helper_reference':delivery,'input_sha256':p['input_sha256'],'decision_seq':p['decision_seq'],'trigger_close_ms':p['trigger_close_ms'],'setup':setup,'entry_called':setup is not None,'signal':signal,'reason':entry_reason,'setup_ns':setup_end-start,'entry_ns':end-setup_end})
 print(json.dumps({'rules':engine.DEFAULT_RULES,'outcomes':out},sort_keys=True))
 '''
 
@@ -220,10 +233,27 @@ def analyze(root,original=None,candidate=None):
                 q,reason=book.at(r['receive_mono_ns']);counts['quote_at_market_message_'+(reason or 'usable')]+=1
                 if q:age_observations.append(q['age_ms'])
     inputs,reference_stats=reference_inputs(rows)
+    window=next((r for r in rows if r['kind']=='window_start'),None)
+    expected=[]
+    if window and clocks:
+        # Conservative constant-offset interval from initial REST sample; drift beyond
+        # observed local clock checks is UNKNOWN, not a calibrated UTC accuracy claim.
+        lo,hi=clocks[0]['exchange_minus_local_offset_interval_ms'];start=window['payload']['start_wall_ns']/1e6
+        a=math.ceil((start+60000+hi)/15000)*15000
+        b=math.floor((start+m['configuration']['duration_seconds']*1000+lo)/15000)*15000
+        byclose={x['trigger_close_ms']:x for x in inputs}
+        for close in range(a,b+1,15000):
+            snap=byclose.get(close)
+            state='diagnostic_source_proven_postconfirm' if snap and not snap['future_late_trade_invalidations'] else 'unknown_censored'
+            expected.append({'trigger_close_ms':close,'state':state,'decision_seq':snap['decision_seq'] if snap else None,
+                             'reason':None if state.startswith('diagnostic_source_proven') else 'missing_recording_or_trade_proof_or_late_invalidation'})
     result={'schema_version':1,'recording_id':m['recording_id'],'ledger_manifest_sha256':hashlib.sha256((root/'manifest.json').read_bytes()).hexdigest(),
             'ledger_integrity':'PASS','events':len(rows),'ws_topics':dict(topics),'counters':dict(counts),'bbo_anomalies':dict(book.anomalies),
             'spread_bps':quantiles(spreads),'quote_update_interval_ms':quantiles(intervals),'quote_age_at_market_message_ms':quantiles(age_observations),
-            'recorder_receive_to_usable_ms':quantiles(materialize),'clock_samples':clocks,'wall_clock_steps_over_100ms':wallsteps,
+            'recorder_receive_to_append_entry_ms':quantiles(materialize),'clock_samples':clocks,'wall_clock_steps_over_100ms':wallsteps,
+            'expected_prefixes':expected,'expected_prefix_partition':dict(Counter(x['state'] for x in expected)),
+            'expected_grid_clock_assumption':'initial REST constant offset bounds, warmup 60s, fixed window; not native scheduler denominator',
+            'recording_gaps':[{'seq':r['seq'],**r['payload']} for r in rows if r['kind']=='recording_gap'],
             'reference':{'scope':'post-minute-confirm code-reference, not native ingestion/queue/delivery','input_snapshots':len(inputs),'coverage_stats':reference_stats},
             'production_queue_latency':None,'production_mtf_latency':None,'precision':None,'recall':None,'profitability':None,
             'assumptions':'fresh BBO max local receive age 2000ms; quotes not fills; no upstream completeness claim'}
@@ -234,9 +264,10 @@ def analyze(root,original=None,candidate=None):
             semantic=[{k:v for k,v in x.items() if k not in ('setup_ns','entry_ns')} for x in arm['outcomes']]
             semantics[name]=digest(semantic)
             result['reference'][name]={'rules':arm['rules'],'source_sha256':arm['source_sha256'],'semantic_sha256':semantics[name],
-                'outcomes':arm['outcomes'],'signals':sum(x['signal'] is not None for x in semantic),
-                'setup_function_cpu_ms':quantiles([x['setup_ns']/1e6 for x in arm['outcomes']]),
-                'entry_function_cpu_ms':quantiles([x['entry_ns']/1e6 for x in arm['outcomes']])}
+                'outcomes':arm['outcomes'],'function_positive_snapshots':sum(x['signal'] is not None for x in semantic),
+                'unique_frozen_signal_payloads':len({digest(x['signal']) for x in semantic if x['signal'] is not None}),
+                'aggregate_setup_elapsed_ms':quantiles([x['setup_ns']/1e6 for x in arm['outcomes']]),
+                'entry_phase_elapsed_ms':quantiles([x['entry_ns']/1e6 for x in arm['outcomes']])}
         pairs=[]
         for name,arm in arms.items():
             for o in arm['outcomes']:

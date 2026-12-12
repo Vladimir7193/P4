@@ -1,0 +1,111 @@
+{
+  "files": {
+    "HANDOFF-RU.md": {
+      "bytes": 3445,
+      "sha256": "9601279d83521e6611dce01537f769669c435e1ebd08b39f5f60988f034a4008"
+    },
+    "OPERATIONS-RU.md": {
+      "bytes": 2309,
+      "sha256": "1000a669aa17a88814a7d17ba230f8d1cfc2f1ff6125a3b0e7a0de53113f76a6"
+    },
+    "PREREGISTRATION-RU.md": {
+      "bytes": 4390,
+      "sha256": "a15c031385b64fa08ec40e90346bbf5667d5bba90c86fdfd65fe75167e864d02"
+    },
+    "REPORT-RU.md": {
+      "bytes": 12224,
+      "sha256": "0661a581e149f07af14609b357270f4acf38e1641a99a61d96f5505c57749c3e"
+    },
+    "REVIEW-RU.md": {
+      "bytes": 2338,
+      "sha256": "71309e82b43dba34158dca93514b6e7b3455b5a9637c433d7fc8826c9270f70f"
+    },
+    "capture_public.py": {
+      "bytes": 8323,
+      "sha256": "6f8a57140a787ac8ee7ba6c62a74d6a3c4fcc8514ddfc9ea8e7ee3027cae1e49"
+    },
+    "capture_public_v1.py": {
+      "bytes": 8140,
+      "sha256": "ef616b207ceed5fc680939dce41ab07d37a5f900d4621f1d150fff0eff551e93"
+    },
+    "evidence/baseline28.log": {
+      "bytes": 4017,
+      "sha256": "024bc3273da3c1e8b8cf27d0414ec6f206ef26e9a5e4f3f59dcfde91ec82f8e7"
+    },
+    "evidence/baseline5.log": {
+      "bytes": 820,
+      "sha256": "e5fe934b8107a3623b705a4c1c2332c794592c12e9455fa3e9961cbe3e5bc534"
+    },
+    "evidence/capture/ledger-001.jsonl": {
+      "bytes": 978653,
+      "sha256": "db232eb79508e1382d5f65c351a7b8af6f227ff61cd0e41daff8fbf9ed1fb5a4"
+    },
+    "evidence/capture/ledger-002.jsonl": {
+      "bytes": 1048046,
+      "sha256": "fa8540c43657ac0a22e18dc0fdc9ba923ce6d80d3cdec35d79a797134f81eb42"
+    },
+    "evidence/capture/ledger-003.jsonl": {
+      "bytes": 922879,
+      "sha256": "96fcd461d38df569e9b0f21ce871e61f9f4ba538bac7c0b1bae19af4dc1276c0"
+    },
+    "evidence/capture/ledger-004.jsonl": {
+      "bytes": 2483,
+      "sha256": "42aa698825d7ac383828ec222a1224590bb84fd0317f3fd10f451f30d60b00f0"
+    },
+    "evidence/capture/manifest.json": {
+      "bytes": 1792,
+      "sha256": "3f66e28a2fb78a2956db240f77c34055c86e6f43e2db71ea1a500bed11fbac0a"
+    },
+    "evidence/harness-tests.log": {
+      "bytes": 3709,
+      "sha256": "e211b6d923e021c43ae95b28013078962316dc47c974836c57aa4d578c85b929"
+    },
+    "evidence/reproducibility.json": {
+      "bytes": 1631,
+      "sha256": "77bf875fc2a803a521e46fd5e767b9252df2d32c2f1264aa9ba93a4878f8b797"
+    },
+    "evidence/run1/quotes.jsonl": {
+      "bytes": 647028,
+      "sha256": "d761b57cb04f26342be1bda30569f1bf47d85747b596e39dfe64a775556e59ae"
+    },
+    "evidence/run1/reference-inputs.jsonl": {
+      "bytes": 319871,
+      "sha256": "d5d57211996e98949c8cdcef23178a1facc9d4c37c2c8c9ee04a0bd691c2a5e3"
+    },
+    "evidence/run1/replay-summary.json": {
+      "bytes": 25305,
+      "sha256": "479ef1c91d1c4e491fcee454db18744194be163e139becc9c25534813cddc17f"
+    },
+    "evidence/run2/replay-summary.json": {
+      "bytes": 25306,
+      "sha256": "58d1ea1eacc4c2ec5fa0b04fd38ee7905a4771ef4760506449a3095f374058ac"
+    },
+    "evidence/verify-repeat.log": {
+      "bytes": 441,
+      "sha256": "031db259a729e57119d92b518363ea05bd14a4ef429e093950905b573f0087c7"
+    },
+    "replay_public.py": {
+      "bytes": 22134,
+      "sha256": "2dee618b9f28626dc70b26a4242c8cbf0fa6694c948440bfcd6c9bd0d3a4a0a7"
+    },
+    "resume_capture.py": {
+      "bytes": 5407,
+      "sha256": "f9137fdf59a20201f376e7e4888af62987b650a2fd46b025570bf558df175292"
+    },
+    "resume_capture_v1.py": {
+      "bytes": 4909,
+      "sha256": "dd8f9f0c4de93dd4639188ed0c44d9f1bd475e447333991f3fcc7549c69bceb3"
+    },
+    "test_public.py": {
+      "bytes": 10573,
+      "sha256": "0c7e043652d39349597d06ab1e915760f4932d7952df27b5e88388a9e84e362e"
+    },
+    "verify_replay.py": {
+      "bytes": 1357,
+      "sha256": "6847ea5678d628c2d946a268a869441bed53160d0f52299b7162a3cced540fdf"
+    }
+  },
+  "schema_version": 1,
+  "scope": "all package files except this manifest; stored normalized capture, not raw wire",
+  "secret_scan_exact_supplied_proxy_endpoint_username_password": "PASS"
+}

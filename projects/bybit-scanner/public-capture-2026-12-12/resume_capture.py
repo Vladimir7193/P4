@@ -13,12 +13,14 @@ def resume(root,segment_seconds):
     first=rows[0];window=next(r for r in rows if r['kind']=='window_start');config=first['payload'];end=window['payload']['end_mono_ns']
     start=clocks();ledger=Ledger(root,first['session_id']);ledger.seq=len(rows);ledger.chunk=len(files)
     ledger.total=sum(p.stat().st_size for p in files);ledger.counts=Counter(r['kind'] for r in rows)
-    ledger.append('recording_gap',{'reason':'previous_recorder_process_terminated_without_capture_end',
+    ledger.append('recording_gap',{'reason':'clean_segment_continuation' if rows[-1]['kind']=='segment_end' else 'previous_recorder_process_terminated_without_capture_end',
         'from_receive_mono_ns':rows[-1]['receive_mono_ns'],'until_receive_mono_ns':start['mono_ns'],
         'duration_ms':(start['mono_ns']-rows[-1]['receive_mono_ns'])/1e6,
         'unknown_reason':'no_market_data_received_or_materialized_in_gap','clock_domain':'same_sandbox_kernel_monotonic'},received=start)
     stop='duration_complete' if start['mono_ns']>=end else 'segment_boundary';ws=None
     attempt=sum(r['kind']=='stream_reset' for r in rows)+1;transport=f'ws-{attempt}'
+    if attempt>config['max_connections'] and start['mono_ns']<end:stop='connections_exhausted'
+    ledger.append('source_code',{'transport_session':transport,'recovery_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),'previous_recovery_sha256':hashlib.sha256((Path(__file__).parent/'resume_capture_v1.py').read_bytes()).hexdigest()})
     try:
         if start['mono_ns']<end and attempt<=config['max_connections']:
             p=urlsplit(os.environ['BYBIT_CAPTURE_PROXY']);opts={'http_proxy_host':p.hostname,'http_proxy_port':p.port,
@@ -30,6 +32,7 @@ def resume(root,segment_seconds):
             while time.monotonic_ns()<limit:
                 if ledger.total>=config['max_ledger_bytes'] or ledger.counts['ws_message']>=config['max_messages']:stop='capture_cap';break
                 if time.monotonic()-ping>20:ws.send('{"op":"ping"}');ping=time.monotonic();ledger.append('ping_sent',{},transport=transport)
+                ws.settimeout(max(.001,min(2,(limit-time.monotonic_ns())/1e9)))
                 try:raw=ws.recv();received=clocks()
                 except websocket.WebSocketTimeoutException:continue
                 if not raw:raise EOFError()

@@ -101,4 +101,41 @@ class LedgerTests(unittest.TestCase):
     def test_no_historical_fine_fabrication(self):
         self.assertEqual(reference_inputs([]),([] ,{}))
 
+class ReferenceCoverageTests(unittest.TestCase):
+    def rows(self):
+        out=[]
+        def row(kind,payload,mono,transport='ws-1'):
+            out.append(dict(kind=kind,payload=payload,receive_mono_ns=mono,seq=len(out)+1,transport_session=transport))
+        row('window_start',dict(evaluation_start_mono_ns=0,end_mono_ns=1000000000000),0)
+        row('stream_reset',{},1)
+        row('ws_message',dict(op='subscribe',success=True),2)
+        row('ws_message',dict(topic='orderbook.1.BTCUSDT',ts=60001,data={}),3)
+        for t in range(120000,180000,15000):
+            row('ws_message',dict(topic='publicTrade.BTCUSDT',ts=t,data=[dict(i=str(t),s='BTCUSDT',T=t,p='100',v='1')]),t*1000)
+        row('ws_message',dict(topic='kline.1.BTCUSDT',ts=180010,data=[dict(start=120000,open='100',high='100',low='100',close='100',volume='4',confirm=True)]),900000000000)
+        return out
+    def test_proved_reference_not_native(self):
+        inputs,stats=reference_inputs(self.rows());self.assertEqual(len(inputs),4)
+        self.assertTrue(all('not_proven' in x['native_lookback_coverage'] for x in inputs))
+    def test_outside_window_censored(self):
+        rows=self.rows();rows[-1]['receive_mono_ns']=1000000000000
+        inputs,stats=reference_inputs(rows);self.assertEqual(inputs,[]);self.assertEqual(stats['outside_fixed_receive_window_messages'],1)
+    def test_failed_ack_censored(self):
+        rows=self.rows();rows[2]['payload']['success']=False
+        inputs,stats=reference_inputs(rows);self.assertEqual(inputs,[]);self.assertGreater(stats['unacknowledged_topic_messages'],0)
+    def test_missing_ack_censored(self):
+        rows=self.rows();del rows[2];self.assertEqual(reference_inputs(rows)[0],[])
+    def test_recording_gap_clears_proof(self):
+        rows=self.rows();rows.insert(-1,dict(kind='recording_gap',payload={},receive_mono_ns=500000000000,seq=99,transport_session=None))
+        self.assertEqual(reference_inputs(rows)[0],[])
+    def test_stream_error_and_end_clear_proof(self):
+        for kind in ('stream_error','stream_end'):
+            rows=self.rows();rows.insert(-1,dict(kind=kind,payload={},receive_mono_ns=500000000000,seq=99,transport_session='ws-1'))
+            self.assertEqual(reference_inputs(rows)[0],[])
+    def test_future_append_does_not_mutate_frozen_inputs(self):
+        rows=self.rows();before=reference_inputs(rows)[0];rows.append(dict(kind='ws_message',payload=dict(topic='publicTrade.BTCUSDT',ts=200000,data=[]),receive_mono_ns=950000000000,seq=100,transport_session='ws-1'))
+        self.assertEqual(reference_inputs(rows)[0],before)
+    def test_missing_trade_slot_not_fabricated(self):
+        rows=self.rows();del rows[5];inputs,stats=reference_inputs(rows);self.assertEqual(inputs,[]);self.assertEqual(stats['minute_missing_trade_slot'],1)
+
 if __name__=='__main__':unittest.main(verbosity=2)

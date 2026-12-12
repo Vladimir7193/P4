@@ -1,0 +1,62 @@
+{
+  "capture_scope": "interrupted fixed-window smoke; recording gaps; no native paired validity",
+  "configuration": {
+    "category": "linear",
+    "diagnostic_warmup_seconds": 60,
+    "duration_seconds": 360,
+    "max_connections": 3,
+    "max_ledger_bytes": 33554432,
+    "max_messages": 100000,
+    "proxy_used": true,
+    "quote_freshness_ms": 2000,
+    "scanner_running": false,
+    "symbol": "BTCUSDT",
+    "topics": [
+      "orderbook.1.BTCUSDT",
+      "publicTrade.BTCUSDT",
+      "kline.1.BTCUSDT"
+    ],
+    "trading": false
+  },
+  "counts": {
+    "capture_end": 1,
+    "capture_start": 1,
+    "ping_sent": 7,
+    "recording_gap": 2,
+    "rest_reply": 3,
+    "segment_end": 1,
+    "source_code": 1,
+    "stream_end": 2,
+    "stream_reset": 2,
+    "subscribe_sent": 2,
+    "window_start": 1,
+    "ws_message": 3791
+  },
+  "events": 3814,
+  "files": {
+    "ledger-001.jsonl": {
+      "bytes": 978653,
+      "sha256": "db232eb79508e1382d5f65c351a7b8af6f227ff61cd0e41daff8fbf9ed1fb5a4"
+    },
+    "ledger-002.jsonl": {
+      "bytes": 1048046,
+      "sha256": "fa8540c43657ac0a22e18dc0fdc9ba923ce6d80d3cdec35d79a797134f81eb42"
+    },
+    "ledger-003.jsonl": {
+      "bytes": 922879,
+      "sha256": "96fcd461d38df569e9b0f21ce871e61f9f4ba538bac7c0b1bae19af4dc1276c0"
+    },
+    "ledger-004.jsonl": {
+      "bytes": 2483,
+      "sha256": "42aa698825d7ac383828ec222a1224590bb84fd0317f3fd10f451f30d60b00f0"
+    }
+  },
+  "recorder_sha256": "ef616b207ceed5fc680939dce41ab07d37a5f900d4621f1d150fff0eff551e93",
+  "recording_id": "capture-c0bc111f3c0f",
+  "recovery_sha256": "f9137fdf59a20201f376e7e4888af62987b650a2fd46b025570bf558df175292",
+  "schema_version": 1,
+  "stop_reason": "duration_complete",
+  "terminal": true,
+  "window_start_wall_ns": 1797057890026641392,
+  "ws_messages": 3791
+}

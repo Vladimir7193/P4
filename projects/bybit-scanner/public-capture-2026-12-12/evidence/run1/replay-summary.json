@@ -1,0 +1,527 @@
+{
+  "assumptions": "fresh BBO max local receive age 2000ms; quotes not fills; no upstream completeness claim",
+  "bbo_anomalies": {},
+  "clock_samples": [
+    {
+      "assumption": "exchange timestamp generated within request/response interval; no one-way delay inference",
+      "exchange_minus_local_offset_interval_ms": [
+        -124.13623046875,
+        631.59375
+      ],
+      "exchange_ms": 1797057888169,
+      "round_trip_ms": 755.730616,
+      "seq": 2
+    }
+  ],
+  "counters": {
+    "quote_at_market_message_usable": 708,
+    "stream_end": 2,
+    "stream_reset": 2,
+    "subscribe_success": 2
+  },
+  "events": 3814,
+  "expected_grid_clock_assumption": "initial REST constant offset bounds, warmup 60s, fixed window; not native scheduler denominator",
+  "expected_prefix_partition": {
+    "diagnostic_source_proven_postconfirm": 4,
+    "unknown_censored": 16
+  },
+  "expected_prefixes": [
+    {
+      "decision_seq": null,
+      "reason": "missing_recording_or_trade_proof_or_late_invalidation",
+      "state": "unknown_censored",
+      "trigger_close_ms": 1797057960000
+    },
+    {
+      "decision_seq": null,
+      "reason": "missing_recording_or_trade_proof_or_late_invalidation",
+      "state": "unknown_censored",
+      "trigger_close_ms": 1797057975000
+    },
+    {
+      "decision_seq": null,
+      "reason": "missing_recording_or_trade_proof_or_late_invalidation",
+      "state": "unknown_censored",
+      "trigger_close_ms": 1797057990000
+    },
+    {
+      "decision_seq": null,
+      "reason": "missing_recording_or_trade_proof_or_late_invalidation",
+      "state": "unknown_censored",
+      "trigger_close_ms": 1797058005000
+    },
+    {
+      "decision_seq": null,
+      "reason": "missing_recording_or_trade_proof_or_late_invalidation",
+      "state": "unknown_censored",
+      "trigger_close_ms": 1797058020000
+    },
+    {
+      "decision_seq": null,
+      "reason": "missing_recording_or_trade_proof_or_late_invalidation",
+      "state": "unknown_censored",
+      "trigger_close_ms": 1797058035000
+    },
+    {
+      "decision_seq": null,
+      "reason": "missing_recording_or_trade_proof_or_late_invalidation",
+      "state": "unknown_censored",
+      "trigger_close_ms": 1797058050000
+    },
+    {
+      "decision_seq": null,
+      "reason": "missing_recording_or_trade_proof_or_late_invalidation",
+      "state": "unknown_censored",
+      "trigger_close_ms": 1797058065000
+    },
+    {
+      "decision_seq": null,
+      "reason": "missing_recording_or_trade_proof_or_late_invalidation",
+      "state": "unknown_censored",
+      "trigger_close_ms": 1797058080000
+    },
+    {
+      "decision_seq": null,
+      "reason": "missing_recording_or_trade_proof_or_late_invalidation",
+      "state": "unknown_censored",
+      "trigger_close_ms": 1797058095000
+    },
+    {
+      "decision_seq": null,
+      "reason": "missing_recording_or_trade_proof_or_late_invalidation",
+      "state": "unknown_censored",
+      "trigger_close_ms": 1797058110000
+    },
+    {
+      "decision_seq": null,
+      "reason": "missing_recording_or_trade_proof_or_late_invalidation",
+      "state": "unknown_censored",
+      "trigger_close_ms": 1797058125000
+    },
+    {
+      "decision_seq": null,
+      "reason": "missing_recording_or_trade_proof_or_late_invalidation",
+      "state": "unknown_censored",
+      "trigger_close_ms": 1797058140000
+    },
+    {
+      "decision_seq": 3296,
+      "reason": null,
+      "state": "diagnostic_source_proven_postconfirm",
+      "trigger_close_ms": 1797058155000
+    },
+    {
+      "decision_seq": 3296,
+      "reason": null,
+      "state": "diagnostic_source_proven_postconfirm",
+      "trigger_close_ms": 1797058170000
+    },
+    {
+      "decision_seq": 3296,
+      "reason": null,
+      "state": "diagnostic_source_proven_postconfirm",
+      "trigger_close_ms": 1797058185000
+    },
+    {
+      "decision_seq": 3296,
+      "reason": null,
+      "state": "diagnostic_source_proven_postconfirm",
+      "trigger_close_ms": 1797058200000
+    },
+    {
+      "decision_seq": null,
+      "reason": "missing_recording_or_trade_proof_or_late_invalidation",
+      "state": "unknown_censored",
+      "trigger_close_ms": 1797058215000
+    },
+    {
+      "decision_seq": null,
+      "reason": "missing_recording_or_trade_proof_or_late_invalidation",
+      "state": "unknown_censored",
+      "trigger_close_ms": 1797058230000
+    },
+    {
+      "decision_seq": null,
+      "reason": "missing_recording_or_trade_proof_or_late_invalidation",
+      "state": "unknown_censored",
+      "trigger_close_ms": 1797058245000
+    }
+  ],
+  "ledger_integrity": "PASS",
+  "ledger_manifest_sha256": "3f66e28a2fb78a2956db240f77c34055c86e6f43e2db71ea1a500bed11fbac0a",
+  "native_paired_comparisons": 0,
+  "native_pairing_conclusion": "NOT_RUN_NATIVE_PIPELINE; no send-vs-RR comparison claim",
+  "precision": null,
+  "production_mtf_latency": null,
+  "production_queue_latency": null,
+  "profitability": null,
+  "quote_age_at_market_message_ms": {
+    "max": 841.612858,
+    "n": 708,
+    "p50": 6.765196,
+    "p95": 170.925722,
+    "p99": 576.914554
+  },
+  "quote_update_interval_ms": {
+    "max": 170093.694146,
+    "n": 3073,
+    "p50": 8.598591,
+    "p95": 171.942439,
+    "p99": 432.043195
+  },
+  "recall": null,
+  "recorder_receive_to_append_entry_ms": {
+    "max": 1.080026,
+    "n": 3814,
+    "p50": 0.007457,
+    "p95": 0.031252,
+    "p99": 0.03987
+  },
+  "recording_gaps": [
+    {
+      "clock_domain": "same_sandbox_kernel_monotonic",
+      "duration_ms": 168709.131592,
+      "from_receive_mono_ns": 233120774323,
+      "reason": "previous_recorder_process_terminated_without_capture_end",
+      "seq": 1252,
+      "unknown_reason": "no_market_data_received_or_materialized_in_gap",
+      "until_receive_mono_ns": 401829905915
+    },
+    {
+      "clock_domain": "same_sandbox_kernel_monotonic",
+      "duration_ms": 32586.470654,
+      "from_receive_mono_ns": 508321433981,
+      "reason": "clean_segment_continuation",
+      "seq": 3811,
+      "unknown_reason": "no_market_data_received_or_materialized_in_gap",
+      "until_receive_mono_ns": 540907904635
+    }
+  ],
+  "recording_id": "capture-c0bc111f3c0f",
+  "reference": {
+    "candidate": {
+      "aggregate_setup_elapsed_ms": {
+        "max": 1.703269,
+        "n": 4,
+        "p50": 1.600688,
+        "p95": 1.703269,
+        "p99": 1.703269
+      },
+      "entry_phase_elapsed_ms": {
+        "max": 0.000772,
+        "n": 4,
+        "p50": 0.00051,
+        "p95": 0.000772,
+        "p99": 0.000772
+      },
+      "function_positive_snapshots": 0,
+      "outcomes": [
+        {
+          "decision_seq": 3296,
+          "entry_called": false,
+          "entry_ns": 612,
+          "existing_helper_reference": null,
+          "input_sha256": "b897132f760c2da86c832494a9dc652540618e0812ee90b8d88f76eb158b5c69",
+          "reason": "\u041d\u0435\u0442 \u043a\u043e\u0440\u0440\u0435\u043a\u0442\u043d\u043e\u0439 \u043f\u044f\u0442\u0438\u0432\u043e\u043b\u043d\u043e\u0432\u043a\u0438 7\u043c",
+          "setup": null,
+          "setup_ns": 1703269,
+          "signal": null,
+          "trigger_close_ms": 1797058155000
+        },
+        {
+          "decision_seq": 3296,
+          "entry_called": false,
+          "entry_ns": 772,
+          "existing_helper_reference": null,
+          "input_sha256": "01709936ee65094a13b529db3f018b4086267e4c552af4c51e780d11feafea01",
+          "reason": "\u041d\u0435\u0442 \u043a\u043e\u0440\u0440\u0435\u043a\u0442\u043d\u043e\u0439 \u043f\u044f\u0442\u0438\u0432\u043e\u043b\u043d\u043e\u0432\u043a\u0438 7\u043c",
+          "setup": null,
+          "setup_ns": 1599038,
+          "signal": null,
+          "trigger_close_ms": 1797058170000
+        },
+        {
+          "decision_seq": 3296,
+          "entry_called": false,
+          "entry_ns": 490,
+          "existing_helper_reference": null,
+          "input_sha256": "2d06c57f38a9dcf9e4790e22b6e9d9734080981a78a3ee1543b6196142f2d23b",
+          "reason": "\u041d\u0435\u0442 \u043a\u043e\u0440\u0440\u0435\u043a\u0442\u043d\u043e\u0439 \u043f\u044f\u0442\u0438\u0432\u043e\u043b\u043d\u043e\u0432\u043a\u0438 7\u043c",
+          "setup": null,
+          "setup_ns": 1610560,
+          "signal": null,
+          "trigger_close_ms": 1797058185000
+        },
+        {
+          "decision_seq": 3296,
+          "entry_called": false,
+          "entry_ns": 510,
+          "existing_helper_reference": null,
+          "input_sha256": "d6558a82a6137aacb9ad317780c9613a6d0ea56a3b693212c6b74da1947d3b82",
+          "reason": "\u041d\u0435\u0442 \u043a\u043e\u0440\u0440\u0435\u043a\u0442\u043d\u043e\u0439 \u043f\u044f\u0442\u0438\u0432\u043e\u043b\u043d\u043e\u0432\u043a\u0438 7\u043c",
+          "setup": null,
+          "setup_ns": 1600688,
+          "signal": null,
+          "trigger_close_ms": 1797058200000
+        }
+      ],
+      "rules": {
+        "anchor_7m": "utc_day",
+        "cci_period": 20,
+        "cci_source": "hlc3",
+        "div_left": 5,
+        "div_range_max": 60,
+        "div_range_min": 5,
+        "div_right": 5,
+        "div_show_hidden": false,
+        "divergence_mode": "price_waves",
+        "max_entry_atr": 1.0,
+        "max_setup_bars": 8,
+        "min_rr": 1.5,
+        "p3_strict": false,
+        "pivot_15s": 2,
+        "pivot_7m": 2,
+        "require_local_five": true,
+        "stop_atr": 0.15,
+        "zone_atr": 0.3
+      },
+      "semantic_sha256": "1d61fdec7abe9de8dcc5392d9cf24a5fd7fb798fbbec8aa6b2f7532b903cf425",
+      "source_sha256": {
+        "causal_test_support.py": "00c8b954246b807ff1b46080714ad5a9c27cdd7da1086015f238c447eef36d00",
+        "divergence.py": "d6599c76afd3ea1e5c1c4c6a671fc6ef51ac5fa315209848b9800fe5e91ac7ee",
+        "engine.py": "f55f4fcfb4c8eb8f2cdc904460afb2341dca08a9353345cec3571614f7601f6e",
+        "event_contract.py": "be68562389419134282df945d838a45e95546cc2e786ec1a5ff21e1d986faa51",
+        "manual_timeframes.py": "ad60d82131b87ae3ab7b2162c25e9c486160e5f3dc50ac58d36ed0934484d04f",
+        "mtf_liquidity.py": "9ff53db29c13eba64dc701d37b12f43dae62415d1dcbeb14bd6b9876f2944205",
+        "mtf_snapshot.py": "b56c14f5cfd5575748a482015c10771542939544c5cda4a0536e3d0695ded0e6",
+        "p3_assessment.py": "77e77d27e8b0f7f84a8a23cf01883e0b6fbf44dd368c963f9f4f7c53e3b8921c",
+        "p3_compare.py": "c3e26b7337745bc79eff0ab0c2308491c23c4b768cec55d2f4666dc7b126b30f",
+        "p3_evidence.py": "d861cfc6d7d073e3782715b18047298899dff5813411c562116b85636fce60c7",
+        "run_offline_tests.py": "5207aee3afd8e92843438003bc1c1136a957372d7d549fb2b6fce84e6f8c3882",
+        "scan_admission.py": "83b62b241b7aabfbe32f9370f761fa9815f7859806946deed925d9d175b0db33",
+        "scan_observation.py": "1d172f7a7f125d656651049ad45984233a243317c6410e8623ae1de6074d0130",
+        "self_check.py": "fd006673347968f28cd63601b1b8a726cd9bf1974c2822d1876bbc3dc726d489",
+        "server.py": "94fb335ab65f47c5d7e5804d098408f11c86e152cdbe31ca7032494354ed0fde",
+        "stale_delivery.py": "4315d6f46973b9cdc3c15779820dfd29cef8009c0530285debf72efd3f819299",
+        "temporal_slice.py": "3e6f7d0b2a734bace38ebc1c38abab5315b65f56225898ce8e2e112132bb4b11",
+        "test_candle_recovery.py": "256552764fe0bc9dc3b84b470763e8df660c557fc9bd31406b50cd73ec89061f",
+        "test_continuity_journal.py": "c7abc355331da8ebbe4300df6d1a274d4c02e2b15c652200685ec371b02ef0d9",
+        "test_contract_a_acceptance.py": "c5dfa1fefc0975634d65182e0af813525daac3ebce9b29cdfc699a63d834ef14",
+        "test_divergence.py": "335a5eb92875beed4865f3eb6aa7cfab169349f025fef2c2252ed73d2bcd3162",
+        "test_engine.py": "9e19d28e20a72af3831f0a88bfead82579865b5f726576af5c5107d5fa449d9a",
+        "test_engine_release.py": "f7780556d47d7ef79e18dfa0d8cc15cf7182573132844a4179e4c74664382790",
+        "test_event_contract.py": "26c419e43f300c7b7cd73e8ae6d0d35387c2c49c5790cc0240774ef0735bdcbf",
+        "test_manual_candidates.py": "ee2cdb8c74aaa06932a2aa3a2e7c4789569a300e0f8f44b6e04b60011e784b29",
+        "test_manual_timeframes.py": "6dcb5dcb1f424eedbdda9f4f70e307baf74aa58693b38906d0a2a4123325c125",
+        "test_mtf_liquidity.py": "5fcb774fe3e9bb2fe881cd24366307c1dc4e45ae660c0c8d89b6fd94bf8db1e4",
+        "test_mtf_notification_integration.py": "0c5eb26d62628f030bf5247ca3545db581d9266d3ac7564c805dc212d582a7f3",
+        "test_mtf_snapshot.py": "1217bc14247244e43bc88b975e5e462806bde82d4400019b4cbadda152d2ca69",
+        "test_no50_manual.py": "26e9345d4f2c1dedce061ee839b370d019e80f81e8511d7fa67b493c663c6f3a",
+        "test_p2_grammar.py": "8bb66540d30883ab013c67e415befb8b47868916b4ad8a83f420be005534513e",
+        "test_p2_integration.py": "3d8a9f07a57a091c787464e1f77d6a44c7a251834e118ae989a0bd92b76cc17d",
+        "test_p3_assessment.py": "a0f92cb1f6d9a6edee1940792809d8be588b381b185fff70273da69f688c2f6d",
+        "test_p3_author_filter.py": "c5b1513add72bc40ef42fac52e8bf8a1f58e300bd94f2f3b6b160f07145ae915",
+        "test_p3_compare.py": "9702264e9f82cee3ba6d77f047dd7a36a31f734c7e3dc3035cf111edbe436cfc",
+        "test_p3_delivery.py": "d51b3e4d8cb6f73238584d2922bf48fd06a9b8e9a650454ac913a485d4c881a0",
+        "test_p3_evidence.py": "facde2df012b6b610035219793b37a6f4c9ce4c6e314c02146142ebe31573ce0",
+        "test_p3_measurements.py": "d94e35b14ad2ba7bb5a6959efb3e566c49c471a4c02cb875dde1a35792a389a6",
+        "test_p4_zones.py": "d6bdda45d73bab4ca0b70ea51370cc0f65a855c0eee5cc8504a4d98b0223728f",
+        "test_plan_tracker.py": "8477afc4e76294ebf9907c30f922a9ce44b2050000f00b6cbf0075dd09493b86",
+        "test_reliability_delivery.py": "5da727ee4273a45f9c84627f5bd429680dd279d5ceb0cc3fbe8cbc5864f55e17",
+        "test_scan_admission.py": "fac875ba20ef14234d50ff2431252b9f24cac5cc95c998483636e6c6818439ec",
+        "test_scan_observation.py": "6c862f2cb57e0c1f72bf54e1345a2d9b3880dc8cb52505c03f7aaeeac512ad82",
+        "test_server.py": "3e8c2a7310fbaad38a7bf1c0c608f605025db197215f1d51de3ca5fd66224ad1",
+        "test_server_release.py": "e128a26ec8fb5393173628397c37098451f9c1e8353aacf0d77b359bfba9f56c",
+        "test_setup_diagnostics.py": "9b78e4598eb38a6d2797ea218382a5fd4536046df75770a4e024ed6fbbcfff9c",
+        "test_snapshot_gap_regression.py": "68beca42aceafb768a2f17b60ba9d7aaf96e7a0d3207da883e27b6077e00612e",
+        "test_stale_delivery.py": "31c0fd5fd220a3e034965f267caebdd3e9a9659ca65c2c4bebea9ba48b37432d",
+        "test_stream_updates.py": "44e90cbe790c4a6a29425d0154a58333293fce2488e7bacf8f90943878e6ce1e",
+        "test_telegram_proxy.py": "982681aae6beeb8562716371995fde89e6512dd6e50278dc851542dd69a2b8fc",
+        "test_temporal_runtime.py": "42f8f8f574c555574712556948fb63dde6c0a2875634bcd0548c2af5e304c053",
+        "test_temporal_slice.py": "f0c0831e2cf1e23e0347e3f0fdd3570ce88c2624d46bbdc1ce5fb34908df17da",
+        "test_ui_server.py": "7166f8c2dd01309d1e1b49d521d78b09c1d0c069cb582d7c29f713e0c88bc953",
+        "test_wave_analysis.py": "d9904c80a79e4750c5a3c6977eb0276bd7a6e937a95333ee46fe5648238e3c9a",
+        "test_wave_complex.py": "8a464fe1099b14ec863fce5d7e4c381647b7062ed274faf6671695bf9f3f9a25",
+        "test_wave_context.py": "d6be973a4dc8bd0b9e340c7e48caa61e8471483ab9454b8d66a4f7cf93c1f092",
+        "test_wave_ending.py": "a499bd34af964154e956229d086f852c5eb148e7f9ca10ffa9147fb599cdb02e",
+        "test_wave_expanding_leading.py": "a86924f5b0c98ec4bff0747b9a872e4906cf951130e4fb1b6ec564241f6cb840",
+        "test_wave_integration.py": "045bff3ede1a67c65de95d620d60e392f1789de459aaecddf6ea54027784e9e7",
+        "test_wave_leading.py": "d6af1062f6457f3dc60d69fdeb4d8bc674829a39910d2e0acc89cbbb1fe47c7e",
+        "test_wave_leading_53535.py": "709339e1c56f42d50247ce9f44fc3d34fc4739ea9b94f344c195de65cdc05f6f",
+        "test_wave_levels.py": "f1d8b579b8979d8ded6eb080532c30c5ad9a7971e4278f274affc1bf721fd9e0",
+        "test_wave_tree.py": "e8b43fd4567f85cc84fc7bc23be003d4ea5edf0d39205cc8208db86286af14a7",
+        "verify_invariance.py": "ddced7307a0e07435fb27ae7af5eb99a4c1e274345048c7d9884221a466d25f7",
+        "wave_analysis.py": "387ae900c0404a9c93c797ad814bdcd8750d84952988f8cd76899e72abde34a4",
+        "wave_context.py": "6997f97b6ce8168069d977be91488306116247a3dfba675c661887f806316c9e",
+        "wave_grammar.py": "b9f272d55f09d686421f1bf87e56077f3d620fde224c68a271a85748603fd6c2"
+      },
+      "unique_frozen_signal_payloads": 0
+    },
+    "coverage_stats": {
+      "initial_partial_minutes_excluded": 2,
+      "minutes_trade_proof_pass": 1,
+      "rest_closed_minutes": 999,
+      "subscription_ack_success": 2,
+      "unacknowledged_topic_messages": 4
+    },
+    "input_snapshots": 4,
+    "original": {
+      "aggregate_setup_elapsed_ms": {
+        "max": 1.678247,
+        "n": 4,
+        "p50": 1.605768,
+        "p95": 1.678247,
+        "p99": 1.678247
+      },
+      "entry_phase_elapsed_ms": {
+        "max": 0.000649,
+        "n": 4,
+        "p50": 0.000526,
+        "p95": 0.000649,
+        "p99": 0.000649
+      },
+      "function_positive_snapshots": 0,
+      "outcomes": [
+        {
+          "decision_seq": 3296,
+          "entry_called": false,
+          "entry_ns": 636,
+          "existing_helper_reference": null,
+          "input_sha256": "b897132f760c2da86c832494a9dc652540618e0812ee90b8d88f76eb158b5c69",
+          "reason": "\u041d\u0435\u0442 \u043a\u043e\u0440\u0440\u0435\u043a\u0442\u043d\u043e\u0439 \u043f\u044f\u0442\u0438\u0432\u043e\u043b\u043d\u043e\u0432\u043a\u0438 7\u043c",
+          "setup": null,
+          "setup_ns": 1678247,
+          "signal": null,
+          "trigger_close_ms": 1797058155000
+        },
+        {
+          "decision_seq": 3296,
+          "entry_called": false,
+          "entry_ns": 649,
+          "existing_helper_reference": null,
+          "input_sha256": "01709936ee65094a13b529db3f018b4086267e4c552af4c51e780d11feafea01",
+          "reason": "\u041d\u0435\u0442 \u043a\u043e\u0440\u0440\u0435\u043a\u0442\u043d\u043e\u0439 \u043f\u044f\u0442\u0438\u0432\u043e\u043b\u043d\u043e\u0432\u043a\u0438 7\u043c",
+          "setup": null,
+          "setup_ns": 1605768,
+          "signal": null,
+          "trigger_close_ms": 1797058170000
+        },
+        {
+          "decision_seq": 3296,
+          "entry_called": false,
+          "entry_ns": 526,
+          "existing_helper_reference": null,
+          "input_sha256": "2d06c57f38a9dcf9e4790e22b6e9d9734080981a78a3ee1543b6196142f2d23b",
+          "reason": "\u041d\u0435\u0442 \u043a\u043e\u0440\u0440\u0435\u043a\u0442\u043d\u043e\u0439 \u043f\u044f\u0442\u0438\u0432\u043e\u043b\u043d\u043e\u0432\u043a\u0438 7\u043c",
+          "setup": null,
+          "setup_ns": 1614244,
+          "signal": null,
+          "trigger_close_ms": 1797058185000
+        },
+        {
+          "decision_seq": 3296,
+          "entry_called": false,
+          "entry_ns": 428,
+          "existing_helper_reference": null,
+          "input_sha256": "d6558a82a6137aacb9ad317780c9613a6d0ea56a3b693212c6b74da1947d3b82",
+          "reason": "\u041d\u0435\u0442 \u043a\u043e\u0440\u0440\u0435\u043a\u0442\u043d\u043e\u0439 \u043f\u044f\u0442\u0438\u0432\u043e\u043b\u043d\u043e\u0432\u043a\u0438 7\u043c",
+          "setup": null,
+          "setup_ns": 1596331,
+          "signal": null,
+          "trigger_close_ms": 1797058200000
+        }
+      ],
+      "rules": {
+        "anchor_7m": "utc_day",
+        "cci_period": 20,
+        "cci_source": "hlc3",
+        "div_left": 5,
+        "div_range_max": 60,
+        "div_range_min": 5,
+        "div_right": 5,
+        "div_show_hidden": false,
+        "divergence_mode": "price_waves",
+        "max_entry_atr": 1.0,
+        "max_setup_bars": 8,
+        "min_rr": 1.5,
+        "p3_strict": false,
+        "pivot_15s": 2,
+        "pivot_7m": 2,
+        "require_local_five": true,
+        "stop_atr": 0.15,
+        "zone_atr": 0.3
+      },
+      "semantic_sha256": "1d61fdec7abe9de8dcc5392d9cf24a5fd7fb798fbbec8aa6b2f7532b903cf425",
+      "source_sha256": {
+        "divergence.py": "d6599c76afd3ea1e5c1c4c6a671fc6ef51ac5fa315209848b9800fe5e91ac7ee",
+        "engine.py": "cc4e84b53a06187b8967c00457e0525eab3776d8bf940d56ccf9131ccc7277f1",
+        "manual_timeframes.py": "f4b2371cdebfb018839806824f7fece3d704d3c94e8598db88ba66196e87c4df",
+        "mtf_liquidity.py": "9ff53db29c13eba64dc701d37b12f43dae62415d1dcbeb14bd6b9876f2944205",
+        "p3_assessment.py": "77e77d27e8b0f7f84a8a23cf01883e0b6fbf44dd368c963f9f4f7c53e3b8921c",
+        "p3_compare.py": "c3e26b7337745bc79eff0ab0c2308491c23c4b768cec55d2f4666dc7b126b30f",
+        "p3_evidence.py": "d861cfc6d7d073e3782715b18047298899dff5813411c562116b85636fce60c7",
+        "self_check.py": "fd006673347968f28cd63601b1b8a726cd9bf1974c2822d1876bbc3dc726d489",
+        "server.py": "e4296618a1e653f212857d8b10c8dfd98d8d73836bfcc4c4419c647d64c97afb",
+        "test_candle_recovery.py": "256552764fe0bc9dc3b84b470763e8df660c557fc9bd31406b50cd73ec89061f",
+        "test_continuity_journal.py": "c7abc355331da8ebbe4300df6d1a274d4c02e2b15c652200685ec371b02ef0d9",
+        "test_divergence.py": "335a5eb92875beed4865f3eb6aa7cfab169349f025fef2c2252ed73d2bcd3162",
+        "test_engine.py": "9e19d28e20a72af3831f0a88bfead82579865b5f726576af5c5107d5fa449d9a",
+        "test_engine_release.py": "f7780556d47d7ef79e18dfa0d8cc15cf7182573132844a4179e4c74664382790",
+        "test_manual_candidates.py": "7e9af218d6ddd2e5fff1756c53c120b98ef02937069bcb1fcfb9577dacba5529",
+        "test_manual_timeframes.py": "4456b4bac10e87f500d4d144823c4ac848f1faa70cb63c5c180d1084c47c1a98",
+        "test_mtf_liquidity.py": "5fcb774fe3e9bb2fe881cd24366307c1dc4e45ae660c0c8d89b6fd94bf8db1e4",
+        "test_mtf_notification_integration.py": "a1ec78ce1c5ecfeb3040958820126b4190644aea1127294bc19ea53c35dcad72",
+        "test_no50_manual.py": "26e9345d4f2c1dedce061ee839b370d019e80f81e8511d7fa67b493c663c6f3a",
+        "test_p2_grammar.py": "8bb66540d30883ab013c67e415befb8b47868916b4ad8a83f420be005534513e",
+        "test_p2_integration.py": "3d8a9f07a57a091c787464e1f77d6a44c7a251834e118ae989a0bd92b76cc17d",
+        "test_p3_assessment.py": "a0f92cb1f6d9a6edee1940792809d8be588b381b185fff70273da69f688c2f6d",
+        "test_p3_author_filter.py": "c5b1513add72bc40ef42fac52e8bf8a1f58e300bd94f2f3b6b160f07145ae915",
+        "test_p3_compare.py": "9702264e9f82cee3ba6d77f047dd7a36a31f734c7e3dc3035cf111edbe436cfc",
+        "test_p3_delivery.py": "690137a982efe1f77a38c17d002ba483e73aa32e2646f27fd0d6f4b609ccc8ed",
+        "test_p3_evidence.py": "facde2df012b6b610035219793b37a6f4c9ce4c6e314c02146142ebe31573ce0",
+        "test_p3_measurements.py": "d94e35b14ad2ba7bb5a6959efb3e566c49c471a4c02cb875dde1a35792a389a6",
+        "test_p4_zones.py": "d6bdda45d73bab4ca0b70ea51370cc0f65a855c0eee5cc8504a4d98b0223728f",
+        "test_plan_tracker.py": "8477afc4e76294ebf9907c30f922a9ce44b2050000f00b6cbf0075dd09493b86",
+        "test_reliability_delivery.py": "07388e170a61043ba25131ee69710198fab861ae5d08e6536d585a5ead3d2c8b",
+        "test_server.py": "b96aaa3f2a272f36ccfd9365ca3a98899c0fe3d59a0aa09fb0435042fcd2d7ef",
+        "test_server_release.py": "35ca634af67b5ec94e34562aac331cca38a84eb44e0fb944d6569199a33f3884",
+        "test_setup_diagnostics.py": "9b78e4598eb38a6d2797ea218382a5fd4536046df75770a4e024ed6fbbcfff9c",
+        "test_snapshot_gap_regression.py": "68beca42aceafb768a2f17b60ba9d7aaf96e7a0d3207da883e27b6077e00612e",
+        "test_stream_updates.py": "44e90cbe790c4a6a29425d0154a58333293fce2488e7bacf8f90943878e6ce1e",
+        "test_telegram_proxy.py": "982681aae6beeb8562716371995fde89e6512dd6e50278dc851542dd69a2b8fc",
+        "test_ui_server.py": "7166f8c2dd01309d1e1b49d521d78b09c1d0c069cb582d7c29f713e0c88bc953",
+        "test_wave_analysis.py": "d9904c80a79e4750c5a3c6977eb0276bd7a6e937a95333ee46fe5648238e3c9a",
+        "test_wave_complex.py": "8a464fe1099b14ec863fce5d7e4c381647b7062ed274faf6671695bf9f3f9a25",
+        "test_wave_context.py": "d6be973a4dc8bd0b9e340c7e48caa61e8471483ab9454b8d66a4f7cf93c1f092",
+        "test_wave_ending.py": "a499bd34af964154e956229d086f852c5eb148e7f9ca10ffa9147fb599cdb02e",
+        "test_wave_expanding_leading.py": "a86924f5b0c98ec4bff0747b9a872e4906cf951130e4fb1b6ec564241f6cb840",
+        "test_wave_integration.py": "045bff3ede1a67c65de95d620d60e392f1789de459aaecddf6ea54027784e9e7",
+        "test_wave_leading.py": "d6af1062f6457f3dc60d69fdeb4d8bc674829a39910d2e0acc89cbbb1fe47c7e",
+        "test_wave_leading_53535.py": "709339e1c56f42d50247ce9f44fc3d34fc4739ea9b94f344c195de65cdc05f6f",
+        "test_wave_levels.py": "f1d8b579b8979d8ded6eb080532c30c5ad9a7971e4278f274affc1bf721fd9e0",
+        "test_wave_tree.py": "e8b43fd4567f85cc84fc7bc23be003d4ea5edf0d39205cc8208db86286af14a7",
+        "wave_analysis.py": "387ae900c0404a9c93c797ad814bdcd8750d84952988f8cd76899e72abde34a4",
+        "wave_context.py": "6997f97b6ce8168069d977be91488306116247a3dfba675c661887f806316c9e",
+        "wave_grammar.py": "b9f272d55f09d686421f1bf87e56077f3d620fde224c68a271a85748603fd6c2"
+      },
+      "unique_frozen_signal_payloads": 0
+    },
+    "scope": "post-minute-confirm code-reference, not native ingestion/queue/delivery"
+  },
+  "schema_version": 1,
+  "shadow_economics": [],
+  "spread_bps": {
+    "max": 0.2314369181856913,
+    "n": 3074,
+    "p50": 0.021039985440023903,
+    "p95": 0.02104627338868043,
+    "p99": 0.021048178227247666
+  },
+  "wall_clock_steps_over_100ms": [],
+  "ws_topics": {
+    "": 9,
+    "kline.1.BTCUSDT": 102,
+    "orderbook.1.BTCUSDT": 3074,
+    "publicTrade.BTCUSDT": 606
+  }
+}

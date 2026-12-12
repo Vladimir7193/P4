@@ -1,4 +1,4 @@
-"""Public-only bounded Bybit capture. Credentials only via BYBIT_CAPTURE_PROXY env.
+"""Public-only bounded Bybit normalized parsed-payload capture (v2). Credentials only via BYBIT_CAPTURE_PROXY env.
 Requires requests and websocket-client. Never imports/starts Scanner.
 """
 import argparse, hashlib, json, os, time, uuid
@@ -93,6 +93,7 @@ def run(a):
                     if time.monotonic()-ping>=20:
                         ws.send('{"op":"ping"}');ping=time.monotonic()
                         ledger.append('ping_sent',{},transport=transport)
+                    ws.settimeout(max(.001,min(2,deadline-time.monotonic())))
                     try:raw=ws.recv(); received=clocks()
                     except websocket.WebSocketTimeoutException:continue
                     if not raw:raise EOFError()
@@ -100,7 +101,7 @@ def run(a):
                     try:payload=json.loads(raw)
                     except (ValueError,TypeError):
                         ledger.append('parse_error',{'message_bytes':len(raw)},received=received,transport=transport);continue
-                    ledger.append('ws_message',payload,received=received,transport=transport)
+                    ledger.append('ws_message' if received['mono_ns']<int(deadline*1e9) else 'ws_message_outside_window',payload,received=received,transport=transport)
                 if stop=='capture_cap':break
                 if time.monotonic()>=deadline:stop='duration_complete';break
             except Exception as exc:

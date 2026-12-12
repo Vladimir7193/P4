@@ -1,0 +1,43 @@
+{
+  "baseline_offline_witness_byte_identical": true,
+  "baseline_offline_witness_sha256": "18b619865205bada0f4dcf0a684f156318a369a5ba2ef3b7cab5ec6ad55fc700",
+  "capture_public_v2_executed": false,
+  "fixed_window_end_utc": "2026-12-12T06:50:50.026641+00:00",
+  "fixed_window_start_utc": "2026-12-12T06:44:50.026641+00:00",
+  "invalid_json_tail_detected": false,
+  "native_paired_comparisons": 0,
+  "native_signals_evaluated": 0,
+  "normalized_ledger_bytes": 2952061,
+  "runtime": {
+    "python": "3.15.1 (main, Oct 21 2026, 22:24:45) [GCC 14.2.0]",
+    "requests": "2.34.2",
+    "websocket_client": "1.9.2"
+  },
+  "semantic_repeat_byte_identical_excluding_function_cpu_timing": true,
+  "semantic_repeat_sha256": "978e39e88f31967b2173dc8a636e76f912a175660ba24d6f53f8ea5a2506f825",
+  "source_by_transport": {
+    "terminal_finalizer": {
+      "recovery_sha256": "f9137fdf59a20201f376e7e4888af62987b650a2fd46b025570bf558df175292",
+      "source_file": "resume_capture.py"
+    },
+    "ws-1": {
+      "recorder_sha256": "ef616b207ceed5fc680939dce41ab07d37a5f900d4621f1d150fff0eff551e93",
+      "source_file": "capture_public_v1.py"
+    },
+    "ws-2": {
+      "recovery_sha256": "dd8f9f0c4de93dd4639188ed0c44d9f1bd475e447333991f3fcc7549c69bceb3",
+      "source_file": "resume_capture_v1.py"
+    }
+  },
+  "source_proven_reference_is_native_eligible": false,
+  "timing_clock": "perf_counter_ns elapsed, not process CPU",
+  "timing_exclusion_fields": [
+    "setup_ns",
+    "entry_ns",
+    "aggregate_setup_elapsed_ms",
+    "entry_phase_elapsed_ms"
+  ],
+  "trade_records": 1977,
+  "unique_trade_ids": 1977,
+  "wire_bytes_preserved": false
+}
