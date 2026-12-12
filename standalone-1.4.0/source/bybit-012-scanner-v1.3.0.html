@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>WAVE / 012 — Bybit scanner v1.3.0</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1017;--panel:#111a25;--line:#253244;--muted:#91a2b8;--text:#e6edf6;--green:#6df6b5;--red:#ff8797;--gold:#f5c979}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}main{max-width:1480px;margin:auto;padding:28px}header{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:22px}h1{font-size:26px;letter-spacing:-1px;margin:0}h1 span{color:var(--green)}h2{font-size:15px;margin:0 0 15px}h3{font-size:14px}.eyebrow{color:var(--green);font-size:11px;letter-spacing:2px;font-weight:700}p{margin:7px 0}.muted,small{color:var(--muted)}.status{border:1px solid var(--line);border-radius:30px;padding:8px 14px;white-space:nowrap}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--muted);margin-right:8px}.live .dot{background:var(--green);box-shadow:0 0 12px #6df6b566}.grid{display:grid;grid-template-columns:320px minmax(0,1fr);gap:18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:19px;margin-bottom:18px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}label.field{display:block;margin-bottom:12px;font-size:12px;color:var(--muted)}input,select{width:100%;border:1px solid #34445a;border-radius:8px;background:#0c131e;color:var(--text);font:inherit;padding:9px;margin-top:5px}input[type=checkbox]{width:auto;margin:0 7px 0 0;accent-color:var(--green)}.check{display:flex;align-items:center;font-size:12px;margin:10px 0}.chips{display:flex;flex-wrap:wrap;gap:7px}.chip{padding:6px 8px;background:#0b1420;border:1px solid var(--line);border-radius:7px;font-size:12px}.chip input{margin-right:4px}button{background:#223248;color:var(--text);border:1px solid #3a4c64;border-radius:8px;padding:9px 12px;font:600 12px system-ui;cursor:pointer}button:hover{filter:brightness(1.15)}button:disabled{opacity:.4;cursor:default}.primary{background:var(--green);border-color:var(--green);color:#062619}.danger{color:var(--red)}.buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.buttons button{flex:1}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}.stat{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel)}.stat strong{display:block;font:600 25px system-ui;margin-top:5px}.stat small{font-size:11px}.bar{height:4px;background:#243246;border-radius:5px;margin:13px 0 7px;overflow:hidden}.bar div{height:100%;background:var(--green);width:0;transition:width .2s}.toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:13px}.toolbar h2{margin:0}.scroll{overflow:auto;max-height:430px}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:12px}th{text-align:left;color:var(--muted);font-size:10px;letter-spacing:.5px;font-weight:500;position:sticky;top:0;background:var(--panel)}td,th{padding:11px 9px;border-bottom:1px solid #213044}tbody tr:hover{background:#192638;cursor:pointer}.long{color:var(--green)}.short{color:var(--red)}.pill{border-radius:5px;padding:3px 6px;background:#233044;font-size:10px}.empty{padding:28px;text-align:center;color:var(--muted);white-space:normal}.notice{border-left:3px solid var(--gold);padding:10px 13px;color:#d7c7a8;background:#f5c97908;font-size:12px;border-radius:4px;margin-bottom:18px}.log{height:140px;overflow:auto;font:11px/1.8 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-word;color:var(--muted)}details summary{cursor:pointer;color:var(--muted);font-size:12px}details p,details li{font-size:12px;color:var(--muted)}details ol,details ul{padding-left:20px}a{color:#9dceff}canvas{display:block;width:100%;height:340px;border-radius:9px;background:#0b111a}.chart-head{display:flex;justify-content:space-between;gap:12px;margin-bottom:10px}#chartInfo{font-size:12px;color:var(--muted);margin-top:10px}.tfstats{display:flex;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:10px}footer{margin:20px 0;color:var(--muted);font-size:11px}.wide{grid-column:1/-1}#tgState{font-size:11px;margin-top:9px;word-break:break-word}.note{font-size:11px;color:var(--muted);margin-top:8px}.on{color:var(--green)}@media(max-width:960px){main{padding:16px}.grid{grid-template-columns:1fr}.sidebar{display:grid;grid-template-columns:1fr 1fr;gap:15px}.sidebar .panel{margin:0}.stats{gap:8px}.stat{padding:10px}}@media(max-width:640px){.sidebar{display:block}.sidebar .panel{margin-bottom:15px}.stats{grid-template-columns:1fr 1fr}header{align-items:flex-start}h1{font-size:22px}.status{font-size:11px}.panel{padding:14px}.toolbar{flex-wrap:wrap}canvas{height:290px}}
+</style></head>
+<body><main>
+<header><div><div class="eyebrow">BYBIT · USDT PERPETUAL</div><h1>WAVE <span>/ 012</span></h1><p class="muted">Пробой точки 1 · фильтры качества и риска · v1.3.0</p></div><div id="status" class="status"><span class="dot"></span><span id="statusText">Остановлен</span></div></header>
+<div class="notice">v1.3.0: полный сканер на базе v1.2.1-fixed. Исходные 0–1–2, ранний CCI(7)/7м, график, CSV и Telegram сохранены. Добавлены отдельные ретесты ПОСЛЕ пробоя и ограниченный публичный поток сделок/bid/ask. Никаких ордеров или ключей Bybit. Новые правила — проверяемые эвристики, не доказанное преимущество. Работает только с открытым браузером и интернетом. Новая версия не переносит старые настройки/токены/результаты автоматически. Не запускайте несколько версий одновременно.</div>
+<div class="grid"><aside class="sidebar">
+<section class="panel"><h2>01 / Сканирование</h2>
+<fieldset id="scanSettings" style="border:0;padding:0;margin:0;min-width:0">
+<label class="field">Таймфреймы — одновременно</label><div class="chips" id="tfInputs"><label class="chip"><input type="checkbox" value="5" checked>5м</label><label class="chip"><input type="checkbox" value="15" checked>15м</label><label class="chip"><input type="checkbox" value="60" checked>1ч</label><label class="chip"><input type="checkbox" value="120" checked>2ч</label><label class="chip"><input type="checkbox" value="240" checked>4ч</label></div>
+<div class="fields" style="margin-top:14px"><label class="field">Перескан, секунд<input id="rescan" type="number" min="15" max="3600" value="30"></label><label class="field">Направления<select id="side"><option value="both">LONG + SHORT</option><option value="long">Только LONG</option><option value="short">Только SHORT</option></select></label></div>
+<label class="field">Публичный API Bybit<select id="apiHost"><option>https://api.bybit.com</option><option>https://api.bytick.com</option><option>https://api.bybit.eu</option></select></label>
+<details style="margin-bottom:14px"><summary>Подключение через ваш HTTP-прокси</summary><p>Обычный HTTP-прокси с логином и паролем настраивается вне HTML: в настройках системы/браузера или через доверенное расширение управления прокси. Укажите тип HTTP, адрес сервера, порт и данные авторизации из выданной вам строки. Не вставляйте всю строку в поле API Bybit.</p><p>Сам JavaScript страницы не умеет назначать сетевой прокси. После настройки браузер направит запросы сканера через него. Для HTTPS-запросов к Bybit прокси должен поддерживать туннели CONNECT. Если авторизация не поддерживается настройками вашей ОС, используйте браузерный профиль/прокси-клиент с поддержкой логина и пароля.</p><p>При адресной маршрутизации добавьте выбранный API-хост Bybit; Telegram можно оставить напрямую либо направить через прокси отдельно. Пароль прокси не сохранён в этом файле. Доступность, безопасность и настройка самого прокси — на вашей стороне.</p></details>
+<label class="check"><input id="earlyEnabled" type="checkbox">Уведомлять: «Точка 2 подтверждена» + CCI</label><p class="note">Отдельное раннее событие после закрытия подтверждающей свечи (по умолчанию 3 свечи справа). Не сигнал входа. Одна ранняя запись на ногу 0→1; уточнения точки 2 не дублируются. Для Telegram также включите отправку новых сигналов.</p>
+<p class="note"><strong>CCI(7), 7м: одновременно проверяются обычная и скрытая дивергенции.</strong> Для раннего уведомления обязательна хотя бы одна; в сообщении указан тип, при совпадении — обе. Отключить фильтр нельзя. Основной пробой 1 не меняется.</p><details><summary>Параметры формации</summary><div class="fields" style="margin-top:12px"><label class="field">Свечей слева<input id="left" type="number" min="1" max="20" value="4"></label><label class="field">Справа (задержка)<input id="right" type="number" min="1" max="20" value="3"></label><label class="field">Мин. колено, ATR<input id="swing" type="number" min="0" max="10" step="0.1" value="0.6"></label><label class="field">Пробой, ATR<input id="buffer" type="number" min="0" max="3" step="0.01" value="0"></label><label class="field">Ожидание, свечей<input id="expiry" type="number" min="3" max="200" value="80"></label><label class="field">Макс. 0→2, свечей<input id="span" type="number" min="10" max="600" value="600"></label><label class="field">Мин. откат 1→2<input id="minRet" type="number" min="0.001" max="0.999" step="0.001" value="0.382"></label><label class="field">Макс. откат 1→2<input id="maxRet" type="number" min="0.001" max="0.999" step="0.001" value="0.786"></label></div><p>ATR(14), Wilder. Откат — доля длины 0→1. Начальный профиль: 38,2–78,6%, не доказанно оптимальный. Запас пробоя фиксируется при подтверждении точки 2.</p></details>
+<details open style="margin-top:12px"><summary>Качество 0→1 и риск</summary>
+<label class="check"><input id="qualityEnabled" type="checkbox" checked>Фильтр силы и направленности 0→1</label>
+<div class="fields"><label class="field">Мин. 0→1, ATR<input id="minImpulseATR" type="number" min="0" max="50" step="0.1" value="2"></label><label class="field">Мин. направленность<input id="minEfficiency" type="number" min="0" max="1" step="0.05" value="0.35"></label></div>
+<p>Направленность = модуль изменения закрытий / сумма модулей изменений закрытий внутри 0→1. От 0 до 1. Масштаб ATR берётся на точке 1, без будущих данных.</p>
+<label class="check"><input id="riskEnabled" type="checkbox" checked>Минимум R с учётом встречных зон</label>
+<label class="field">Опора SL<select id="stopBasis"><option value="p2">За точкой 2 — тактический</option><option value="p0">За точкой 0 — структурный</option></select></label>
+<div class="fields"><label class="field">Запас SL, ATR<input id="stopBuffer" type="number" min="0" max="5" step="0.05" value="0.1"></label><label class="field">Минимум R<input id="minRR" type="number" min="0" max="20" step="0.1" value="1.5"></label><label class="field">Цель от 2, × 0→1<input id="targetMult" type="number" min="0.1" max="5" step="0.001" value="1.618"></label><label class="field">Макс. уход за 1, ATR<input id="maxEntryATR" type="number" min="0" max="20" step="0.05" value="0.75"></label></div>
+<p>Удаление считается от самой точки 1, без запаса пробоя. 0 в максимальном уходе отключает этот лимит. Цель — условная проекция, не прогноз. Она сокращается перед ближайшей сильной встречной зоной. R до расходов.</p>
+<div class="fields"><label class="field">Полуширина зоны, ATR<input id="zoneWidth" type="number" min="0.01" max="2" step="0.01" value="0.15"></label><label class="field">Опор для сильной зоны<input id="zoneTouches" type="number" min="2" max="10" value="2"></label><label class="field">Разнос опор, свечей<input id="zoneGap" type="number" min="1" max="200" value="8"></label><label class="field">Срок зоны, свечей<input id="zoneLife" type="number" min="20" max="1000" value="500"></label></div>
+<p>Зоны строятся из ранее подтверждённых однотипных экстремумов. Пробитые закрытием зоны исключаются, смена их роли не моделируется. Зона, перекрывающая вход, запрещает сигнал при включённом фильтре R.</p>
+</details>
+<details style="margin-top:12px"><summary>Свежесть Telegram и спред</summary>
+<div class="fields"><label class="field">Макс. возраст, минут<input id="maxAgeMin" type="number" min="0.1" max="240" step="0.1" value="10"></label><label class="field">Макс. возраст, свечей<input id="maxAgeBars" type="number" min="0.1" max="3" step="0.1" value="1"></label><label class="field">Макс. спред, %<input id="maxSpreadPct" type="number" min="0.001" max="5" step="0.001" value="0.15"></label></div>
+<p>Действует более короткий из двух сроков. Перед отправкой запрашиваются bid/ask: проверяются спред, сторона уровня 1, удаление от него, SL, цель и актуальный R. Недоступные котировки не считаются подтверждением. Очередь обрабатывается по мере обнаружения, не после всего прохода. Без Telegram журнал отражает сигнал на закрытии, не текущую исполнимость.</p>
+</details>
+</fieldset>
+<div class="buttons"><button id="start" class="primary">▶ Запустить</button><button id="stop" disabled>■ Стоп</button></div><div class="buttons"><button id="once">Один проход</button><button id="demo">Демо графика</button></div><p class="note">Топ‑100 по обороту за 24ч; список обновляется каждые 5 минут. Первичная загрузка: до 500 запросов свечей. Дальше — только новые закрытия.</p>
+<div class="bar"><div id="progress"></div></div><small id="progressText">Готов к запуску</small><div class="tfstats" id="tfStats"></div>
+</section>
+<section class="panel"><h2>Ретест после пробоя 1 · отдельное наблюдение</h2>
+<fieldset id="entrySettings" style="border:0;padding:0;margin:0;min-width:0">
+<label class="check"><input id="rtEnabled" type="checkbox" checked>Наблюдать ретесты новых основных сигналов</label>
+<div class="fields"><label class="field">Ожидание, свечей<input id="rtBars" type="number" min="2" max="80" value="12"></label><label class="field">Полоса касания ± ATR<input id="rtBand" type="number" min="0" max="2" step="0.01" value="0.10"></label><label class="field">Подтверждение за 1, ATR<input id="rtConfirm" type="number" min="0" max="2" step="0.01" value="0.05"></label><label class="field">Отмена: закрытие за 1, ATR<input id="rtFail" type="number" min="0" max="3" step="0.01" value="0.25"></label></div>
+<label class="check"><input id="flowEnabled" type="checkbox" checked>Публичные сделки + лучший bid/ask (WebSocket)</label>
+<label class="field">Публичный WebSocket<select id="wsHost"><option value="wss://stream.bybit.com/v5/public/linear">Global · stream.bybit.com</option><option value="wss://stream.bybit.eu/v5/public/linear">EU · stream.bybit.eu</option></select></label>
+<div class="fields"><label class="field">Макс. пар потока<input id="flowMax" type="number" min="1" max="20" value="8"></label><label class="field">Окно, секунд<input id="flowWindow" type="number" min="10" max="120" value="30"></label><label class="field">Свежесть, секунд<input id="flowFresh" type="number" min="3" max="15" value="10"></label><label class="field">Мин. сделок окна<input id="flowTrades" type="number" min="1" max="10000" value="10"></label><label class="field">Мин. оборот, USDT<input id="flowNotional" type="number" min="0" max="1000000000" step="100" value="10000"></label><label class="field">Мин. дельта по стороне<input id="flowDelta" type="number" min="0" max="1" step="0.05" value="0.15"></label><label class="field">Макс. спред, %<input id="flowSpread" type="number" min="0.001" max="5" step="0.001" value="0.10"></label></div>
+<label class="check"><input id="requireFlow" type="checkbox">Требовать направленную дельту для метки условий</label>
+</fieldset><p class="note">ATR фиксируется на исходном пробое. Ретест — пересечение свечой полосы вокруг самой точки 1; подтверждение — только отдельной следующей закрытой свечой. Тень до точки 2 или закрытие за пределом отмены прекращает наблюдение. Касание в пробойной свече не учитывается. Это не изменение исходного сигнала и не приказ входа.</p>
+<p class="note">Поток ограничен выбранными парами: сначала активные ретесты, затем ближайший радар. Остальные явно без данных. Δ=(buy−sell)/(buy+sell), оборот=p×v в USDT по стороне taker. Не «поглощение крупняка», не вся ликвидность, без вывода о лимитном покупателе. При сбое/переподписке — новое полное окно прогрева. WebSocket-хост выбирается отдельно от REST, без обхода региональных ограничений.</p>
+<div class="buttons"><button id="settingsOut">Настройки JSON</button><button id="settingsIn">Загрузить настройки</button></div><input id="settingsFile" type="file" accept="application/json,.json" hidden>
+<p id="entrySaveState" class="note">Настройки без Telegram-токена и Chat ID.</p></section>
+<section class="panel"><h2>02 / Telegram (необязательно)</h2><label class="check"><input id="tgEnabled" type="checkbox">Отправлять новые сигналы</label><label class="field">Токен бота<input id="token" type="password" autocomplete="off" placeholder="123456789:AA…" spellcheck="false"></label><label class="field">Chat ID<input id="chatId" autocomplete="off" placeholder="123456789 или -100…" spellcheck="false"></label><label class="check"><input id="remember" type="checkbox">Запомнить токен на этом устройстве</label><p class="note">По умолчанию токен хранится только в памяти страницы. При сохранении — открытым текстом в хранилище браузера. Не публикуйте файл с вписанным токеном. Ключи Bybit не нужны.</p><div class="buttons"><button id="testTg">Тест Telegram</button><button id="retryTg">Повторить ошибки</button></div><div id="tgState" class="muted">Telegram не настроен</div><details style="margin-top:12px"><summary>Как подключить Telegram</summary><ol><li>Создайте бота в @BotFather и скопируйте токен сюда.</li><li>Откройте чат с ботом, нажмите Start и отправьте сообщение. Для группы добавьте бота и разрешите отправку.</li><li>Узнайте ID своего чата, например через @userinfobot для личного чата. ID группы обычно начинается с −100.</li><li>Введите ID и нажмите «Тест Telegram». Затем включите отправку новых сигналов.</li></ol><p>Если Telegram или Bybit блокируют запросы из браузера/вашего региона, страница покажет ошибку. Не используется обход через сторонние прокси.</p></details></section>
+</aside><div>
+<div class="stats"><div class="stat"><small>ЛИКВИДНЫХ ПАР</small><strong id="pairCount">—</strong></div><div class="stat"><small>ТАЙМФРЕЙМОВ</small><strong id="tfCount">5</strong></div><div class="stat"><small>ОЖИДАЮТ ПРОБОЯ</small><strong id="waitCount">0</strong></div><div class="stat"><small>СИГНАЛОВ В ЖУРНАЛЕ</small><strong id="signalCount">0</strong></div></div>
+<section class="panel"><div class="toolbar"><h2>Сигналы / подтверждённый пробой</h2><div><button id="export">CSV</button> <button id="clear">Очистить журнал</button></div></div><div class="scroll"><table><thead><tr><th>ЗАКРЫТИЕ · МЕСТНОЕ</th><th>ПАРА / ТФ</th><th>СТОРОНА</th><th>ЗАКРЫТИЕ</th><th>ТОЧКА 1</th><th>SL</th><th>ЦЕЛЬ*</th><th>R*</th><th>TELEGRAM</th></tr></thead><tbody id="signals"></tbody></table></div><p class="note">* Цель — гипотеза; R до расходов. «Не отправлен ⓘ» — причина по наведению, в графике и CSV. Нажмите строку для графика. Старые сигналы не рассылаются при первом запуске: учитывается только последнее закрытие каждого ТФ. При непрерывной работе догружаются пропущенные закрытия, но не старше трёх свечей.</p></section>
+<section class="panel"><p class="note"><strong>CCI(7) на 7м обязателен только здесь: обычная ИЛИ скрытая (проверяются обе).</strong> Без неё ранняя запись и Telegram не создаются. Основной пробой 1 не изменён. Точные правила и сетка 7м — ниже.</p><div class="toolbar"><h2>Ранние уведомления / точка 2 подтверждена</h2></div><div class="scroll" style="max-height:280px"><table><thead><tr><th>ПОДТВЕРЖДЕНИЕ · МЕСТНОЕ</th><th>ПАРА / ТФ</th><th>СТОРОНА</th><th>ТОЧКА 2</th><th>УРОВЕНЬ 1</th><th>CCI(7), 7м</th><th>TELEGRAM</th></tr></thead><tbody id="earlySignals"></tbody></table></div><p class="note">Не вход: ждём основного сигнала пробоя 1. Время — закрытие подтверждающей свечи, не время экстремума 2. Историческая рассылка отключена; ранняя запись не блокирует основной сигнал. При пробое на самой подтверждающей свече возможны два отдельных события. SL/цель/R проверяются только для основного сигнала; для раннего Telegram — свежесть, спред и сохранность точек 0 и 2 по текущим bid/ask.</p></section>
+<section class="panel"><div class="chart-head"><h2 id="chartTitle">График формации</h2><small id="chartBadge">Выберите сигнал или ожидание</small></div><canvas id="chart"></canvas><div id="chartInfo">Здесь появятся свечи, точки 0–1–2, уровень пробоя и свеча сигнала. Кнопка «Демо графика» показывает учебный пример без Telegram.</div></section>
+<section class="panel"><div class="toolbar"><h2>На радаре / ждём закрытия за точкой 1</h2><small id="radarTime">—</small></div><div class="scroll" style="max-height:280px"><table><thead><tr><th>ПАРА / ТФ</th><th>СТОРОНА</th><th>ТОЧКА 0</th><th>ТОЧКА 1</th><th>ТОЧКА 2</th><th>ДО ПРОБОЯ</th></tr></thead><tbody id="candidates"></tbody></table></div></section>
+<section class="panel"><div class="toolbar"><h2>После пробоя · журнал ретестов</h2><div><button id="rtCSV">CSV ретестов</button> <button id="rtJSON">JSON наблюдений</button> <button id="rtClear">Очистить завершённые</button></div></div>
+<p class="notice">Исходный пробой и его Telegram не блокируются ретестом или потоком. Новые наблюдения остаются здесь, без отдельной рассылки. «Условия выполнены» означает только заданные эвристики и свежий спред — это НЕ рекомендация, оценка прибыли или гарантия исполнения.</p>
+<div class="scroll"><table><thead><tr><th>ПАРА / ТФ</th><th>СТОРОНА</th><th>ПРОБОЙ</th><th>УРОВЕНЬ 1</th><th>СОСТОЯНИЕ</th><th>СВЕЧЕЙ</th><th>СОБЫТИЕ / UTC</th><th>ПОТОК НА ЗАКРЫТИИ</th><th>УСЛОВИЯ / ПРИЧИНА</th></tr></thead><tbody id="retests"></tbody></table></div><p class="note">Данные потока фиксируются причинно на закрытии подтверждения, не подставляются задним числом. После паузы, перезапуска или медленного сканирования могут отсутствовать. Сохранённые оценки — исторические снимки, а не текущая возможность входа. Параметры фиксируются отдельно для каждого нового наблюдения. На радаре поток только предварительный.</p></section>
+<section class="panel"><h2>Публичный поток · только наблюдение</h2><p id="wsState" class="muted" role="status">Остановлен</p><div class="scroll"><table><thead><tr><th>ПАРА</th><th>ОКНО / СВЕЖЕСТЬ</th><th>СДЕЛОК</th><th>ОБОРОТ USDT</th><th>Δ %</th><th>BID / ASK</th><th>СПРЕД %</th></tr></thead><tbody id="flowTable"></tbody></table></div><p class="note">Public linear mainnet. Ни авторизации, ни аккаунта, ни ордеров. Bid/ask L1 — не глубина и не доступная цена исполнения вашего размера. Текущий поток обновляется раз в секунду; свечи — по циклу сканирования. Сон устройства и фоновые вкладки нарушают непрерывность.</p></section>
+<section class="panel"><h2>Журнал работы</h2><div id="log" class="log" role="log"></div></section>
+<section class="panel"><details><summary>Точные правила, ограничения и запуск</summary><h3>Как определяется 0–1–2</h3><ol><li>Используются только закрытые свечи Bybit. Время закрытия проверяется по серверному времени биржи с защитной задержкой 1,5 секунды, а не по часам компьютера.</li><li>Опорные экстремумы подтверждаются после заданного числа свечей справа (по умолчанию 3), с 4 свечами слева. Экстремумы чередуются; более сильный однотипный заменяет последний. Минимальный размер колена — 0,6 ATR(14). Для равных экстремумов выбирается самый правый. Если одна свеча одновременно подтверждает максимум и минимум, она не меняет чередующуюся цепочку 0–1–2: порядок high/low внутри OHLC неизвестен. Оба экстремума по-прежнему учитываются при построении зон.</li><li>LONG: 0 — минимум, 1 — максимум, 2 — более высокий минимум между 0 и 1. SHORT зеркально: максимум → минимум → более низкий максимум.</li><li>Точка 2 должна уже быть подтверждена на момент закрытия пробойной свечи. Если закрытие за уровнем 1 произошло до подтверждения 2, формация пропускается — запоздалого входа по старому пробою нет.</li><li>Сигнал: первое закрытие строго выше 1 (+ запас ATR) для LONG, строго ниже 1 (− запас) для SHORT. Касание/тень не считается. Запас по умолчанию 0: буквально за точкой 1. Далее применяются выбранные фильтры качества, удалённости и R.</li><li>Ожидание отменяется при касании/пробое точки 0 тенью либо через 80 свечей от точки 2. Если цена обновляет точку 2 до сигнала, старая версия снимается и нужна новая подтверждённая точка 2. Одна нога 0→1 — не более одного сигнала на пару/ТФ, даже при уточнении 2.</li></ol><h3>Раннее уведомление — не вход</h3><p>При включённом переключателе фиксируется первая пригодная подтверждённая точка 2 на ногу 0→1: действуют правила формации, диапазон отката, фильтр качества и отмена ожидания. Событие возникает только на закрытии свечи подтверждения, а не на исторической свече экстремума. Ранний журнал и его ключи дублей отделены от основного. Уточнения точки 2 повторно не оповещаются. Фильтры SL/цели/R и удаления входа применяются как прежде только к пробою 1. При первом проходе учитывается только последнее закрытие, в работе — не более трёх последних пропущенных свечей. Выключенный переключатель не собирает ранние записи. При включении прошлые подтверждения не восстанавливаются. Ранее собранная при включённом переключателе очередь может отправиться, если ещё свежая; при выключенном переключателе она не отправляется. Уже начатая отправка может завершиться.</p><h3>Обязательный CCI(7), 7м · A: обычная дивергенция</h3><p>На текущем откате 1→2 берутся два последних подтверждённых ценовых экстремума 7м: минимумы для LONG, максимумы для SHORT; оба должны попадать в 7м свечи от точки 1 до точки 2 включительно. Подтверждение — 2 свечи слева и 2 справа; при равенстве выбирается самый правый. LONG: второй минимум строго ниже первого, CCI на нём строго выше. SHORT: второй максимум строго выше первого, CCI строго ниже. Сравнивается CCI на свечах ценовых экстремумов, отдельные экстремумы CCI не требуются. Все свечи справа уже закрыты к раннему событию. Если последних двух подходящих экстремумов нет либо на них нет дивергенции — раннее событие не проходит; более старую удачную пару не ищем.</p><h3>B: скрытая дивергенция между 0 и 2</h3><p>Сравниваются исходные ценовые точки формации 0 и 2 и CCI на 7м свечах, содержащих время открытия соответствующих исходных свечей. LONG: цена 2 строго выше 0, CCI(2) строго ниже CCI(0). SHORT: цена 2 строго ниже 0, CCI(2) строго выше CCI(0). Это скрытая дивергенция продолжения. Цены берутся из исходных точек 0/2, не из экстремумов агрегированных 7м свечей; точный порядок экстремумов внутри исходной свечи неизвестен. Обе 7м свечи должны быть разными, полными и уже закрытыми к раннему событию; иначе раннее событие отклоняется, позже не переносится.</p><h3>Общие правила и режим A ИЛИ B</h3><p>Оба типа всегда проверяются одновременно. Раннее событие проходит при наличии хотя бы одного; при выполнении обоих уведомление содержит «обе дивергенции». Ни один тип не найден — раннего события нет. Переключателя и обхода фильтра нет.</p><p>CCI рассчитывается только для ранних уведомлений: период 7, типичная цена (H+L+C)/3, SMA и среднее абсолютное отклонение за 7 свечей, коэффициент 0,015. Нулевое отклонение даёт неопределённый CCI и не пропускает сигнал. Bybit не имеет нативного 7м: собираем ровно 7 последовательных закрытых 1м свечей. Сетка непрерывная от Unix epoch (00:00 UTC 01.01.1970), без сброса в полночь; на других графиках сетка может отличаться. Неполные свечи, разрывы и будущее относительно закрытия ранней подтверждающей свечи не используются. Загрузка минутная, только для свежих ранних кандидатов; максимум 32000 минут (около 22 дней, включая прогрев). При превышении лимита берётся только последнее окно 32000 минут: B не проходит, если точка 0 не покрыта, но A ИЛИ B всё ещё может пройти по A. Недостаток данных для обоих вариантов или ошибка API отклоняют только раннее уведомление, без обхода фильтра и без отложенного сигнала. Первая точка 2 на ногу проверяется один раз; последующие уточнения не создают новой попытки. Основной пробой 1 и остальные его фильтры не изменены. Сетевые ошибки CCI фиксируются в журнале; автоматического повтора именно раннего события нет.</p><h3>Что взято из Pine</h3><p>Это отдельный сканер трёхточечной формации с вашего скрина, не полный перенос индикатора. Использованы идея ранней 0–1–2, подтверждённые экстремумы и ATR-порог. По вашему условию добавлен вход по закрытию за 1. В v1.1 добавлены качество первой ноги, профиль отката, простые встречные зоны, ориентиры SL/цели/R и проверка свежести Telegram. Полные пятиволновки, ABC, автоматический вход по ретесту, фильтр старшего ТФ и сопровождение сделок НЕ реализованы. Сигнал не обещает «волну 3».</p><h3>Работа и надёжность</h3><ul><li>Сохраните этот HTML и откройте его в современном Chrome/Edge/Firefox. Интернет обязателен; внешних библиотек и сервера у файла нет. Встроенный предпросмотр может ограничивать сетевой доступ — используйте скачанный файл.</li><li>Рынок: активные LinearPerpetual с quoteCoin/settleCoin USDT, без pre-market. «Ликвидность» здесь — оборот turnover24h, не глубина стакана. Список инструментов загружается со всех страниц.</li><li>5м, 15м, 1ч, 2ч и 4ч анализируются отдельно. История до 1000 свечей на пару/ТФ. Начало окна — технический прогрев, поэтому это не бесконечный исторический тест.</li><li>Повторные оповещения блокируются локально в этом браузере. Не запускайте одновременно несколько копий/вкладок. Настройки, журнал (до 200 строк) и ключи дублей (до 10000) сохраняются локально, если браузер разрешает. Смена параметров не создаёт повтор старой ноги 0→1 в пределах этой версии. У v1.3.0 отдельное локальное хранилище: история, настройки и токены старых версий не переносятся. После каждой загрузки страницы ранние/CCI и Telegram выключены; сохранённая неотправленная очередь требует ручного повтора через «Повторить ошибки». Не запускайте несколько версий одновременно; блокировка вкладок общая.</li><li>Сигналы формируются на закрытии, но приходят после загрузки и анализа; мгновенная доставка не гарантируется. Перед Telegram действует настраиваемый предел возраста и проверка текущих bid/ask. Догрузка истории ограничена тремя свечами; это не разрешение отправлять просроченное. После перезагрузки файла нет ретрорассылки.</li><li>Тестовый Telegram-запрос отправляет реальное тестовое сообщение. Авторассылка включается отдельно. Сетевой тайм-аут Telegram может означать, что сообщение всё же дошло: перед ручным повтором проверьте чат. Безусловно гарантировать однократную доставку через Bot API нельзя.</li><li>Остановка прерывает загрузку биржевых данных. Уже начатая отправка Telegram может завершиться. Круглосуточная работа при закрытом браузере невозможна.</li><li>Никаких ордеров, API-ключей биржи и управления средствами. Сигналы не заменяют проверку графика и риск-менеджмент.</li></ul><p>Документация: <a href="https://bybit-exchange.github.io/docs/v5/market/kline" target="_blank" rel="noopener noreferrer">Bybit Kline</a> · <a href="https://bybit-exchange.github.io/docs/v5/market/tickers" target="_blank" rel="noopener noreferrer">Tickers</a> · <a href="https://core.telegram.org/bots/api#sendmessage" target="_blank" rel="noopener noreferrer">Telegram Bot API</a></p></details></section>
+</div></div><footer>WAVE / 012 · Один файл, без внешних библиотек · Локальный сканер публичных рыночных данных · v1.3.0 · Экспериментальные фильтры, без проверки доходности</footer>
+</main>
+<script>
+'use strict';
+// Pure, causal engine: all input bars MUST already be closed. No future data.
+const Engine=(()=>{
+ const duration=tf=>Number(tf)*60000;
+ // Reset Wilder's seed and previous close at the same history gaps as analyze().
+ function atr(b,n=14,ms){let sum=0,prev,count=0,last;return b.map(v=>{if(last&&ms!==undefined&&v.t-last.t!==ms){sum=0;prev=undefined;count=0;last=undefined;}const tr=last?Math.max(v.h-v.l,Math.abs(v.h-last.c),Math.abs(v.l-last.c)):v.h-v.l;last=v;count++;if(count<=n){sum+=tr;if(count===n)prev=sum/n;}else prev=(prev*(n-1)+tr)/n;return prev??NaN;});}
+ function closed(rows,tf,now){const seen=new Set();return rows.map(r=>({t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4]})).filter(b=>{if(![b.t,b.o,b.h,b.l,b.c].every(Number.isFinite)||b.t+duration(tf)>now-1500||seen.has(b.t))return false;seen.add(b.t);return b.h>=Math.max(b.o,b.c)&&b.l<=Math.min(b.o,b.c)&&b.l>0;}).sort((a,b)=>a.t-b.t);}
+ function quality(b,p0,p1,a1){let path=0;for(let x=p0.i+1;x<=p1.i;x++)path+=Math.abs(b[x].c-b[x-1].c);return {impulseATR:a1>0?Math.abs(p1.p-p0.p)/a1:0,efficiency:path>0?Math.min(1,Math.abs(b[p1.i].c-b[p0.i].c)/path):0};}
+ function tradePlan(q,price,zones,i,cfg){
+  const d=q.d,scale=q.atr,len=Math.abs(q.p1.p-q.p0.p);
+  const sl=(cfg.stopBasis==='p0'?q.p0.p:q.p2.p)-d*scale*cfg.stopBuffer;
+  const projected=q.p2.p+d*len*cfg.targetMult;
+  let target=projected,obstacle=null,blocked=false,nearest=Infinity;
+  for(const z of zones){if(!z.live||z.k!==d||z.touches<cfg.zoneTouches||i-z.born>cfg.zoneLife)continue;
+   const edge=z.price-d*z.width,far=z.price+d*z.width;
+   if(d*(far-price)<0)continue;
+   const dist=d*(edge-price);
+   if(dist<nearest){nearest=dist;obstacle={price:z.price,edge,touches:z.touches,width:z.width};}
+  }
+  if(obstacle){blocked=nearest<=scale*0.1;const cap=obstacle.edge-d*scale*0.1;if(d*(cap-target)<0)target=cap;}
+  const risk=d*(price-sl),reward=d*(target-price),rr=risk>0?reward/risk:-1;
+  const distanceATR=scale>0?d*(price-q.p1.p)/scale:Infinity;
+  let reject='';
+  if(cfg.maxEntryATR>0&&distanceATR>cfg.maxEntryATR)reject='distance';
+  else if(cfg.riskEnabled&&(blocked||sl<=0||risk<=0||reward<=0||!Number.isFinite(rr)||rr<cfg.minRR))reject=blocked?'zone':'rr';
+  return {sl,target,projected,risk,reward,rr,atr:scale,obstacle,distanceATR,reject,stopBasis:cfg.stopBasis};
+ }
+ function analyze(b,cfg){
+  const a=atr(b,14,cfg.ms),piv=[],zones=[],signals=[],early=[],earlyFired=new Set(),fired=new Set(),rejected={quality:0,distance:0,zone:0,rr:0};let active=null,lastShape='';
+  const legKey=(p0,p1)=>p0.t+'_'+p1.t;
+  function add(p,threshold){const last=piv.at(-1);if(!last){piv.push(p);return true;}if(p.i<=last.i)return false;if(p.k===last.k){if(p.k*(p.p-last.p)>0){piv[piv.length-1]=p;return true;}return false;}if(p.k*(p.p-last.p)>0&&Math.abs(p.p-last.p)>=threshold){piv.push(p);if(piv.length>24)piv.shift();return true;}return false;}
+  function zone(p,confirmed){
+   const width=a[confirmed]*cfg.zoneWidth;if(!(width>0))return;
+   for(let x=p.i+1;x<=confirmed;x++)if(p.k*(b[x].c-p.p)>width)return;
+   const match=zones.filter(z=>z.live&&z.k===p.k&&Math.abs(z.price-p.p)<=z.width).sort((x,y)=>Math.abs(x.price-p.p)-Math.abs(y.price-p.p))[0];
+   if(match){if(p.i-match.lastTouch>=cfg.zoneGap){match.touches++;match.lastTouch=p.i;}}
+   else {zones.push({price:p.p,width,k:p.k,touches:1,lastTouch:p.i,born:confirmed,live:true});if(zones.length>80){const dead=zones.findIndex(z=>!z.live);zones.splice(dead<0?0:dead,1);}}
+  }
+  for(let i=0;i<b.length;i++){
+   if(i&&b[i].t-b[i-1].t!==cfg.ms){piv.length=0;zones.length=0;active=null;lastShape='';}
+   for(const z of zones)if(z.live&&(i-z.born>cfg.zoneLife||z.k*(b[i].c-z.price)>z.width))z.live=false;
+   const j=i-cfg.right;let changed=false;
+   if(j>=cfg.left&&Number.isFinite(a[i])){
+    let hi=true,lo=true,contiguous=true;
+    for(let x=j-cfg.left;x<=i;x++){if(x>j-cfg.left&&b[x].t-b[x-1].t!==cfg.ms)contiguous=false;if(x===j)continue;if(b[x].h>b[j].h||(x>j&&b[x].h===b[j].h))hi=false;if(b[x].l<b[j].l||(x>j&&b[x].l===b[j].l))lo=false;}
+    // An outside candle can confirm BOTH extrema. OHLC cannot reveal their order.
+    // Do not change the alternating pivot chain on an ambiguous candle (symmetric for LONG/SHORT).
+    // Its independently confirmed high/low still contribute to price zones as before.
+    if(contiguous&&hi){const p={p:b[j].h,k:1,i:j,t:b[j].t};if(!lo)changed=add(p,a[i]*cfg.swing)||changed;zone(p,i);}
+    if(contiguous&&lo){const p={p:b[j].l,k:-1,i:j,t:b[j].t};if(!hi)changed=add(p,a[i]*cfg.swing)||changed;zone(p,i);}
+   }
+   if(changed&&piv.length>=3){
+    const [p0,p1,p2]=piv.slice(-3),shape=[p0.t,p1.t,p2.t,p0.p,p1.p,p2.p].join('/');
+    if(shape!==lastShape){lastShape=shape;active=null;const d=p1.k,len=Math.abs(p1.p-p0.p),ret=Math.abs(p1.p-p2.p)/len,key=legKey(p0,p1);
+     if(len>0&&d*(p2.p-p0.p)>0&&d*(p1.p-p2.p)>0&&ret>=cfg.minRet&&ret<=cfg.maxRet&&p2.i-p0.i<=cfg.span&&!fired.has(key)){
+      const level=p1.p+d*a[i]*cfg.buffer;let valid=true;
+      for(let x=p2.i;x<i;x++)if(d*(b[x].c-level)>0)valid=false;
+      for(let x=p2.i+1;x<=i;x++)if(d*((d===1?b[x].l:b[x].h)-p0.p)<=0)valid=false;
+      if(valid){const stats=quality(b,p0,p1,a[p1.i]);
+       if(cfg.qualityEnabled&&(stats.impulseATR<cfg.minImpulseATR||stats.efficiency<cfg.minEfficiency))rejected.quality++;
+       else active={p0:{...p0},p1:{...p1},p2:{...p2},d,key,level,confirmed:b[i].t,ret,atr:a[i],quality:stats};
+      }
+     }
+    }
+   }
+   if(active){
+    const q=active,against=q.d===1?b[i].l:b[i].h;
+    if(i-q.p2.i>=cfg.expiry||q.d*(against-q.p0.p)<=0||(i>q.p2.i+cfg.right&&q.d*(against-q.p2.p)<0)){active=null;continue;}
+    // Independent observation: timestamp is the CLOSED confirmation bar, never p2's bar.
+    // Do not touch fired: an early notice must never consume the main breakout signal.
+    if(q.confirmed===b[i].t&&!earlyFired.has(q.key)){
+     earlyFired.add(q.key);
+     early.push({...q,kind:'early',bar:{...b[i]},index:i,closeTime:b[i].t+cfg.ms,rules:{maxAgeMin:cfg.maxAgeMin,maxAgeBars:cfg.maxAgeBars,maxSpreadPct:cfg.maxSpreadPct}});
+    }
+    if(q.d*(b[i].c-q.level)>0){
+     if(i>0&&q.d*(b[i-1].c-q.level)<=0){
+      const plan=tradePlan(q,b[i].c,zones,i,cfg);fired.add(q.key);
+      if(plan.reject)rejected[plan.reject]++;
+      else signals.push({...q,plan,bar:{...b[i]},index:i,closeTime:b[i].t+cfg.ms,rules:{riskEnabled:cfg.riskEnabled,minRR:cfg.minRR,maxEntryATR:cfg.maxEntryATR,maxAgeMin:cfg.maxAgeMin,maxAgeBars:cfg.maxAgeBars,maxSpreadPct:cfg.maxSpreadPct}});
+     }
+     active=null;
+    }
+   }
+  }
+  return {signals,early,active:active?{...active,bar:b.at(-1)}:null,rejected};
+ }
+ return {duration,atr,closed,analyze,quality,tradePlan};
+})();
+const Safety=(()=>{
+ function assess(s,ticker,now){
+  const r=s.rules,age=now-s.closeTime,ttl=Math.min(r.maxAgeMin*60000,r.maxAgeBars*Engine.duration(s.tf));
+  if(!Number.isFinite(age)||age<0||age>ttl)return {ok:false,reason:'\u0418\u0441\u0442\u0451\u043A \u0441\u0440\u043E\u043A \u0441\u0432\u0435\u0436\u0435\u0441\u0442\u0438'};
+  const bid=Number(ticker?.bid1Price),ask=Number(ticker?.ask1Price);
+  if(!(bid>0&&ask>=bid))return {ok:false,reason:'\u041D\u0435\u0442 \u043A\u043E\u0440\u0440\u0435\u043A\u0442\u043D\u044B\u0445 bid/ask'};
+  const spreadPct=(ask-bid)/((ask+bid)/2)*100,price=s.d===1?ask:bid;
+  if(spreadPct>r.maxSpreadPct)return {ok:false,reason:'\u0421\u043F\u0440\u0435\u0434 \u0432\u044B\u0448\u0435 \u043B\u0438\u043C\u0438\u0442\u0430'};
+  if(s.d*(bid-s.level)<=0||s.d*(ask-s.level)<=0)return {ok:false,reason:'\u0426\u0435\u043D\u0430 \u0432\u0435\u0440\u043D\u0443\u043B\u0430\u0441\u044C \u0437\u0430 \u0443\u0440\u043E\u0432\u0435\u043D\u044C 1'};
+  const p=s.plan,dist=s.d*(price-s.p1.p)/p.atr;
+  if(r.maxEntryATR>0&&dist>r.maxEntryATR)return {ok:false,reason:'\u0426\u0435\u043D\u0430 \u0441\u043B\u0438\u0448\u043A\u043E\u043C \u0434\u0430\u043B\u0435\u043A\u043E \u043E\u0442 \u0443\u0440\u043E\u0432\u043D\u044F 1'};
+  const risk=s.d*(price-p.sl),reward=s.d*(p.target-price),rr=risk>0?reward/risk:-1;
+  if(!(p.sl>0&&p.target>0&&risk>0&&reward>0))return {ok:false,reason:'SL \u0438\u043B\u0438 \u0446\u0435\u043B\u044C \u0443\u0436\u0435 \u043F\u0440\u043E\u0439\u0434\u0435\u043D\u044B'};
+  if(r.riskEnabled&&rr<r.minRR)return {ok:false,reason:'\u0422\u0435\u043A\u0443\u0449\u0438\u0439 R \u043D\u0438\u0436\u0435 \u043C\u0438\u043D\u0438\u043C\u0443\u043C\u0430'};
+  return {ok:true,price,bid,ask,spreadPct,rr,checkedAt:now,age};
+ }
+ return {assess};
+})();
+// Early notices are observations, not executable entry plans. Never apply Safety.assess here.
+const EarlySafety={assess(s,ticker,now){
+ const r=s.rules,age=now-s.closeTime,ttl=Math.min(r.maxAgeMin*60000,r.maxAgeBars*Engine.duration(s.tf));
+ if(!Number.isFinite(age)||age<0||age>ttl)return {ok:false,reason:'Истёк срок свежести'};
+ const bid=Number(ticker?.bid1Price),ask=Number(ticker?.ask1Price);
+ if(!(bid>0&&ask>=bid))return {ok:false,reason:'Нет корректных bid/ask'};
+ const spreadPct=(ask-bid)/((ask+bid)/2)*100;
+ if(spreadPct>r.maxSpreadPct)return {ok:false,reason:'Спред выше лимита'};
+ const against=s.d===1?bid:ask;
+ if(s.d*(against-s.p0.p)<=0||s.d*(against-s.p2.p)<0)return {ok:false,reason:'Структура 0–1–2 уже нарушена по текущей котировке'};
+ return {ok:true,bid,ask,spreadPct,checkedAt:now,age};
+}};
+// Mandatory EARLY-only gate. The original Engine and main breakout path are unchanged.
+const CCIFilter=(()=>{
+ const MINUTE=60000,MS=7*MINUTE,PERIOD=7,MAX_PAGES=32;
+ const bucket=t=>Math.floor(t/MS)*MS; // continuous UTC grid anchored at Unix epoch
+ function aggregate(minutes,cutoff){
+  const groups=new Map(),seen=new Set();
+  for(const b of minutes){
+   if(![b.t,b.o,b.h,b.l,b.c].every(Number.isFinite)||b.t%MINUTE||b.l<=0||b.h<Math.max(b.o,b.c)||b.l>Math.min(b.o,b.c)||b.h<b.l||seen.has(b.t))continue;
+   seen.add(b.t);const t=bucket(b.t);if(t+MS>cutoff)continue;
+   if(!groups.has(t))groups.set(t,[]);groups.get(t).push(b);
+  }
+  const out=[];
+  for(const [t,group] of [...groups].sort((a,b)=>a[0]-b[0])){
+   group.sort((a,b)=>a.t-b.t);
+   if(group.length!==7||group.some((b,i)=>b.t!==t+i*MINUTE))continue;
+   out.push({t,o:group[0].o,h:Math.max(...group.map(b=>b.h)),l:Math.min(...group.map(b=>b.l)),c:group[6].c});
+  }
+  return out;
+ }
+ function cci(b){
+  const tp=b.map(v=>(v.h+v.l+v.c)/3);
+  return b.map((v,i)=>{
+   if(i<PERIOD-1)return NaN;
+   const start=i-PERIOD+1;
+   for(let j=start+1;j<=i;j++)if(b[j].t-b[j-1].t!==MS)return NaN;
+   const w=tp.slice(start,i+1),mean=w.reduce((s,x)=>s+x,0)/PERIOD;
+   const md=w.reduce((s,x)=>s+Math.abs(x-mean),0)/PERIOD;
+   return md>0?(tp[i]-mean)/(.015*md):NaN;
+  });
+ }
+ function compare(d,kind,pA,pB,cA,cB){
+  if(![pA,pB,cA,cB].every(Number.isFinite)||![1,-1].includes(d))return false;
+  return kind==='hidden'?d*(pB-pA)>0&&d*(cB-cA)<0:d*(pB-pA)<0&&d*(cB-cA)>0;
+ }
+ function evaluate(minutes,s,mode){
+  if(mode==='OR'){
+   const a=evaluate(minutes,s,'A'),b=evaluate(minutes,s,'B'),matches=[a,b].filter(x=>x.ok);
+   return matches.length?{ok:true,mode:matches.length===2?'A+B':matches[0].mode,kind:matches.length===2?'both':matches[0].kind,matches}:{ok:false,reason:'Нет CCI-дивергенции: A — '+a.reason+'; B — '+b.reason};
+  }
+  if(!['A','B'].includes(mode))return {ok:false,reason:'Некорректный режим CCI'};
+  const b=aggregate(minutes,s.closeTime),values=cci(b),index=new Map(b.map((x,i)=>[x.t,i]));
+  const fail=reason=>({ok:false,reason});
+  if(mode==='B'){
+   const i=index.get(bucket(s.p0.t)),j=index.get(bucket(s.p2.t));
+   if(i===undefined||j===undefined||i>=j)return fail('Нет двух разных закрытых полных 7м свечей для 0 и 2');
+   // CCI warmup and the complete interval must be contiguous, never bridge data gaps.
+   if(i<PERIOD-1||b.slice(i-PERIOD+1,j+1).some((x,n,a)=>n&&x.t-a[n-1].t!==MS))return fail('Недостаточная или разрывная 7м история 0→2');
+   const cA=values[i],cB=values[j];
+   if(!compare(s.d,'hidden',s.p0.p,s.p2.p,cA,cB))return fail('Нет скрытой CCI-дивергенции 0→2');
+   return {ok:true,mode,kind:'hidden',tA:b[i].t,tB:b[j].t,pA:s.p0.p,pB:s.p2.p,cA,cB};
+  }
+  // Last two price pivots (2 bars left + 2 right), both in this 1→2 retracement.
+  const from=bucket(s.p1.t),to=bucket(s.p2.t),pivots=[];
+  for(let i=2;i<b.length-2;i++){
+   if(b[i].t<from||b[i].t>to||!Number.isFinite(values[i]))continue;
+   let ok=true;
+   for(let j=i-2;j<=i+2;j++){
+    if(j>i-2&&b[j].t-b[j-1].t!==MS)ok=false;
+    if(j===i)continue;
+    const p=s.d===1?b[i].l:b[i].h,q=s.d===1?b[j].l:b[j].h;
+    if(s.d*(q-p)<0||(j>i&&q===p))ok=false;
+   }
+   if(ok)pivots.push({i,t:b[i].t,p:s.d===1?b[i].l:b[i].h,c:values[i]});
+  }
+  if(pivots.length<2)return fail('Нет двух подтверждённых 7м экстремумов на откате 1→2');
+  const [a,z]=pivots.slice(-2);
+  if(b.slice(a.i-PERIOD+1,z.i+3).some((x,n,arr)=>n&&x.t-arr[n-1].t!==MS))return fail('Разрыв 7м истории дивергенции');
+  if(!compare(s.d,'regular',a.p,z.p,a.c,z.c))return fail('Нет обычной CCI-дивергенции на последних двух экстремумах отката');
+  return {ok:true,mode,kind:'regular',tA:a.t,tB:z.t,pA:a.p,pB:z.p,cA:a.c,cB:z.c};
+ }
+ async function load(s,symbol,signal,requestFn,now,mode){
+  let start=bucket(mode==='A'?s.p1.t:s.p0.t)-(PERIOD+2)*MS;
+  let end=s.closeTime-1;const minutes=[];
+  // In OR mode retain a bounded recent window: A can still pass when point 0 is too old for B.
+  start=Math.max(start,Math.floor(end/MINUTE)*MINUTE-(MAX_PAGES*1000-1)*MINUTE);
+  for(let page=0;page<MAX_PAGES&&end>=start;page++){
+   if(signal?.aborted)throw new DOMException('Остановлено','AbortError');
+   const r=await requestFn('/v5/market/kline',{category:'linear',symbol,interval:'1',limit:1000,start,end},signal);
+   const rows=r.result?.list;if(!Array.isArray(rows)||!rows.length)break;
+   const times=rows.map(x=>Number(x[0])).filter(Number.isFinite);if(!times.length)break;
+   minutes.push(...Engine.closed(rows,'1',now));
+   const oldest=Math.min(...times);if(oldest<=start)break;
+   if(oldest>end)throw Error('API не продвигает историю CCI');end=oldest-1;
+  }
+  return minutes;
+ }
+ function label(q){return q.kind==='both'?'обе дивергенции':q.kind==='regular'?'обычная дивергенция':'скрытая дивергенция';}
+ function details(q){return (q.matches||[q]).map(v=>(v.kind==='regular'?'обычная':'скрытая')+': '+v.cA.toFixed(2)+' → '+v.cB.toFixed(2)).join(' | ');}
+ return {MINUTE,MS,PERIOD,MAX_PAGES,bucket,aggregate,cci,compare,evaluate,load,label,details};
+})();
+
+const $=id=>document.getElementById(id),STORE='wave012.v1.3.0',LEASE='wave012.v1.lease',labels={'5':'5м','15':'15м','60':'1ч','120':'2ч','240':'4ч'};
+const valueIds=['rescan','side','apiHost','left','right','swing','buffer','expiry','span','minRet','maxRet','chatId','minImpulseATR','minEfficiency','stopBasis','stopBuffer','minRR','targetMult','maxEntryATR','zoneWidth','zoneTouches','zoneGap','zoneLife','maxAgeMin','maxAgeBars','maxSpreadPct'];
+let storageOK=true,saveTimer;function load(){try{return JSON.parse(localStorage.getItem(STORE)||'{}');}catch{return {};}}
+const saved=load();let history=Array.isArray(saved.history)?saved.history.filter((s,i)=>i<200||['pending','sending','error','uncertain'].includes(s.tg)):[],seenKeys=new Map(Array.isArray(saved.seen)?saved.seen:[]);
+let earlyHistory=Array.isArray(saved.earlyHistory)?saved.earlyHistory.filter((s,i)=>i<200||['pending','sending','error','uncertain'].includes(s.tg)):[],earlySeenKeys=new Map(Array.isArray(saved.earlySeen)?saved.earlySeen:[]);
+let running=false,busy=false,config=null,timer=null,countdown=null,nextRun=0,scanController=null,ranking=null,instruments=null,lastRanking=0,lastInstruments=0;
+let waiters=new Map(),watermarks=new Map(),scanCache=new Map(),chartData=null,tgBusy=false,autoWanted=false,leaseId=Math.random().toString(36).slice(2),leaseTimer=null,exchangeOffset=0;
+for(const id of valueIds)if(saved.settings?.[id]!==undefined)$(id).value=saved.settings[id];
+if(Array.isArray(saved.settings?.tfs))for(const el of document.querySelectorAll('#tfInputs input'))el.checked=saved.settings.tfs.includes(el.value);
+for(const id of ['qualityEnabled','riskEnabled'])if(typeof saved.settings?.[id]==='boolean')$(id).checked=saved.settings[id];
+// Session opt-in only: browser form restoration and persisted settings must not arm alerts.
+$('earlyEnabled').checked=false;$('tgEnabled').checked=false;
+if(saved.token){$('token').value=saved.token;$('remember').checked=true;}
+// Never silently re-enable Telegram after reload; user explicitly opts in each session.
+for(const s of [...history,...earlyHistory]){
+ if(s.tg==='sending')s.tg='uncertain';
+ else if(s.tg==='pending'){s.tg='error';s.tgError='Очередь приостановлена после перезагрузки. Проверьте свежесть и используйте «Повторить ошибки» вручную.';}
+}
+function saveNow(){clearTimeout(saveTimer);try{const settings=Object.fromEntries(valueIds.map(id=>[id,$(id).value]));settings.tfs=selectedTFs();for(const id of ['qualityEnabled','riskEnabled','earlyEnabled'])settings[id]=$(id).checked;localStorage.setItem(STORE,JSON.stringify({settings,token:$('remember').checked?$('token').value.trim():'',history,seen:[...seenKeys].slice(-10000),earlyHistory,earlySeen:[...earlySeenKeys].slice(-10000)}));}catch{if(storageOK){storageOK=false;log('Локальное сохранение недоступно. Защита дублей действует только до закрытия страницы.','warn');}}}
+function save(){clearTimeout(saveTimer);saveTimer=setTimeout(saveNow,200);}
+function selectedTFs(){return [...document.querySelectorAll('#tfInputs input:checked')].map(e=>e.value);}
+function log(text,kind=''){const line=document.createElement('div');line.textContent=new Date().toLocaleTimeString('ru-RU')+' · '+text;if(kind==='error')line.style.color='var(--red)';if(kind==='warn')line.style.color='var(--gold)';$('log').append(line);while($('log').children.length>180)$('log').firstChild.remove();$('log').scrollTop=$('log').scrollHeight;}
+function status(text,live=false){$('statusText').textContent=text;$('status').classList.toggle('live',live);}
+const fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:10,useGrouping:false});
+const date=t=>new Date(t).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+function configRead(){
+ const num=(id,min,max)=>{let n=Number($(id).value);if(!Number.isFinite(n)||n<min||n>max)throw Error('Проверьте поле «'+$(id).parentElement.textContent.trim()+'».');return n;};
+ const c={tfs:selectedTFs(),rescan:num('rescan',15,3600),side:$('side').value,host:$('apiHost').value,left:num('left',1,20),right:num('right',1,20),swing:num('swing',0,10),buffer:num('buffer',0,3),expiry:num('expiry',3,200),span:num('span',10,600),minRet:num('minRet',.001,.999),maxRet:num('maxRet',.001,.999),earlyEnabled:$('earlyEnabled').checked,qualityEnabled:$('qualityEnabled').checked,riskEnabled:$('riskEnabled').checked,stopBasis:$('stopBasis').value,minImpulseATR:num('minImpulseATR',0,50),minEfficiency:num('minEfficiency',0,1),stopBuffer:num('stopBuffer',0,5),minRR:num('minRR',0,20),targetMult:num('targetMult',.1,5),maxEntryATR:num('maxEntryATR',0,20),zoneWidth:num('zoneWidth',.01,2),zoneTouches:num('zoneTouches',2,10),zoneGap:num('zoneGap',1,200),zoneLife:num('zoneLife',20,1000),maxAgeMin:num('maxAgeMin',.1,240),maxAgeBars:num('maxAgeBars',.1,3),maxSpreadPct:num('maxSpreadPct',.001,5)};
+ if(!c.tfs.length)throw Error('Выберите хотя бы один таймфрейм.');if(c.minRet>=c.maxRet)throw Error('Минимальный откат должен быть меньше максимального.');for(const k of ['rescan','left','right','expiry','span','zoneTouches','zoneGap','zoneLife'])if(!Number.isInteger(c[k]))throw Error('Количество свечей и секунды должны быть целыми.');if(!['p0','p2'].includes(c.stopBasis))throw Error('Некорректная опора стопа');return c;
+}
+// Radar snapshots remain visible, but failures must never present them as current.
+let radarState={stale:true,reason:'Ещё не проверено',lastSuccess:null};
+function renderRadarStatus(){
+ const previous=radarState.lastSuccess===null?'успешной проверки ещё не было':'последняя успешная проверка '+date(radarState.lastSuccess);
+ $('radarTime').textContent=radarState.stale?'УСТАРЕЛО · '+radarState.reason+' · '+previous:'Проверено '+date(radarState.lastSuccess);
+}
+function markRadarStale(reason){radarState.stale=true;radarState.reason=reason;renderRadarStatus();renderCandidates();}
+function markRadarFresh(now){radarState={stale:false,reason:'',lastSuccess:now};renderRadarStatus();renderCandidates();}
+function sideAllowed(d){return config.side==='both'||(config.side==='long'&&d===1)||(config.side==='short'&&d===-1);}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function request(path,params={},signal,host=config.host){
+ const url=new URL(host+path);for(const [k,v]of Object.entries(params))if(v!=='')url.searchParams.set(k,v);
+ for(let attempt=0;attempt<3;attempt++){
+  if(signal?.aborted)throw new DOMException('Остановлено','AbortError');
+  const ctrl=new AbortController(),abort=()=>ctrl.abort();signal?.addEventListener('abort',abort,{once:true});const timeout=setTimeout(()=>ctrl.abort(),18000);
+  try{const res=await fetch(url,{signal:ctrl.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});if(!res.ok){const err=Error('Bybit HTTP '+res.status);err.retry=res.status===429||res.status>=500;throw err;}const data=await res.json();if(data.retCode!==0){const err=Error('Bybit '+data.retCode+': '+data.retMsg);err.retry=[10006,10000,10016].includes(data.retCode);throw err;}return data;}
+  catch(e){if(signal?.aborted)throw new DOMException('Остановлено','AbortError');if(attempt===2||e.retry===false||(/HTTP (400|401|403|404)/.test(e.message)))throw e;await sleep(700*(attempt+1));}
+  finally{clearTimeout(timeout);signal?.removeEventListener('abort',abort);}
+ }
+}
+async function serverTime(signal){const r=await request('/v5/market/time',{},signal);const t=Number(r.result?.timeSecond)*1000||Number(r.time);if(!Number.isFinite(t)||t<1e12)throw Error('Некорректное серверное время Bybit');return t;}
+async function topPairs(now,signal){
+ if(!instruments||now-lastInstruments>3600000){let all=[],cursor='',pages=0;do{const r=await request('/v5/market/instruments-info',{category:'linear',status:'Trading',limit:1000,cursor},signal);all.push(...r.result.list);const next=r.result.nextPageCursor||'';if(next&&next===cursor)throw Error('Bybit повторил страницу инструментов');cursor=next;if(++pages>30)throw Error('Слишком много страниц инструментов');}while(cursor);instruments=new Map(all.filter(x=>x.status==='Trading'&&x.contractType==='LinearPerpetual'&&x.quoteCoin==='USDT'&&x.settleCoin==='USDT'&&!x.isPreListing).map(x=>[x.symbol,x]));lastInstruments=now;}
+ if(!ranking||now-lastRanking>300000){const r=await request('/v5/market/tickers',{category:'linear'},signal);ranking=r.result.list.filter(x=>instruments.has(x.symbol)&&Number(x.turnover24h)>0&&Number(x.lastPrice)>0).sort((a,b)=>Number(b.turnover24h)-Number(a.turnover24h)).slice(0,100);lastRanking=now;log('Топ обновлён: '+ranking.length+' активных USDT-контрактов по обороту 24ч.');}
+ if(!ranking.length)throw Error('Нет подходящих USDT-контрактов');return ranking;
+}
+function lock(on){$('scanSettings').disabled=on;$('start').disabled=on;$('once').disabled=on;$('stop').disabled=!on;}
+function acquireLease(){try{const v=JSON.parse(localStorage.getItem(LEASE)||'null');if(v&&v.id!==leaseId&&Date.now()-v.t<20000)throw Error('Другая вкладка уже сканирует. Остановите её или подождите 20 секунд.');localStorage.setItem(LEASE,JSON.stringify({id:leaseId,t:Date.now()}));leaseTimer=setInterval(()=>{try{const q=JSON.parse(localStorage.getItem(LEASE)||'null');if(q&&q.id!==leaseId&&Date.now()-q.t<20000){stop();log('Обнаружена другая вкладка. Эта копия остановлена.','warn');return;}localStorage.setItem(LEASE,JSON.stringify({id:leaseId,t:Date.now()}));}catch{}},5000);}catch(e){if(e.message.startsWith('Другая'))throw e;log('Блокировка второй вкладки недоступна — запускайте только одну копию.','warn');}}
+function releaseLease(){clearInterval(leaseTimer);try{const v=JSON.parse(localStorage.getItem(LEASE)||'null');if(v?.id===leaseId)localStorage.removeItem(LEASE);}catch{}}
+async function begin(auto){if(busy||running)return;try{config=configRead();Entry.prepare();if($('tgEnabled').checked)validateTelegram();acquireLease();}catch(e){log(e.message,'error');return;}saveNow();autoWanted=auto;running=auto;waiters.clear();watermarks.clear();scanCache.clear();ranking=null;instruments=null;renderCandidates();lock(true);Entry.start();await cycle();}
+function stop(){Entry.stop();running=false;autoWanted=false;clearTimeout(timer);clearInterval(countdown);scanController?.abort();if(!busy){lock(false);releaseLease();}markRadarStale('Сканирование остановлено');status('Остановлен');log('Сканирование остановлено.');}
+function schedule(){if(!running)return;nextRun=Date.now()+config.rescan*1000;status('Автоперескан включён',true);timer=setTimeout(cycle,config.rescan*1000);clearInterval(countdown);countdown=setInterval(()=>{if(!busy&&running)$('progressText').textContent='Следующая проверка через '+Math.max(0,Math.ceil((nextRun-Date.now())/1000))+' с · только новые закрытия';},1000);}
+function attach(q,b,symbol,tf){const end=q.index??b.length-1,start=Math.max(0,Math.min(q.p0.i-8,end-110));const bars=b.slice(start,end+1);return {...q,symbol,tf,bars,p0:{...q.p0},p1:{...q.p1},p2:{...q.p2}};}
+async function cycle(){
+ if(busy)return;busy=true;clearInterval(countdown);scanController=new AbortController();const sig=scanController.signal;let success=0,errors=0,completed=0,total=0,newCount=0;
+ status('Сканирование…',true);$('progressText').textContent='Серверное время и топ ликвидности…';
+ try{
+  const now=await serverTime(sig);exchangeOffset=now-Date.now();const pairs=await topPairs(now,sig);$('pairCount').textContent=pairs.length;$('tfCount').textContent=config.tfs.length;
+  const available=new Set(pairs.flatMap(p=>config.tfs.map(tf=>p.symbol+'|'+tf)));
+  for(const k of waiters.keys())if(!available.has(k))waiters.delete(k);
+  const tasks=[];for(const p of pairs)for(const tf of config.tfs){const key=p.symbol+'|'+tf,ms=Engine.duration(tf),target=Math.floor((now-1500)/ms)*ms-ms;if(scanCache.get(key)!==target)tasks.push({symbol:p.symbol,tf,key,target,ms});}
+  Entry.extraTasks(tasks,now);total=tasks.length;const tfDone=Object.fromEntries(config.tfs.map(t=>[t,0]));let pos=0;
+  const worker=async()=>{while(!sig.aborted){const t=tasks[pos++];if(!t)break;
+   try{
+    const r=await request('/v5/market/kline',{category:'linear',symbol:t.symbol,interval:t.tf,limit:1000,end:now-1500},sig);if(sig.aborted)break;
+    const bars=Engine.closed(r.result.list,t.tf,now);if(bars.length<Math.max(40,config.left+config.right+15))throw Error('Недостаточно свечей для анализа');
+    const last=bars.at(-1);if(last.t!==t.target)throw Error('Последняя закрытая свеча ещё не получена; повторим');
+    const result=available.has(t.key)?Engine.analyze(bars,{...config,ms:t.ms}):{active:null,signals:[],early:[]},previous=watermarks.get(t.key),freshAfter=previous===undefined?last.t-t.ms:Math.max(previous,last.t-3*t.ms);
+    waiters.delete(t.key);if(result.active&&sideAllowed(result.active.d))waiters.set(t.key,attach(result.active,bars,t.symbol,t.tf));
+    for(const found of result.signals){if(found.bar.t<=freshAfter||!sideAllowed(found.d))continue;const id=t.symbol+'|'+t.tf+'|'+found.d+'|'+found.key;
+     if(seenKeys.has(id))continue;seenKeys.set(id,now);if(seenKeys.size>10000)seenKeys.delete(seenKeys.keys().next().value);
+     const s={...attach(found,bars,t.symbol,t.tf),apiHost:config.host,id,detected:Date.now(),tg:$('tgEnabled').checked?'pending':'off'};history.unshift(s);Entry.enroll(s);history=history.filter((x,i)=>i<200||['pending','sending','error','uncertain'].includes(x.tg));newCount++;saveNow();renderSignals();log((s.d===1?'LONG ':'SHORT ')+s.symbol+' '+labels[s.tf]+' · закрытие '+fmt(s.bar.c)+' · R '+s.plan.rr.toFixed(2)+' · '+date(s.closeTime));if($('tgEnabled').checked)void flushTelegram();
+    }
+    Entry.observe(t.symbol,t.tf,bars,Date.now()+exchangeOffset);Entry.queueSync();
+    if(config.earlyEnabled)for(const found of result.early){
+     if(found.bar.t<=freshAfter||!sideAllowed(found.d))continue;
+     const id='early|'+t.symbol+'|'+t.tf+'|'+found.d+'|'+found.key;
+     if(earlySeenKeys.has(id))continue;
+     let divergence;
+     try{
+      const minutes=await CCIFilter.load(found,t.symbol,sig,request,now,'OR');
+      if(sig.aborted)break;
+      divergence=CCIFilter.evaluate(minutes,found,'OR');
+      if(!divergence.ok){log('CCI(7), 7м · '+t.symbol+' '+labels[t.tf]+' · раннее отклонено: '+divergence.reason);continue;}
+     }catch(e){if(sig.aborted)break;log('CCI(7), 7м · '+t.symbol+' '+labels[t.tf]+' · раннее отклонено: '+friendlyError(e),'warn');continue;}
+     found.divergence=divergence;
+     earlySeenKeys.set(id,now);if(earlySeenKeys.size>10000)earlySeenKeys.delete(earlySeenKeys.keys().next().value);
+     const s={...attach(found,bars,t.symbol,t.tf),apiHost:config.host,id,detected:Date.now(),tg:$('tgEnabled').checked?'pending':'off'};
+     earlyHistory.unshift(s);earlyHistory=earlyHistory.filter((x,i)=>i<200||['pending','sending','error','uncertain'].includes(x.tg));
+     saveNow();renderSignals();log('Точка 2 подтверждена · '+(s.d===1?'LONG ':'SHORT ')+s.symbol+' '+labels[s.tf]+' · '+date(s.closeTime)+' · CCI(7), 7м: '+CCIFilter.label(s.divergence)+' · не вход');if($('tgEnabled').checked)void flushTelegram();
+    }
+    watermarks.set(t.key,last.t);scanCache.set(t.key,last.t);success++;tfDone[t.tf]=(tfDone[t.tf]||0)+1;
+   }catch(e){if(sig.aborted)break;errors++;waiters.delete(t.key);markRadarStale('Ошибка обновления '+t.symbol+' '+labels[t.tf]);if(errors<=8)log(t.symbol+' '+labels[t.tf]+': '+friendlyError(e),'error');}
+   finally{completed++;$('progress').style.width=(total?completed/total*100:100)+'%';$('progressText').textContent=completed+' / '+total+' проверок · успешно '+success+' · ошибок '+errors;$('tfStats').textContent=Object.entries(tfDone).map(([tf,n])=>labels[tf]+': '+n).join('  ·  ');}
+   await sleep(160);
+  }};
+  await Promise.all(Array.from({length:4},worker));if(sig.aborted)return;
+  if(errors)markRadarStale('Не все пары обновлены: ошибок '+errors);else markRadarFresh(now);renderSignals();saveNow();
+  if(total)log('Проход завершён: '+success+'/'+total+' проверок; сигналов '+newCount+'; ошибок '+errors+'.',errors?'warn':'');else $('progressText').textContent='Новых закрытых свечей пока нет.';
+  if(errors>8)log('Остальные ошибки скрыты ('+(errors-8)+'). Неуспешные пары будут повторены.','warn');
+  // Stale waiting cards should never be presented as freshly checked.
+  if($('tgEnabled').checked)flushTelegram();
+ }catch(e){if(!sig.aborted){markRadarStale('Ошибка обновления: '+friendlyError(e));log('Проход не завершён: '+friendlyError(e),'error');$('progressText').textContent='Ошибка доступа. Подробности в журнале.';}}
+ finally{busy=false;if(running&&autoWanted)schedule();else{Entry.stop();lock(false);releaseLease();status('Остановлен');}}
+}
+function friendlyError(e){if(e.name==='AbortError')return 'Тайм-аут загрузки';if(e instanceof TypeError)return 'Нет доступа к API: сеть, региональное ограничение или CORS браузера. Проверьте API-хост и интернет.';return e.message||'Ошибка запроса';}
+function makeCell(row,text,cls){const td=document.createElement('td');td.textContent=text;if(cls)td.className=cls;row.append(td);return td;}
+const tgLabels={off:'выкл.',pending:'в очереди',sending:'отправка…',sent:'отправлен',error:'ошибка ↻',uncertain:'проверьте чат ↻',expired:'не отправлен ⓘ'};
+function renderSignals(){renderEarly();const tb=$('signals');tb.replaceChildren();for(const s of history){const tr=document.createElement('tr');makeCell(tr,date(s.closeTime));makeCell(tr,s.symbol+' / '+labels[s.tf]);makeCell(tr,s.d===1?'LONG':'SHORT',s.d===1?'long':'short');makeCell(tr,fmt(s.bar.c));makeCell(tr,fmt(s.p1.p));makeCell(tr,s.plan?fmt(s.plan.sl):'—');makeCell(tr,s.plan?fmt(s.plan.target):'—');makeCell(tr,s.plan?Number(s.plan.rr).toFixed(2):'—');const cell=makeCell(tr,tgLabels[s.tg]||s.tg,s.tg==='sent'?'long':['error','uncertain'].includes(s.tg)?'short':'muted');cell.title=s.tgError||'';tr.onclick=()=>showChart(s);tb.append(tr);}if(!history.length)empty(tb,'Сигналов пока нет. Запустите сканирование — историческая рассылка отключена.');$('signalCount').textContent=history.length;}
+function renderEarly(){const tb=$('earlySignals');tb.replaceChildren();for(const s of earlyHistory){const tr=document.createElement('tr');makeCell(tr,date(s.closeTime));makeCell(tr,s.symbol+' / '+labels[s.tf]);makeCell(tr,s.d===1?'LONG':'SHORT',s.d===1?'long':'short');makeCell(tr,fmt(s.p2.p));makeCell(tr,fmt(s.p1.p));const info=makeCell(tr,s.divergence?CCIFilter.label(s.divergence):'—');info.title=s.divergence?CCIFilter.details(s.divergence):'';const cell=makeCell(tr,tgLabels[s.tg]||s.tg,s.tg==='sent'?'long':['error','uncertain'].includes(s.tg)?'short':'muted');cell.title=s.tgError||'';tr.onclick=()=>showChart(s);tb.append(tr);}if(!earlyHistory.length)empty(tb,'Ранних уведомлений пока нет. Включите «Точка 2 подтверждена» в настройках.');}
+function empty(tb,text){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=tb.id==='signals'?9:tb.id==='earlySignals'?7:6;td.className='empty';td.textContent=text;tr.append(td);tb.append(tr);}
+function renderCandidates(){renderRadarStatus();const tb=$('candidates');tb.replaceChildren();const arr=[...waiters.values()].sort((a,b)=>Math.abs(a.bar.c-a.level)/a.level-Math.abs(b.bar.c-b.level)/b.level);for(const s of arr){const tr=document.createElement('tr');makeCell(tr,(radarState.stale?'УСТАРЕЛО · ':'')+s.symbol+' / '+labels[s.tf]);if(radarState.stale)tr.title=radarState.reason;makeCell(tr,s.d===1?'LONG':'SHORT',s.d===1?'long':'short');for(const p of [s.p0,s.p1,s.p2])makeCell(tr,fmt(p.p));makeCell(tr,(Math.abs(s.bar.c-s.level)/s.level*100).toFixed(2)+'%');tr.onclick=()=>showChart(s);tb.append(tr);}if(!arr.length)empty(tb,'Нет подтверждённых формаций в ожидании пробоя.');$('waitCount').textContent=arr.length;}
+function validateTelegram(){const token=$('token').value.trim(),chat=$('chatId').value.trim();if(!/^\d+:[A-Za-z0-9_-]{20,}$/.test(token))throw Error('Введите корректный токен Telegram-бота.');if(!/^-?\d+$|^@[A-Za-z0-9_]{5,}$/.test(chat))throw Error('Введите Chat ID Telegram (число или @канал).');return {token,chat};}
+async function telegram(text){
+ const {token,chat}=validateTelegram(),ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),18000);
+ try{const res=await fetch('https://api.telegram.org/bot'+token+'/sendMessage',{method:'POST',body:new URLSearchParams({chat_id:chat,text,disable_web_page_preview:'true'}),signal:ctrl.signal,credentials:'omit',referrerPolicy:'no-referrer'});let data;try{data=await res.json();}catch{const e=Error('Нет читаемого ответа Telegram — проверьте чат перед повтором.');e.uncertain=true;throw e;}if(!data.ok){const e=Error('Telegram: '+(data.description||('HTTP '+res.status)));e.uncertain=false;throw e;}return data.result?.message_id;}
+ catch(e){if(e.name==='AbortError'||e instanceof TypeError){const x=Error('Нет подтверждения Telegram (сеть/тайм-аут/CORS). Возможно, сообщение дошло; проверьте чат.');x.uncertain=true;throw x;}throw e;}finally{clearTimeout(timeout);}
+}
+function earlyMessage(s){
+ return '🔔 BYBIT · '+s.symbol+' · '+labels[s.tf]+' · '+(s.d===1?'LONG':'SHORT')+
+ '\nТочка 2 подтверждена. НЕ сигнал входа.'+
+ '\n0: '+fmt(s.p0.p)+' → 1: '+fmt(s.p1.p)+' → 2: '+fmt(s.p2.p)+
+ '\nCCI(7), 7м: '+CCIFilter.label(s.divergence)+' · '+CCIFilter.details(s.divergence)+
+ '\nЭкстремум 2 UTC: '+new Date(s.p2.t).toISOString()+
+ '\nЗакрытие подтверждающей свечи UTC: '+new Date(s.closeTime).toISOString()+
+ '\nЖдём отдельного основного сигнала: закрытие '+(s.d===1?'выше':'ниже')+' '+fmt(s.level)+' (уровень пробоя 1).'+
+ '\nОткат: '+(s.ret*100).toFixed(1)+'% | 0→1: '+s.quality.impulseATR.toFixed(2)+' ATR'+
+ '\nТочка 2 может быть обновлена; формация может отмениться. Повторного раннего уведомления по этой ноге 0→1 не будет.'+
+ '\nhttps://www.bybit.com/trade/usdt/'+encodeURIComponent(s.symbol)+
+ '\nНе рекомендация. Вход по экстремуму 2 не предполагается. Ордер не размещён.';
+}
+function signalMessage(s){
+ const d=s.d===1?'LONG':'SHORT',q=s.quote,p=s.plan;
+ return (s.d===1?'\u{1f7e2}':'\u{1f534}')+' BYBIT \u00B7 '+s.symbol+' \u00B7 '+labels[s.tf]+' \u00B7 '+d+
+ '\n\u041A\u0430\u043D\u0434\u0438\u0434\u0430\u0442 0\u20131\u20132: \u0437\u0430\u043A\u0440\u044B\u0442\u0438\u0435 '+(s.d===1?'\u0432\u044B\u0448\u0435':'\u043D\u0438\u0436\u0435')+' \u0442\u043E\u0447\u043A\u0438 1.'+
+ '\n\u0417\u0430\u043A\u0440\u044B\u0442\u0438\u0435: '+fmt(s.bar.c)+' | \u0443\u0440\u043E\u0432\u0435\u043D\u044C: '+fmt(s.level)+
+ '\n\u041A\u043E\u0442\u0438\u0440\u043E\u0432\u043A\u0430 \u043F\u0435\u0440\u0435\u0434 \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u043E\u0439: '+fmt(q.price)+' ('+(s.d===1?'ask':'bid')+')'+
+ '\nSL-\u043E\u0440\u0438\u0435\u043D\u0442\u0438\u0440: '+fmt(p.sl)+' (\u0437\u0430 '+(p.stopBasis==='p0'?'0':'2')+')'+
+ '\n\u0426\u0435\u043B\u044C*: '+fmt(p.target)+' | R \u0441\u0435\u0439\u0447\u0430\u0441*: '+q.rr.toFixed(2)+
+ '\n\u041E\u0442\u043C\u0435\u043D\u0430 \u0441\u0442\u0440\u0443\u043A\u0442\u0443\u0440\u044B: '+fmt(s.p0.p)+
+ '\n\u041E\u0442\u043A\u0430\u0442: '+(s.ret*100).toFixed(1)+'% | 0\u21921: '+s.quality.impulseATR.toFixed(2)+' ATR | \u043D\u0430\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u043D\u043E\u0441\u0442\u044C: '+s.quality.efficiency.toFixed(2)+
+ (p.obstacle?'\n\u0412\u0441\u0442\u0440\u0435\u0447\u043D\u0430\u044F \u0437\u043E\u043D\u0430: '+fmt(p.obstacle.price)+' ('+p.obstacle.touches+' \u043E\u043F\u043E\u0440\u044B)':'\n\u0421\u0438\u043B\u044C\u043D\u0430\u044F \u0432\u0441\u0442\u0440\u0435\u0447\u043D\u0430\u044F \u0437\u043E\u043D\u0430 \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u0430 \u0432 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u043E\u0439 \u0438\u0441\u0442\u043E\u0440\u0438\u0438.')+
+ '\n\u0421\u043F\u0440\u0435\u0434: '+q.spreadPct.toFixed(3)+'% | \u0432\u043E\u0437\u0440\u0430\u0441\u0442 ~'+Math.max(0,Math.round(q.age/1000))+' \u0441'+
+ '\n\u0417\u0430\u043A\u0440\u044B\u0442\u0438\u0435 UTC: '+new Date(s.closeTime).toISOString().replace('T',' ').replace('.000Z','')+
+ '\n'+(s.rules.riskEnabled?'\u0424\u0438\u043B\u044C\u0442\u0440 R \u0432\u043A\u043B\u044E\u0447\u0451\u043D.':'\u26A0 \u0424\u0438\u043B\u044C\u0442\u0440 R \u043E\u0442\u043A\u043B\u044E\u0447\u0451\u043D.')+
+ '\nhttps://www.bybit.com/trade/usdt/'+encodeURIComponent(s.symbol)+
+ '\n*\u0426\u0435\u043B\u044C \u0443\u0441\u043B\u043E\u0432\u043D\u0430\u044F, R \u0434\u043E \u043A\u043E\u043C\u0438\u0441\u0441\u0438\u0439, \u043F\u0440\u043E\u0441\u043A\u0430\u043B\u044C\u0437\u044B\u0432\u0430\u043D\u0438\u044F \u0438 funding. \u041A\u043E\u0442\u0438\u0440\u043E\u0432\u043A\u0430 \u043D\u0435 \u0446\u0435\u043D\u0430 \u0438\u0441\u043F\u043E\u043B\u043D\u0435\u043D\u0438\u044F. \u041D\u0435 \u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u044F; \u043E\u0440\u0434\u0435\u0440 \u043D\u0435 \u0440\u0430\u0437\u043C\u0435\u0449\u0451\u043D.';
+}
+function tooOld(s){const r=s.rules;return !r||Date.now()+exchangeOffset-s.closeTime>Math.min(r.maxAgeMin*60000,r.maxAgeBars*Engine.duration(s.tf));}
+async function flushTelegram(){
+ if(tgBusy||!$('tgEnabled').checked)return;tgBusy=true;
+ const destination={token:$('token').value.trim(),chat:$('chatId').value.trim()};
+ try{validateTelegram();while($('tgEnabled').checked){
+  // Never silently switch recipients midway through an existing queue.
+  if(destination.token!==$('token').value.trim()||destination.chat!==$('chatId').value.trim()){log('\u041F\u043E\u043B\u0443\u0447\u0430\u0442\u0435\u043B\u044C Telegram \u0438\u0437\u043C\u0435\u043D\u0451\u043D. \u041E\u0447\u0435\u0440\u0435\u0434\u044C \u043F\u0440\u0438\u043E\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u0430; \u0432\u043A\u043B\u044E\u0447\u0438\u0442\u0435 \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0443 \u0437\u0430\u043D\u043E\u0432\u043E.','warn');$('tgEnabled').checked=false;break;}
+  const s=[...history].reverse().find(x=>x.tg==='pending')||($('earlyEnabled').checked?[...earlyHistory].reverse().find(x=>x.tg==='pending'):null);if(!s)break;
+  if(tooOld(s)){s.tg='expired';s.tgError='\u0418\u0441\u0442\u0451\u043A \u0441\u0440\u043E\u043A \u0441\u0432\u0435\u0436\u0435\u0441\u0442\u0438';saveNow();renderSignals();continue;}
+  s.tg='sending';saveNow();renderSignals();
+  try{
+   const response=await request('/v5/market/tickers',{category:'linear',symbol:s.symbol},undefined,s.apiHost);
+   const ticker=response.result?.list?.find(x=>x.symbol===s.symbol);
+   const exchangeNow=Number(response.time);
+   if(!Number.isFinite(exchangeNow)||exchangeNow<1e12)throw Error('\u041D\u0435\u0442 \u0441\u0435\u0440\u0432\u0435\u0440\u043D\u043E\u0433\u043E \u0432\u0440\u0435\u043C\u0435\u043D\u0438 \u043A\u043E\u0442\u0438\u0440\u043E\u0432\u043A\u0438 Bybit');
+   if(Math.abs(exchangeNow-(Date.now()+exchangeOffset))>30000)throw Error('\u041A\u043E\u0442\u0438\u0440\u043E\u0432\u043A\u0430 \u0438\u043B\u0438 \u0447\u0430\u0441\u044B \u0443\u0441\u0442\u0430\u0440\u0435\u043B\u0438; \u043E\u0431\u043D\u043E\u0432\u0438\u0442\u0435 \u0441\u043A\u0430\u043D\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u0435');
+   s.quote=(s.kind==='early'?EarlySafety:Safety).assess(s,ticker,Math.max(exchangeNow,Date.now()+exchangeOffset));
+   if(!s.quote.ok){s.tg='expired';s.tgError=s.quote.reason;log(s.symbol+' '+labels[s.tf]+': Telegram \u043F\u0440\u043E\u043F\u0443\u0449\u0435\u043D \u2014 '+s.tgError,'warn');saveNow();renderSignals();continue;}
+   if(!$('tgEnabled').checked||(s.kind==='early'&&!$('earlyEnabled').checked)||destination.token!==$('token').value.trim()||destination.chat!==$('chatId').value.trim()){s.tg='pending';saveNow();renderSignals();break;}
+   if(tooOld(s)){s.tg='expired';s.tgError='\u0418\u0441\u0442\u0451\u043A \u0441\u0440\u043E\u043A \u0441\u0432\u0435\u0436\u0435\u0441\u0442\u0438 \u043F\u0435\u0440\u0435\u0434 \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u043E\u0439';saveNow();renderSignals();continue;}
+   s.messageId=await telegram(s.kind==='early'?earlyMessage(s):signalMessage(s));s.tg='sent';delete s.tgError;
+   $('tgState').textContent='\u0414\u043E\u0441\u0442\u0430\u0432\u043B\u0435\u043D '+s.symbol+' '+labels[s.tf]+' \u00B7 '+new Date().toLocaleTimeString('ru-RU');$('tgState').className='on';
+  }catch(e){s.tg=e.uncertain?'uncertain':'error';s.tgError=e.message;$('tgState').textContent=e.message;$('tgState').className='short';log('\u041E\u0442\u043F\u0440\u0430\u0432\u043A\u0430 '+s.symbol+' '+labels[s.tf]+': '+e.message,'error');saveNow();renderSignals();if(s.kind!=='early')break;}
+  saveNow();renderSignals();await sleep(1150);
+ }}catch(e){$('tgState').textContent=e.message;$('tgState').className='short';}
+ finally{tgBusy=false;earlyHistory=earlyHistory.filter((s,i)=>i<200||['pending','sending','error','uncertain'].includes(s.tg));history=history.filter((s,i)=>i<200||['pending','sending','error','uncertain'].includes(s.tg));saveNow();renderSignals();}
+}
+function showChart(s){chartData=s;$('chartTitle').textContent=s.symbol+' / '+labels[s.tf]+' / '+(s.d===1?'LONG':'SHORT');$('chartBadge').textContent=s.demo?'УЧЕБНЫЙ ПРИМЕР':s.kind==='early'?'ТОЧКА 2 ПОДТВЕРЖДЕНА · НЕ ВХОД':s.closeTime?'ПОДТВЕРЖДЁННЫЙ СИГНАЛ':'ОЖИДАНИЕ';$('chartInfo').textContent='0: '+fmt(s.p0.p)+'  →  1: '+fmt(s.p1.p)+'  →  2: '+fmt(s.p2.p)+' · Порог: '+fmt(s.level)+' · Подтверждение 2: '+date(s.confirmed+Engine.duration(s.tf))+(s.kind==='early'?' · Раннее уведомление: '+date(s.closeTime)+' · Не вход':s.closeTime?' · Сигнал: '+date(s.closeTime):' · Сигнала ещё нет')+(s.quality?' · Откат '+(s.ret*100).toFixed(1)+'% · 0→1 '+s.quality.impulseATR.toFixed(2)+' ATR · направленность '+s.quality.efficiency.toFixed(2):'')+(s.plan?' · SL '+fmt(s.plan.sl)+' · Цель* '+fmt(s.plan.target)+' · R* '+s.plan.rr.toFixed(2)+' (до расходов)':'')+(s.divergence?' · CCI(7), 7м: '+CCIFilter.label(s.divergence)+' · '+CCIFilter.details(s.divergence):'')+(s.tgError?' · Telegram: '+s.tgError:'');drawChart();}
+function drawChart(){
+ const cv=$('chart'),r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1;cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);const ctx=cv.getContext('2d');ctx.scale(dpr,dpr);const w=r.width,h=r.height;ctx.fillStyle='#0b111a';ctx.fillRect(0,0,w,h);if(!chartData){ctx.fillStyle='#7589a3';ctx.font='12px system-ui';ctx.fillText('0 — 1 — 2  /  ждём формацию',20,35);return;}
+ const s=chartData,b=s.bars;if(!b?.length)return;const lo=Math.min(...b.map(x=>x.l),s.p0.p,s.p1.p,s.p2.p,...(s.plan?[s.plan.sl,s.plan.target]:[])),hi=Math.max(...b.map(x=>x.h),s.p0.p,s.p1.p,s.p2.p,...(s.plan?[s.plan.sl,s.plan.target]:[])),pad=(hi-lo)*.12||hi*.01,min=lo-pad,max=hi+pad,L=22,R=94,T=25,B=28,dx=(w-L-R)/Math.max(1,b.length),x=i=>L+dx*(i+.5),y=p=>T+(max-p)/(max-min)*(h-T-B),ix=t=>b.findIndex(c=>c.t===t);ctx.font='10px system-ui';
+ for(let i=0;i<5;i++){const p=min+(max-min)*i/4,yy=y(p);ctx.strokeStyle='#1d2939';ctx.beginPath();ctx.moveTo(L,yy);ctx.lineTo(w-R+5,yy);ctx.stroke();ctx.fillStyle='#7f91a9';ctx.fillText(fmt(p),w-R+12,yy+3);}
+ b.forEach((c,i)=>{const xx=x(i);ctx.strokeStyle=c.c>=c.o?'#45c99b':'#e36e83';ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();ctx.moveTo(xx,y(c.h));ctx.lineTo(xx,y(c.l));ctx.stroke();ctx.fillRect(xx-Math.max(1,dx*.28),Math.min(y(c.o),y(c.c)),Math.max(1,dx*.56),Math.max(1,Math.abs(y(c.o)-y(c.c))));});
+ const col=s.d===1?'#6df6b5':'#ff8797';ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();[s.p0,s.p1,s.p2].forEach((p,k)=>{const xx=x(ix(p.t));if(k===0)ctx.moveTo(xx,y(p.p));else ctx.lineTo(xx,y(p.p));});ctx.stroke();ctx.lineWidth=1;
+ [s.p0,s.p1,s.p2].forEach((p,k)=>{const xx=x(ix(p.t)),yy=y(p.p);ctx.fillStyle=col;ctx.beginPath();ctx.arc(xx,yy,3,0,Math.PI*2);ctx.fill();ctx.font='bold 12px system-ui';ctx.fillText(String(k),xx+5,yy+(p.k===1?-9:17));});
+ ctx.setLineDash([5,5]);ctx.strokeStyle=col;ctx.beginPath();ctx.moveTo(x(ix(s.p1.t)),y(s.level));ctx.lineTo(w-R,y(s.level));ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=col;ctx.font='11px system-ui';ctx.fillText('Пробой 1',w-R+8,y(s.level)-9);
+ if(s.plan){for(const [price,label,color] of [[s.plan.sl,'SL','#ff8797'],[s.plan.target,'Цель*','#f5c979']]){ctx.setLineDash([3,5]);ctx.strokeStyle=color;ctx.beginPath();ctx.moveTo(L,y(price));ctx.lineTo(w-R,y(price));ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=color;ctx.fillText(label,w-R+8,y(price)-6);}}
+ if(s.closeTime){const idx=ix(s.bar.t);ctx.strokeStyle='#f5c979';ctx.lineWidth=2;ctx.strokeRect(x(idx)-Math.max(4,dx*.5),T,Math.max(8,dx),h-T-B);ctx.fillStyle='#f5c979';ctx.fillText(s.kind==='early'?'Подтв. 2':'Сигнал',Math.min(x(idx)-35,w-R-40),T-9);ctx.lineWidth=1;}
+ ctx.fillStyle='#7f91a9';ctx.font='10px system-ui';ctx.fillText(date(b[0].t),L,h-8);ctx.fillText(date(b.at(-1).t),Math.max(L,w-R-95),h-8);
+}
+function demo(){const ms=300000,base=Date.UTC(2026,11,3,8),points=[100,102,105,109,113,116,113,110,108,110,112,114,112,110,108,106,104],bars=points.map((c,i)=>({t:base+i*ms,o:i?points[i-1]:99,h:Math.max(c,i?points[i-1]:99)+.7,l:Math.min(c,i?points[i-1]:99)-.7,c}));showChart({symbol:'DEMO (не рынок)',tf:'5',d:-1,demo:true,p0:{t:bars[5].t,p:116.7,k:1},p1:{t:bars[8].t,p:107.3,k:-1},p2:{t:bars[11].t,p:114.7,k:1},level:107.3,confirmed:bars[14].t,bar:bars[15],closeTime:bars[15].t+ms,bars:bars.slice(0,16)});}
+$('start').onclick=()=>begin(true);$('once').onclick=()=>begin(false);$('stop').onclick=stop;$('demo').onclick=demo;
+$('testTg').onclick=async()=>{const btn=$('testTg');btn.disabled=true;try{validateTelegram();await telegram('✅ WAVE / 012: тест связи.\nBybit · ТФ 5м, 15м, 1ч, 2ч, 4ч.\nЭто проверка отправки, не торговый сигнал.');$('tgState').textContent='Тест доставлен. Для сигналов включите отправку выше.';$('tgState').className='on';saveNow();}catch(e){$('tgState').textContent=e.message;$('tgState').className='short';}finally{btn.disabled=false;}};
+$('retryTg').onclick=()=>{if(!$('tgEnabled').checked){$('tgState').textContent='Сначала включите отправку новых сигналов.';return;}if(!confirm('Повторить неудачные сообщения? При сетевом сбое сообщение могло дойти. Сначала проверьте Telegram. Действуют лимиты свежести и повторная проверка текущей котировки.'))return;for(const s of [...history,...($('earlyEnabled').checked?earlyHistory:[])])if(['error','uncertain'].includes(s.tg))s.tg='pending';saveNow();flushTelegram();};
+$('tgEnabled').onchange=()=>{if($('tgEnabled').checked){try{validateTelegram();$('tgState').textContent='Включено. Только новые сигналы и очередь без ошибок.';$('tgState').className='on';flushTelegram();}catch(e){$('tgEnabled').checked=false;$('tgState').textContent=e.message;$('tgState').className='short';}}else{$('tgState').textContent='Автоотправка выключена.';$('tgState').className='muted';}};
+for(const id of [...valueIds,'qualityEnabled','riskEnabled','earlyEnabled','token','remember'])$(id).addEventListener('change',save);
+document.querySelectorAll('#tfInputs input').forEach(e=>e.addEventListener('change',()=>{$('tfCount').textContent=selectedTFs().length;save();}));
+$('clear').onclick=()=>{if(!confirm('Удалить строки журнала? Ключи защиты от повторов сохранятся.'))return;history=history.filter(s=>s.tg==='sending');earlyHistory=earlyHistory.filter(s=>s.tg==='sending');saveNow();renderSignals();};
+$('export').onclick=()=>{const rows=[['event_type','closed_utc','symbol','tf_minutes','side','close','point0','point1','point2','threshold','sl','target_hypothesis','rr_before_costs','impulse_atr','efficiency','quote_before_send','spread_pct','telegram_reason','telegram','cci_type_7m_period7','cci_pairs'],...[...history,...earlyHistory].map(s=>[s.kind==='early'?'point2_confirmed':'breakout',new Date(s.closeTime).toISOString(),s.symbol,s.tf,s.d===1?'LONG':'SHORT',s.bar.c,s.p0.p,s.p1.p,s.p2.p,s.level,s.plan?.sl??'',s.plan?.target??'',s.plan?.rr??'',s.quality?.impulseATR??'',s.quality?.efficiency??'',s.quote?.price??'',s.quote?.spreadPct??'',s.tgError||'',s.tg,s.divergence?CCIFilter.label(s.divergence):'',s.divergence?CCIFilter.details(s.divergence):''])];const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(';')).join('\r\n'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='bybit-012-v1.3.0-events.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+window.addEventListener('resize',drawChart);window.addEventListener('beforeunload',()=>{releaseLease();saveNow();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&running&&!busy){clearTimeout(timer);cycle();}});
+window.addEventListener('offline',()=>markRadarStale('Нет сети'));
+window.addEventListener('online',()=>{if(running&&!busy){clearTimeout(timer);cycle();}});
+renderSignals();renderCandidates();drawChart();$('tfCount').textContent=selectedTFs().length;log('v1.3.0: ATR сбрасывается на разрывах истории; при ошибках радар помечается «УСТАРЕЛО». После загрузки ранние/CCI и Telegram выключены, сохранённая очередь не возобновляется автоматически.');log('v1.3.0: раннее уведомление требует обычную или скрытую дивергенцию CCI(7) на 7м; проверяются обе, тип указан в сообщении. Не вход. Основной пробой 1 не изменён. Настройки и токены прежних версий не перенесены. Фильтры экспериментальные.');log('Готов. Выбрано '+selectedTFs().map(t=>labels[t]).join(', ')+'. Для начала нажмите «Запустить».');
+
+// Pure, causal observation helpers. No account access and no orders.
+const EntryCore=(()=>{
+ const active=r=>['waiting','touched'].includes(r.state);
+ function create(s,c){return {id:s.id,symbol:s.symbol,tf:s.tf,d:s.d,level:s.p1.p,atr:s.plan.atr,p0:s.p0.p,p2:s.p2.p,breakTime:s.closeTime,lastBar:s.bar.t,state:'waiting',bars:0,touchTime:null,eventTime:null,reason:'',cfg:{...c},source:s};}
+ function step(r,b,ms){
+  if(!active(r)||b.t<=r.lastBar)return null;
+  const done=(state,reason)=>{r.state=state;r.reason=reason;r.eventTime=b.t+ms;return state;};
+  if(b.t!==r.lastBar+ms)return done('gap','Разрыв свечей: порядок событий не установлен');
+  r.lastBar=b.t;r.bars++;const c=r.cfg,d=r.d,a=r.atr,L=r.level,against=d===1?b.l:b.h;
+  // Conservative precedence: invalidation wins even if candle also touches/reclaims level.
+  if(d*(against-r.p2)<=0)return done('invalid','Тенью достигнута точка 2');
+  if(d*(b.c-L)<-c.failATR*a)return done('invalid','Закрытие за пределом отмены у уровня 1');
+  const touched=b.l<=L+c.bandATR*a&&b.h>=L-c.bandATR*a;
+  if(r.state==='touched'&&b.t>r.touchTime&&d*(b.c-L)>c.confirmATR*a)return done('confirmed','Отдельная свеча закрылась за порогом подтверждения');
+  if(r.state==='waiting'&&touched){r.state='touched';r.touchTime=b.t;}
+  if(r.bars>=c.waitBars)return done('expired','Истёк лимит свечей после пробоя');
+  return null;
+ }
+ class Tape{
+  constructor(){this.reset();}
+  reset(reason='reset'){this.epoch=(this.epoch||0)+1;this.resetReason=reason;this.since=null;this.retainedFrom=null;this.trades=[];this.ids=new Map();this.quotes=[];this.latestTrade=0;this.tradeReceive=0;this.bookReceive=0;this.problem='';}
+  trade(rows,now,windowMs){
+   if(this.tradeReceive&&now-this.tradeReceive>15000)this.reset('trade_receive_gap');
+   if(this.tradeReceive&&now<this.tradeReceive)this.reset('receive_clock_regression');
+   if(this.since===null)this.since=now;
+   this.tradeReceive=now;
+   const min=now-windowMs-15000;
+   // A longer later request cannot restore events already discarded by a shorter collector.
+   this.retainedFrom=Math.max(this.retainedFrom??this.since,min);
+   this.trades=this.trades.filter(x=>x.t>=min);for(const [id,t] of this.ids)if(t<min)this.ids.delete(id);
+   for(const x of rows){const t=+x.T,p=+x.p,v=+x.v,id=String(x.i??'');if(!id||this.ids.has(id)||!['Buy','Sell'].includes(x.S)||![t,p,v].every(Number.isFinite)||p<=0||v<=0||t>now+2000||t<min)continue;
+    this.ids.set(id,t);this.trades.push({t,n:p*v,d:x.S==='Buy'?1:-1});this.latestTrade=Math.max(this.latestTrade,t);
+   }
+   if(this.trades.length>20000||this.ids.size>22000){this.reset('buffer_overflow');this.since=now;this.retainedFrom=now;this.problem='Переполнение буфера: повторный прогрев';}
+  }
+  book(data,ts,now){
+   const bid=+data?.b?.[0]?.[0],ask=+data?.a?.[0]?.[0],bv=+data?.b?.[0]?.[1],av=+data?.a?.[0]?.[1];
+   if(![bid,ask,ts].every(Number.isFinite)||bid<=0||ask<bid||!(bv>0)||!(av>0)||ts>now+2000)return;
+   this.bookReceive=now;
+   this.quotes=this.quotes.filter(x=>x.t>=now-135000);this.quotes.push({t:ts,bid,ask,spreadPct:(ask-bid)/((ask+bid)/2)*100});
+   // Keep one quote per exchange second plus the newest. This bounds busy level-1 feeds.
+   if(this.quotes.length>1500){const q=new Map();for(const x of this.quotes)q.set(Math.floor(x.t/1000),x);this.quotes=[...q.values()].slice(-1000);}
+  }
+  snapshot(cutoff,c,d,now){
+   const windowMs=c.flowWindow*1000,start=cutoff-windowMs,ts=this.trades.filter(x=>x.t>=start&&x.t<=cutoff);
+   let buy=0,sell=0;for(const x of ts){if(x.d===1)buy+=x.n;else sell+=x.n;}
+   const total=buy+sell,delta=total?(buy-sell)/total:0,last=ts.reduce((m,x)=>Math.max(m,x.t),0);
+   const quote=this.quotes.filter(x=>x.t<=cutoff).sort((a,b)=>b.t-a.t)[0]||null;
+   const reasons=[],reasonCodes=[];
+   const coverageStart=this.since===null||this.retainedFrom===null?null:Math.max(this.since,this.retainedFrom);
+   const complete=coverageStart!==null&&coverageStart<=start;
+   if(!complete){reasons.push('неполное окно наблюдения/хранения');reasonCodes.push('incomplete_window');}
+   if(!last||cutoff-last>c.freshSec*1000){reasons.push('нет свежих сделок');reasonCodes.push('stale_or_missing_trades');}
+   if(!quote||cutoff-quote.t>c.freshSec*1000){reasons.push('нет свежего bid/ask');reasonCodes.push('stale_or_missing_quote');}
+   if(now-cutoff>c.freshSec*1000){reasons.push('событие обнаружено с задержкой');reasonCodes.push('late_detection');}
+   if(cutoff>now+2000){reasons.push('несогласованное время');reasonCodes.push('future_cutoff');}
+   if(!reasons.length&&ts.length<c.minTrades){reasons.push('мало сделок');reasonCodes.push('insufficient_trades');}
+   if(!reasons.length&&total<c.minNotional){reasons.push('малый оборот окна');reasonCodes.push('insufficient_notional');}
+   const available=!reasons.length,spreadOK=!!quote&&quote.spreadPct<=c.flowSpread,flowOK=available&&d*delta>=c.minDelta;
+   if(available&&!spreadOK)reasonCodes.push('spread_limit');
+   if(available&&!flowOK)reasonCodes.push('directional_delta');
+   return {cutoff,windowSec:c.flowWindow,coverage:{schemaVersion:1,kind:'local_observed_retained_interval',requestedStart:start,requestedEnd:cutoff,observedSince:this.since,retainedFrom:this.retainedFrom,coverageStart,complete,epoch:this.epoch,resetReason:this.resetReason,lastTradeEventTime:last||null,lastTradeReceiveTime:this.tradeReceive||null,lastBookReceiveTime:this.bookReceive||null,decisionTime:now},reasonCodes,buyUSDT:buy,sellUSDT:sell,totalUSDT:total,count:ts.length,deltaRatio:delta,quote,available,flowOK,spreadOK,pass:available&&spreadOK&&(!c.requireFlow||flowOK),reason:reasons.join('; ')||(!spreadOK?'спред выше лимита':!flowOK?'дельта не подтверждает направление':'условия потока выполнены')};
+  }
+ }
+ return {active,create,step,Tape};
+})();
+
+const Entry=(()=>{
+ const KEY='wave012.v1.3.0.entry',version='1.3.0';
+ const ids=['rtBars','rtBand','rtConfirm','rtFail','wsHost','flowMax','flowWindow','flowFresh','flowTrades','flowNotional','flowDelta','flowSpread'];
+ const bools=['rtEnabled','flowEnabled','requireFlow'];
+ const allowedWS=['wss://stream.bybit.com/v5/public/linear','wss://stream.bybit.eu/v5/public/linear'];
+ let records=[],cfg=null,enabled=false,ws=null,retry=null,heartbeat=null,tick=null,retryCount=0,lastMessage=0,wsText='Остановлен',syncTimer=null;
+ const tapes=new Map(),subscribed=new Set(),pending=new Map();
+ let stored={};try{stored=JSON.parse(localStorage.getItem(KEY)||'{}');}catch{}
+ for(const id of ids)if(stored.settings?.[id]!==undefined)$(id).value=stored.settings[id];
+ for(const id of bools)if(typeof stored.settings?.[id]==='boolean')$(id).checked=stored.settings[id];
+ if(!allowedWS.includes($('wsHost').value))$('wsHost').value=allowedWS[0];
+ records=(Array.isArray(stored.records)?stored.records:[]).filter(r=>r&&r.id&&r.source&&r.cfg&&Number.isFinite(r.lastBar)&&Number.isFinite(r.atr)&&r.atr>0).slice(0,300);
+ const states={waiting:'Ждём касания',touched:'Касание · ждём закрытия',confirmed:'Ретест подтверждён',invalid:'Отменён',expired:'Истёк срок',gap:'Разрыв данных'};
+ function settings(){return Object.fromEntries([...ids.map(id=>[id,$(id).value]),...bools.map(id=>[id,$(id).checked])]);}
+ function saveEntry(){try{localStorage.setItem(KEY,JSON.stringify({version,settings:settings(),records}));$('entrySaveState').textContent='Сохранено локально. Экспорт настроек не содержит токен и Chat ID.';}catch{$('entrySaveState').textContent='Хранилище недоступно/переполнено: скачайте JSON наблюдений.';}}
+ function read(){
+  const n=(id,min,max,integer=false)=>{const v=Number($(id).value);if(!Number.isFinite(v)||v<min||v>max||(integer&&!Number.isInteger(v)))throw Error('Проверьте «'+$(id).parentElement.textContent.trim()+'».');return v;};
+  if(!allowedWS.includes($('wsHost').value))throw Error('Недопустимый WebSocket-хост');
+  const c={retest:$('rtEnabled').checked,flow:$('flowEnabled').checked,waitBars:n('rtBars',2,80,true),bandATR:n('rtBand',0,2),confirmATR:n('rtConfirm',0,2),failATR:n('rtFail',0,3),wsHost:$('wsHost').value,maxSymbols:n('flowMax',1,20,true),flowWindow:n('flowWindow',10,120,true),freshSec:n('flowFresh',3,15),minTrades:n('flowTrades',1,10000,true),minNotional:n('flowNotional',0,1e9),minDelta:n('flowDelta',0,1),flowSpread:n('flowSpread',.001,5),requireFlow:$('requireFlow').checked};
+  if(c.failATR<c.bandATR)throw Error('Предел отмены должен быть не меньше полуширины полосы ретеста.');return c;
+ }
+ function prepare(){cfg=read();saveEntry();}
+ function enroll(s){
+  if(!enabled||!cfg.retest||records.some(r=>r.id===s.id))return;
+  if(!(s.plan?.atr>0))return;
+  while(records.length>=300){const i=records.findLastIndex(r=>!EntryCore.active(r));if(i<0){log('Лимит 300 активных ретестов: новый не добавлен.','warn');return;}records.splice(i,1);}
+  records.unshift(EntryCore.create(s,cfg));saveEntry();queueSync();renderRecords();
+ }
+ function extraTasks(tasks,now){if(!cfg?.retest)return;const seen=new Set(tasks.map(t=>t.key));for(const r of records){if(!EntryCore.active(r))continue;const key=r.symbol+'|'+r.tf,ms=Engine.duration(r.tf),target=Math.floor((now-1500)/ms)*ms-ms;if(!seen.has(key)&&scanCache.get(key)!==target){tasks.push({symbol:r.symbol,tf:r.tf,key,ms,target});seen.add(key);}}}
+ function observe(symbol,tf,bars,now){
+  if(!enabled||!cfg.retest)return;
+  let changed=false;
+  for(const r of records){if(r.symbol!==symbol||r.tf!==tf||!EntryCore.active(r))continue;
+   for(const b of bars){if(b.t<=r.lastBar)continue;const result=EntryCore.step(r,b,Engine.duration(tf));changed=true;
+    if(result==='confirmed'){
+     r.evidence=tapes.get(symbol)?.snapshot(r.eventTime,r.cfg,r.d,now)||{available:false,pass:false,reason:'Поток для пары не наблюдался'};
+     log('Ретест '+symbol+' '+labels[tf]+': подтверждён; '+(r.evidence.pass?'эвристические условия выполнены':r.evidence.reason)+'. Не ордер.');
+    }
+    if(result)break;
+   }
+  }
+  if(changed){saveEntry();renderRecords();queueSync();}
+ }
+ function desired(){
+  const active=cfg?.retest?records.filter(EntryCore.active).sort((a,b)=>a.breakTime-b.breakTime).map(r=>r.symbol):[];
+  const radar=[...waiters.values()].sort((a,b)=>Math.abs(a.bar.c-a.level)/a.level-Math.abs(b.bar.c-b.level)/b.level).map(s=>s.symbol);
+  return [...new Set([...active,...radar])].filter(s=>/^[A-Z0-9]{2,32}$/.test(s)).slice(0,cfg?.maxSymbols||8);
+ }
+ function queueSync(){clearTimeout(syncTimer);syncTimer=setTimeout(sync,100);}
+ function topics(symbols){return symbols.flatMap(s=>['publicTrade.'+s,'orderbook.1.'+s]);}
+ function send(op,args){if(ws?.readyState!==1)return;const req_id='entry-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);pending.set(req_id,Date.now());ws.send(JSON.stringify({op,args,req_id}));}
+ function sync(){
+  if(!enabled||!cfg.flow)return;
+  if(ws?.readyState!==1){if(!ws&&!retry)connect();return;}
+  const want=new Set(desired()),remove=[...subscribed].filter(s=>!want.has(s)),add=[...want].filter(s=>!subscribed.has(s));
+  if(remove.length){send('unsubscribe',topics(remove));for(const s of remove){subscribed.delete(s);tapes.delete(s);}}
+  if(add.length){for(const s of add){subscribed.add(s);tapes.set(s,new EntryCore.Tape());}send('subscribe',topics(add));}
+ }
+ function invalidate(){for(const t of tapes.values())t.reset('runtime_invalidate');}
+ function connect(){
+  if(!enabled||!cfg.flow||ws)return;
+  wsText='Подключение…';const socket=new WebSocket(cfg.wsHost);ws=socket;lastMessage=Date.now();
+  socket.onopen=()=>{if(ws!==socket)return;wsText='Соединён';lastMessage=Date.now();sync();};
+  socket.onmessage=e=>{if(ws!==socket)return;lastMessage=Date.now();let m;try{m=JSON.parse(e.data);}catch{return;}
+   if(m.req_id&&pending.has(m.req_id)){pending.delete(m.req_id);if(m.success===false){wsText='Ошибка подписки: '+String(m.ret_msg||m.retMsg||'отказ');log(wsText,'warn');socket.close();return;}}
+   if(!m.topic)return;retryCount=0;const symbol=m.topic.split('.').at(-1),tape=tapes.get(symbol);if(!tape)return;const now=Date.now()+exchangeOffset;
+   if(m.topic==='publicTrade.'+symbol&&Array.isArray(m.data))tape.trade(m.data,now,cfg.flowWindow*1000);
+   if(m.topic==='orderbook.1.'+symbol){if(m.type!=='snapshot'){tape.reset('unexpected_book_type');return;}tape.book(m.data,Number(m.ts),now);}
+  };
+  socket.onerror=()=>{if(ws===socket)wsText='Ошибка WebSocket (сеть/регион); повтор после отключения';};
+  socket.onclose=()=>{if(ws!==socket)return;ws=null;subscribed.clear();pending.clear();tapes.clear();if(!enabled||!cfg.flow)return;const delay=Math.min(60000,2000*2**Math.min(retryCount++,5));wsText='Отключён; повтор через '+delay/1000+' с';retry=setTimeout(()=>{retry=null;connect();},delay);};
+ }
+ function start(){enabled=true;$('entrySettings').disabled=true;wsText=cfg.flow?'Подключение…':'Поток выключен';if(cfg.flow)connect();
+  heartbeat=setInterval(()=>{if(!ws)return;if(Date.now()-lastMessage>35000||[...pending.values()].some(t=>Date.now()-t>12000)){wsText='Нет heartbeat/подтверждения подписки';ws.close();return;}if(ws.readyState===1)ws.send(JSON.stringify({op:'ping'}));},20000);
+  tick=setInterval(()=>{queueSync();renderFlow();},1000);renderRecords();renderFlow();
+ }
+ function stopEntry(){enabled=false;clearTimeout(retry);retry=null;clearTimeout(syncTimer);clearInterval(heartbeat);clearInterval(tick);const old=ws;ws=null;if(old){old.onclose=null;old.close();}subscribed.clear();pending.clear();tapes.clear();$('entrySettings').disabled=false;wsText='Остановлен · поток очищен; при запуске нужен прогрев';renderFlow();renderRecords();saveEntry();}
+ function renderRecords(){
+  const tb=$('retests');tb.replaceChildren();for(const r of records){const tr=document.createElement('tr');makeCell(tr,r.symbol+' / '+labels[r.tf]);makeCell(tr,r.d===1?'LONG':'SHORT',r.d===1?'long':'short');makeCell(tr,date(r.breakTime));makeCell(tr,fmt(r.level));makeCell(tr,(EntryCore.active(r)&&!enabled?'Пауза · ':'')+(states[r.state]||r.state));makeCell(tr,r.bars+' / '+r.cfg.waitBars);makeCell(tr,r.eventTime?new Date(r.eventTime).toISOString():'—');const e=r.evidence;makeCell(tr,e?.available?(e.deltaRatio*100).toFixed(1)+'% · '+(e.quote?.spreadPct??0).toFixed(4)+'%':e?'Нет полных данных':'—');makeCell(tr,r.state==='confirmed'?(e?.pass?'Условия выполнены (снимок)':e?.reason||'Нет данных'):r.reason||'ATR '+fmt(r.atr));tr.onclick=()=>showChart(r.source);tb.append(tr);}if(!records.length)empty(tb,'Новых ретестов пока нет. Они добавляются только после нового основного пробоя. Старые журналы не импортируются.');
+ }
+ function renderFlow(){
+  $('wsState').textContent=wsText+' · подписано '+subscribed.size+' / '+(cfg?.maxSymbols||$('flowMax').value)+' пар · активных ретестов '+records.filter(EntryCore.active).length;
+  const tb=$('flowTable');tb.replaceChildren();const now=Date.now()+exchangeOffset;
+  for(const s of subscribed){const t=tapes.get(s),c=cfg;if(!t||!c)continue;const e=t.snapshot(now,c,1,now),tr=document.createElement('tr');makeCell(tr,s);makeCell(tr,e.available?'Окно полное':e.reason);makeCell(tr,e.count);makeCell(tr,Math.round(e.totalUSDT).toLocaleString('ru-RU'));makeCell(tr,(e.deltaRatio*100).toFixed(1));const q=e.quote,age=q?now-q.t:Infinity;makeCell(tr,q&&age<=c.freshSec*1000?fmt(q.bid)+' / '+fmt(q.ask):'УСТАРЕЛО / нет данных');makeCell(tr,q&&age<=c.freshSec*1000?q.spreadPct.toFixed(4):'—');tb.append(tr);}if(!subscribed.size)empty(tb,enabled&&cfg?.flow?'Нет наблюдаемых пар: ждём радар/новые пробои. Подписывается не весь топ‑100.':'Поток остановлен или выключен.');
+ }
+ function download(name,data,type='application/json'){const u=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);}
+ $('settingsOut').onclick=()=>{try{read();const base=Object.fromEntries(valueIds.filter(id=>id!=='chatId').map(id=>[id,$(id).value]));base.tfs=selectedTFs();for(const id of ['qualityEnabled','riskEnabled'])base[id]=$(id).checked;download('bybit-012-v1.3.0-settings.json',JSON.stringify({version,base,entry:settings()},null,2));}catch(e){log(e.message,'error');}};
+ $('settingsIn').onclick=()=>{if(busy||running){log('Остановите сканирование перед импортом.','warn');return;}$('settingsFile').click();};
+ $('settingsFile').onchange=async()=>{const f=$('settingsFile').files[0];if(!f)return;const backup={entry:settings(),base:Object.fromEntries(valueIds.map(id=>[id,$(id).value])),tfs:selectedTFs(),quality:$('qualityEnabled').checked,risk:$('riskEnabled').checked};try{
+   if(f.size>100000)throw Error('Файл настроек слишком велик');const q=JSON.parse(await f.text());if(q.version!==version||!q.base||!q.entry)throw Error('Нужен JSON настроек версии '+version);
+   for(const id of valueIds.filter(id=>id!=='chatId'))if(['string','number'].includes(typeof q.base[id]))$(id).value=String(q.base[id]);
+   if(Array.isArray(q.base.tfs))for(const el of document.querySelectorAll('#tfInputs input'))el.checked=q.base.tfs.includes(el.value);
+   for(const id of ['qualityEnabled','riskEnabled'])if(typeof q.base[id]==='boolean')$(id).checked=q.base[id];
+   for(const id of ids)if(['string','number'].includes(typeof q.entry[id]))$(id).value=String(q.entry[id]);for(const id of bools)if(typeof q.entry[id]==='boolean')$(id).checked=q.entry[id];
+   if(!['both','long','short'].includes($('side').value)||!['https://api.bybit.com','https://api.bytick.com','https://api.bybit.eu'].includes($('apiHost').value))throw Error('Недопустимые настройки');configRead();read();saveNow();saveEntry();$('tfCount').textContent=selectedTFs().length;log('Настройки загружены. Telegram и ранние оповещения не включались.');
+  }catch(e){for(const id of valueIds)$(id).value=backup.base[id];for(const id of ids)$(id).value=backup.entry[id];for(const id of bools)$(id).checked=backup.entry[id];for(const el of document.querySelectorAll('#tfInputs input'))el.checked=backup.tfs.includes(el.value);$('qualityEnabled').checked=backup.quality;$('riskEnabled').checked=backup.risk;log('Импорт отменён: '+e.message,'error');}finally{$('settingsFile').value='';}};
+ $('rtJSON').onclick=()=>download('bybit-012-v1.3.0-observations.json',JSON.stringify({version,exportedUTC:new Date().toISOString(),warning:'Наблюдения, не ордера. Нет оценки доходности.',records},null,2));
+ $('rtCSV').onclick=()=>{const rows=[['id','symbol','tf','side','breakout_utc','level1','atr','state','touch_bar_open_utc','event_utc','bars','reason','flow_available','buy_usdt','sell_usdt','delta_ratio','trade_count','spread_pct','heuristic_pass','flow_reason'],...records.map(r=>[r.id,r.symbol,r.tf,r.d===1?'LONG':'SHORT',new Date(r.breakTime).toISOString(),r.level,r.atr,r.state,r.touchTime?new Date(r.touchTime).toISOString():'',r.eventTime?new Date(r.eventTime).toISOString():'',r.bars,r.reason,r.evidence?.available??'',r.evidence?.buyUSDT??'',r.evidence?.sellUSDT??'',r.evidence?.deltaRatio??'',r.evidence?.count??'',r.evidence?.quote?.spreadPct??'',r.evidence?.pass??'',r.evidence?.reason||''])];download('bybit-012-v1.3.0-retests.csv','\ufeff'+rows.map(row=>row.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(';')).join('\r\n'),'text/csv;charset=utf-8');};
+ $('rtClear').onclick=()=>{if(confirm('Удалить завершённые наблюдения? Активные сохранятся.')){records=records.filter(EntryCore.active);saveEntry();renderRecords();}};
+ for(const id of [...ids,...bools])$(id).addEventListener('change',saveEntry);
+ window.addEventListener('beforeunload',()=>{saveEntry();});
+ window.addEventListener('offline',()=>{if(enabled){invalidate();wsText='Нет сети';ws?.close();renderFlow();}});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&enabled&&cfg?.flow){invalidate();ws?.close();wsText='Возврат во вкладку · повторный прогрев';}});
+ renderRecords();renderFlow();
+ return {prepare,start,stop:stopEntry,enroll,observe,extraTasks,queueSync};
+})();
+
+</script></body></html>

@@ -1,0 +1,189 @@
+{
+  "scope": "offline synthetic regression; not market backtest",
+  "runtime": "v26.12.1",
+  "baseSha256": "6df3c025097f59119ac61200aba9d8abe2bc83f0f096358b54adee6b4e28c75e",
+  "candidateSha256": "c169db75d2c2ff690ef8aa82a47a01b0b2e8b5904de63c376393f83c64d24178",
+  "checks": [
+    {
+      "name": "all inline scripts parse",
+      "pass": true
+    },
+    {
+      "name": "baseline signal parity disabled options seed 1",
+      "pass": true
+    },
+    {
+      "name": "causal prefixes and confirmed availability seed 1",
+      "pass": true
+    },
+    {
+      "name": "LONG SHORT reflection seed 1",
+      "pass": true
+    },
+    {
+      "name": "optional filters never defer first breakout seed 1",
+      "pass": true
+    },
+    {
+      "name": "baseline signal parity disabled options seed 2",
+      "pass": true
+    },
+    {
+      "name": "causal prefixes and confirmed availability seed 2",
+      "pass": true
+    },
+    {
+      "name": "LONG SHORT reflection seed 2",
+      "pass": true
+    },
+    {
+      "name": "optional filters never defer first breakout seed 2",
+      "pass": true
+    },
+    {
+      "name": "baseline signal parity disabled options seed 3",
+      "pass": true
+    },
+    {
+      "name": "causal prefixes and confirmed availability seed 3",
+      "pass": true
+    },
+    {
+      "name": "LONG SHORT reflection seed 3",
+      "pass": true
+    },
+    {
+      "name": "optional filters never defer first breakout seed 3",
+      "pass": true
+    },
+    {
+      "name": "baseline signal parity disabled options seed 4",
+      "pass": true
+    },
+    {
+      "name": "causal prefixes and confirmed availability seed 4",
+      "pass": true
+    },
+    {
+      "name": "LONG SHORT reflection seed 4",
+      "pass": true
+    },
+    {
+      "name": "optional filters never defer first breakout seed 4",
+      "pass": true
+    },
+    {
+      "name": "baseline signal parity disabled options seed 5",
+      "pass": true
+    },
+    {
+      "name": "causal prefixes and confirmed availability seed 5",
+      "pass": true
+    },
+    {
+      "name": "LONG SHORT reflection seed 5",
+      "pass": true
+    },
+    {
+      "name": "optional filters never defer first breakout seed 5",
+      "pass": true
+    },
+    {
+      "name": "baseline signal parity disabled options seed 6",
+      "pass": true
+    },
+    {
+      "name": "causal prefixes and confirmed availability seed 6",
+      "pass": true
+    },
+    {
+      "name": "LONG SHORT reflection seed 6",
+      "pass": true
+    },
+    {
+      "name": "optional filters never defer first breakout seed 6",
+      "pass": true
+    },
+    {
+      "name": "baseline signal parity disabled options seed 7",
+      "pass": true
+    },
+    {
+      "name": "causal prefixes and confirmed availability seed 7",
+      "pass": true
+    },
+    {
+      "name": "LONG SHORT reflection seed 7",
+      "pass": true
+    },
+    {
+      "name": "optional filters never defer first breakout seed 7",
+      "pass": true
+    },
+    {
+      "name": "baseline signal parity disabled options seed 8",
+      "pass": true
+    },
+    {
+      "name": "causal prefixes and confirmed availability seed 8",
+      "pass": true
+    },
+    {
+      "name": "LONG SHORT reflection seed 8",
+      "pass": true
+    },
+    {
+      "name": "optional filters never defer first breakout seed 8",
+      "pass": true
+    },
+    {
+      "name": "unfinished, unsorted, duplicate and boundary normalization",
+      "pass": true
+    },
+    {
+      "name": "conflicting duplicates excluded independent of order",
+      "pass": true
+    },
+    {
+      "name": "invalid OHLC, null, misalignment, future excluded",
+      "pass": true
+    },
+    {
+      "name": "body filter directional, range filter and disabled zero-range",
+      "pass": true
+    },
+    {
+      "name": "HEAD already fails closed on D1; candidate retains all 121 trades",
+      "pass": true
+    },
+    {
+      "name": "120 to 30 does not discard frozen long window",
+      "pass": true
+    },
+    {
+      "name": "missing, stale, unsupported and late snapshot fail closed",
+      "pass": true
+    },
+    {
+      "name": "duplicate/out-of-order trade events preserve totals",
+      "pass": true
+    },
+    {
+      "name": "receive clock regression/reconnect/gap invalidate coverage",
+      "pass": true
+    },
+    {
+      "name": "overflow invalidates without silently truncated PASS",
+      "pass": true
+    },
+    {
+      "name": "retest/point2/gap precedence remains symmetric",
+      "pass": true
+    }
+  ],
+  "summary": {
+    "passed": 44,
+    "prefixComparisons": 232,
+    "syntheticSignals": 17
+  }
+}
