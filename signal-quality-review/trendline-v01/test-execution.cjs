@@ -58,7 +58,7 @@ for(const held of [1,79,80]) {const bars=stableBars(held);bars[held]=bar(held,10
 for(const held of [2,79,80]) {const bars=stableBars(held);bars[held].t+=1000;r=run(bars);eq([r.status,r.reason,r.holdingBars,r.netPnl],['unknown','data_gap',held-1,null]);}
 // Invalid OHLC/timestamp isn't sorted, repaired, skipped or inferred as zero.
 for(const bad of [{o:NaN},{h:90},{l:105},{c:0},{t:1.5},{h:Infinity},{l:-1}]) {
- r=run([bar(0),{...bar(1),...bad}]);eq([r.status,r.reason],['unfilled','invalid_bar']);
+ r=run([bar(0),{...bar(1),...bad}]);eq([r.status,r.reason],[Object.hasOwn(bad,'o')||Object.hasOwn(bad,'t')?'unfilled':'unknown','invalid_bar']);
  r=run([bar(0),bar(1),{...bar(2),...bad}]);eq([r.status,r.reason,r.netPnl],['unknown','invalid_bar',null]);
 }
 for(const index of [-1,.5,NaN,Infinity,'0']) throws(()=>run([],{signalIndex:index}),'invalid_execution');

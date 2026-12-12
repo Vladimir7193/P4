@@ -1,0 +1,63 @@
+{
+  "scope": "G2 PARTIAL synthetic checkpoint; not full T13-T20 acceptance",
+  "node": "v26.12.1",
+  "results": [
+    {
+      "command": "node signal-quality-review/trendline-v01/test-ledger.cjs",
+      "status": 0,
+      "stdout": "PASS T13/T14 ledger: roundtrip/hash/seq/schema/config/version, partial/corrupt tail, short/write failure, append-only correction, restart/idempotence, run separation, secret whitelist\n",
+      "stderr": "",
+      "error": null
+    },
+    {
+      "command": "node signal-quality-review/trendline-v01/test-execution.cjs",
+      "status": 0,
+      "stdout": "execution: 213 assertions passed (synthetic only; no quality inference)\n",
+      "stderr": "",
+      "error": null
+    },
+    {
+      "command": "node signal-quality-review/trendline-v01/test-compare.cjs",
+      "status": 0,
+      "stdout": "PASS comparator synthetic subset T19/T20: exact native outputs/prefixes, H0/T1/H1 mismatch/no-B coverage, common execution, deterministic CLI/IDs, accounting, manifest/hash/cost whitelist, split-leakage refusal, G3 refusal; NOT full gate certification\n",
+      "stderr": "",
+      "error": null
+    },
+    {
+      "command": "node signal-quality-review/trendline-v01/test-g2-review.cjs",
+      "status": 0,
+      "stdout": "PASS independent G2 review: 237 checks; invalid-plan/all arms, gap/missing/resolved integration, denominator/paired/delay/missing metrics, artifact certificate and CLI IO faults; synthetic only\n",
+      "stderr": "",
+      "error": null
+    },
+    {
+      "command": "node signal-quality-review/trendline-v01/review-causal-2026-12-12/test-causal.cjs",
+      "status": 0,
+      "stdout": "PASS new causal source oracle: 59 checks; synthetic only; no full G2 acceptance\n",
+      "stderr": "",
+      "error": null
+    },
+    {
+      "command": "node signal-quality-review/trendline-v01/review-causal-2026-12-12/test-native-lifecycle.cjs",
+      "status": 0,
+      "stdout": "PASS handwritten native lifecycle table: 181 checks, 9 cases; observer parity retained; synthetic only; no complete pre-horizontal reject ledger claim\n",
+      "stderr": "",
+      "error": null
+    }
+  ],
+  "hashes": {
+    "event-ledger.js": "490a3efeb35f9bb653cd77480f333b0128241557fd08119d13317b875ca21d8e",
+    "research-execution.js": "421eb58ef743c8ac674d8c1d386a7dc0e64ee826a0a390a80837c10d7ac794eb",
+    "native-research.cjs": "a397f3b21eefdccc05a34b7deebb5e81f3534e2649b917bb20401591cac43efb",
+    "compare.cjs": "c00d7bd4203b4803885d356759ded520f77b03e1ab9c215917aa120673574530",
+    "test-ledger.cjs": "9e8d7f794489e1d12fd11fb16d182a4102e8747e0470537c44fada47c2604096",
+    "test-execution.cjs": "43a1a2884dbc2ac638601991354eb2fd88e36222edb84d7e6f5710c21fe391b5",
+    "test-compare.cjs": "51b5378ca11bfbe07fa34549c5eda5929f54f340e683e6c0aefc12b849452ad7",
+    "run-g2.cjs": "f33e14009373f7d762e437594d5e8812e86839acc025a876fa5c623e2e9949bf",
+    "fixtures/g2-manifest.json": "38086b2de90a0905d93abc4fe9787f0bb80e87ff7b1e5f348541b6dda4913b08",
+    "reporting.cjs": "7ae28f9ec5c37987f856c0059d98a500d274aa17222182d035c897df96547214",
+    "test-g2-review.cjs": "5e398b25c0043df3b87409d3f98a25b282cdf30f2b7f5d1610de4972d73513b5",
+    "review-causal-2026-12-12/test-causal.cjs": "0427d74d31a5d9fef2fa4be276c99fb3b327cfcf0951bdb59ab185d7b3e826c9",
+    "review-causal-2026-12-12/test-native-lifecycle.cjs": "789afc918d291a269be575465607e8caa11cbb1d0c3eeeccb2008fbfc55c3b1d"
+  }
+}

@@ -1,0 +1,24 @@
+$ node signal-quality-review/trendline-v01/test-ledger.cjs
+PASS T13/T14 ledger: roundtrip/hash/seq/schema/config/version, partial/corrupt tail, short/write failure, append-only correction, restart/idempotence, run separation, secret whitelist
+exit 0
+
+$ node signal-quality-review/trendline-v01/test-execution.cjs
+execution: 213 assertions passed (synthetic only; no quality inference)
+exit 0
+
+$ node signal-quality-review/trendline-v01/test-compare.cjs
+PASS comparator synthetic subset T19/T20: exact native outputs/prefixes, H0/T1/H1 mismatch/no-B coverage, common execution, deterministic CLI/IDs, accounting, manifest/hash/cost whitelist, split-leakage refusal, G3 refusal; NOT full gate certification
+exit 0
+
+$ node signal-quality-review/trendline-v01/test-g2-review.cjs
+PASS independent G2 review: 237 checks; invalid-plan/all arms, gap/missing/resolved integration, denominator/paired/delay/missing metrics, artifact certificate and CLI IO faults; synthetic only
+exit 0
+
+$ node signal-quality-review/trendline-v01/review-causal-2026-12-12/test-causal.cjs
+PASS new causal source oracle: 59 checks; synthetic only; no full G2 acceptance
+exit 0
+
+$ node signal-quality-review/trendline-v01/review-causal-2026-12-12/test-native-lifecycle.cjs
+PASS handwritten native lifecycle table: 181 checks, 9 cases; observer parity retained; synthetic only; no complete pre-horizontal reject ledger claim
+exit 0
+

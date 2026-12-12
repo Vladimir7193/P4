@@ -27,20 +27,24 @@ function freezePlan(input) {
 function validBar(b) {
   return !!b && Number.isSafeInteger(b.t) && b.t>=0 && ['o','h','l','c'].every(k=>positive(b[k])) && b.l<=Math.min(b.o,b.c) && b.h>=Math.max(b.o,b.c) && b.l<=b.h;
 }
+function validOpen(b) { return !!b && Number.isSafeInteger(b.t) && b.t>=0 && positive(b.o); }
 function executeTrade(bars, options) {
   if (!Array.isArray(bars) || !options || !Number.isSafeInteger(options.signalIndex) || options.signalIndex<0 || !Number.isSafeInteger(options.ms) || options.ms<=0) fail('invalid_execution');
   const {signalIndex,ms}=options, plan=validPlan(options.plan), costs=validateCosts(options.costs);
-  const base={status:null,reason:null,signalIndex,entryIndex:null,entryTime:null,entryOpen:null,entryFill:null,exitIndex:null,exitBarOpen:null,exitTime:null,rawExit:null,exitFill:null,holdingBars:0,ambiguous:false,atr:plan.atr,sl:plan.sl,target:plan.target,referenceRisk:null,risk:null,entryFee:null,exitFee:null,totalFees:null,referenceGrossPnl:null,executionCost:null,grossPnl:null,netPnl:null,grossR:null,netR:null,funding:'excluded'};
+  const base={status:null,reason:null,signalIndex,attemptIndex:null,attemptTime:null,attemptOpen:null,attemptFill:null,entryIndex:null,entryTime:null,entryOpen:null,entryFill:null,exitIndex:null,exitBarOpen:null,exitTime:null,rawExit:null,exitFill:null,holdingBars:0,ambiguous:false,atr:plan.atr,sl:plan.sl,target:plan.target,referenceRisk:null,risk:null,entryFee:null,exitFee:null,totalFees:null,referenceGrossPnl:null,executionCost:null,grossPnl:null,netPnl:null,grossR:null,netR:null,funding:'excluded'};
   const end=(status,reason,extra={})=>Object.freeze({...base,status,reason,...extra});
   const signal=bars[signalIndex];
   if (!signal) return end('unfilled','missing');
   if (!validBar(signal)) return end('unfilled','invalid_bar');
   const entryIndex=signalIndex+1, entry=bars[entryIndex];
   if (!entry) return end('unfilled','missing');
-  if (!validBar(entry)) return end('unfilled','invalid_bar');
+  // Only timestamp/open exist at the attempt. HLC is validated below at outcome time.
+  Object.assign(base,{attemptIndex:entryIndex,attemptTime:Number.isSafeInteger(entry.t)&&entry.t>=0?entry.t:null,attemptOpen:positive(entry.o)?entry.o:null});
+  if (!validOpen(entry)) return end('unfilled','invalid_bar');
   if (entry.t-signal.t!==ms) return end('unfilled','data_gap');
   const entryFill=entry.o*(1+(costs.spreadBps/2+costs.entrySlippageBps)/BPS);
   if (!Number.isFinite(entryFill)) fail('invalid_execution');
+  base.attemptFill=entryFill;
   if (!(entry.o>plan.sl && entry.o<plan.target && entryFill>plan.sl && entryFill<plan.target)) return end('unfilled','outside_plan');
   const risk=entryFill-plan.sl, entryFee=entryFill*costs.entryFeeBps/BPS;
   if (!Number.isFinite(entryFee)) fail('invalid_execution');

@@ -9,5 +9,9 @@ const correction=L.makeEvent({...input,seq:2,type:'correction',reason:'source_an
 // Explicit short write and failure policies. No in-memory success after a failed write.
 const short={...fs,writeSync(fd,b,offset,length){return fs.writeSync(fd,b,offset,Math.min(length,7));}};const s=L.openLedger(path.join(dir,'short'),{runId:'run1',configHashes:[cfg],io:short});s.append(e);s.close();a.equal(L.parseJSONL(fs.readFileSync(path.join(dir,'short'),'utf8')).length,1);
 let calls=0;const fail={...fs,writeSync(fd,b,offset,length){if(calls++)throw Error('SECRET_CANARY');return fs.writeSync(fd,b,offset,10);}};const f=L.openLedger(path.join(dir,'partial'),{runId:'run1',configHashes:[cfg],io:fail});a.throws(()=>f.append(e),/^Error: ledger_write_failed$/);a.equal(f.events.length,0);a.throws(()=>f.append(e),/not_writable/);a.throws(()=>f.close(),/incomplete/);a.throws(()=>L.parseJSONL(fs.readFileSync(path.join(dir,'partial'),'utf8')),/partial_tail/);a.throws(()=>L.openLedger(path.join(dir,'missing','x'),{runId:'run1',configHashes:[cfg]}),/^Error: ledger_write_failed$/);
+// v2 source contract: incompatible historical ledgers rejected, not reinterpreted.
+a.throws(()=>L.validateEvent({...e,schema:'trendline-ledger/1'}),/schema_mismatch/);
+a.throws(()=>L.makeEvent({...input,sourceKind:'bar_open'}),/source_contract/);
+a.throws(()=>L.makeEvent({...input,signalSource:{index:2,barOpen:120000,projection:'closed_bar',sourceHash:'a'.repeat(64),token:'CANARY'}}),/source_contract/);
 // UI clearing has no API into this module: persisted journal and restart dedup remain.
 a.equal(L.parseJSONL(fs.readFileSync(file,'utf8')).length,2);fs.rmSync(dir,{recursive:true});console.log('PASS T13/T14 ledger: roundtrip/hash/seq/schema/config/version, partial/corrupt tail, short/write failure, append-only correction, restart/idempotence, run separation, secret whitelist');
