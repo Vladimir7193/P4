@@ -1,0 +1,14 @@
+// npm install playwright; npx playwright install chromium; node browser-test.cjs
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright'),fs=require('fs'),path=require('path'),assert=require('assert/strict');
+(async()=>{const browser=await chromium.launch({headless:true,args:['--no-sandbox']}),page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[],checks=[];let telegram=0,marketRequests=0;page.on('pageerror',e=>errors.push(e.message));
+const R=__dirname,html=path.join(R,'bybit-012-scanner-v1.4.0.html');
+await page.route('**/*',async route=>{const u=route.request().url();if(u.startsWith('file:'))return route.continue();if(u.includes('api.telegram.org')){telegram++;return route.abort()}if(!u.includes('bybit')&&!u.includes('bytick'))return route.abort();marketRequests++;return route.fulfill({status:503,body:'offline test'});});
+await page.goto('file://'+html);await page.waitForTimeout(300);assert.equal(errors.length,0,errors.join(';'));checks.push('file:// launch without runtime errors');
+assert.equal(await page.locator('#minBreakoutBody').inputValue(),'0');assert.equal(await page.locator('#maxBreakoutRange').inputValue(),'0');assert.equal(await page.locator('#tgEnabled').isChecked(),false);checks.push('new options disabled, Telegram off');
+await page.locator('#minBreakoutBody').fill('0.6');await page.locator('#minBreakoutBody').dispatchEvent('change');await page.waitForTimeout(700);await page.reload();await page.waitForTimeout(300);assert.equal(await page.locator('#minBreakoutBody').inputValue(),'0.6');checks.push('option local persistence and reload');
+await page.locator('#once').click();await page.waitForFunction(()=>!document.querySelector('#once').disabled,{timeout:15000});assert(marketRequests>0);checks.push('network failure unlocks controls without synthetic data');
+await page.locator('#minBreakoutBody').fill('2');await page.locator('#once').click();assert.equal(await page.locator('#once').isDisabled(),false);checks.push('invalid option refuses scan');await page.locator('#minBreakoutBody').fill('0');
+await page.setViewportSize({width:390,height:844});await page.screenshot({path:path.join(R,'mobile.png'),fullPage:true});checks.push('mobile rendering');
+await page.setViewportSize({width:1440,height:1000});await page.screenshot({path:path.join(R,'desktop.png'),fullPage:true});
+assert.equal(telegram,0);assert.equal(errors.length,0,errors.join(';'));checks.push('no Telegram request, no runtime errors');
+const out={scope:'Chromium offline file:// DOM integration; network failures mocked, not live exchange',checks,summary:{passed:checks.length,pageErrors:errors.length,telegramRequests:telegram,marketRequests}};fs.writeFileSync(path.join(R,'browser-results.json'),JSON.stringify(out,null,2));console.log(out.summary);await browser.close();})().catch(e=>{console.error(e);process.exit(1)});

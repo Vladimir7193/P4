@@ -1,0 +1,20 @@
+{
+  "scope": "server-side public HTTP probe from sandbox, NOT browser CORS or user regional access",
+  "results": [
+    {
+      "host": "https://api.bybit.com",
+      "error": "HTTP Error 403: Forbidden",
+      "seconds": 0.05
+    },
+    {
+      "host": "https://api.bytick.com",
+      "error": "HTTP Error 403: Forbidden",
+      "seconds": 0.06
+    },
+    {
+      "host": "https://api.bybit.eu",
+      "error": "HTTP Error 403: Forbidden",
+      "seconds": 0.14
+    }
+  ]
+}
