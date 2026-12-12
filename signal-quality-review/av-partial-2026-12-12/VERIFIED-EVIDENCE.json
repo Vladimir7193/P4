@@ -1,0 +1,199 @@
+{
+  "date": "2026-12-12",
+  "sourceCommit": "a5287840a37caad12fb294109d8ced61dbd3fc71",
+  "method": "GitHub immutable files; SHA-256 recomputation and ffprobe stream inventory. No native AV verification, no new ASR.",
+  "records": [
+    {
+      "kind": "media",
+      "clip": "A",
+      "repoPath": "DnVzKVdBuY0/partial-early-fragment/sloping-A-valid.mp4",
+      "gitBlobSha": "593b9131ddf4248589e84bd49ac49127f43971ba",
+      "bytes": 11464727,
+      "sha256": "66e3a4eafae0942f8f996b78415ff802b19d21ac08bac0cb78d77d50c27486f8",
+      "matchesPreviousManifest": true,
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio"
+        }
+      ],
+      "sourceStartSeconds": null,
+      "sourceEndSeconds": null,
+      "captureRate": 1,
+      "timeAccuracy": "uncertain; previous approximate coverage 20:35–20:57"
+    },
+    {
+      "kind": "media",
+      "clip": "B",
+      "repoPath": "DnVzKVdBuY0/recordings/DnVzKVdBuY0-sloping-B.webm",
+      "gitBlobSha": "e66377ba83b21ccf591320894f291259d81c8da4",
+      "bytes": 1556999,
+      "sha256": "04fbc09ac33d7777e0aa457ce6a52493eeee5d53462e684a326a17926331279c",
+      "matchesPreviousManifest": true,
+      "streams": [
+        {
+          "codec_name": "opus",
+          "codec_type": "audio"
+        },
+        {
+          "codec_name": "vp8",
+          "codec_type": "video",
+          "width": 1920,
+          "height": 1080
+        }
+      ],
+      "sourceStartSeconds": 1270.052601,
+      "sourceEndSeconds": 1310.458133,
+      "captureRate": 2,
+      "timeAccuracy": "approximate player mapping; not word-aligned"
+    },
+    {
+      "kind": "media",
+      "clip": "C",
+      "repoPath": "DnVzKVdBuY0/recordings/DnVzKVdBuY0-sloping-C.webm",
+      "gitBlobSha": "ffde9bd4ce1de9e10e953343303800e8b4c76169",
+      "bytes": 1602483,
+      "sha256": "0e57fcc45e4963543cd3846359da69bc1c5a253ef671a1b8f3041071eb2e9a0b",
+      "matchesPreviousManifest": true,
+      "streams": [
+        {
+          "codec_name": "opus",
+          "codec_type": "audio"
+        },
+        {
+          "codec_name": "vp8",
+          "codec_type": "video",
+          "width": 1920,
+          "height": 1080
+        }
+      ],
+      "sourceStartSeconds": 1300.015543,
+      "sourceEndSeconds": 1340.418765,
+      "captureRate": 2,
+      "timeAccuracy": "approximate player mapping; not word-aligned"
+    },
+    {
+      "kind": "media",
+      "clip": "D",
+      "repoPath": "DnVzKVdBuY0/recordings/DnVzKVdBuY0-sloping-D.webm",
+      "gitBlobSha": "c935158e970e6b0f9d9ea8b6d486494816d4493a",
+      "bytes": 1420739,
+      "sha256": "e2d1d2ce261091f8cdbe1698cae831ee1b95374ec8ce885232f18d4cae517a1f",
+      "matchesPreviousManifest": true,
+      "streams": [
+        {
+          "codec_name": "opus",
+          "codec_type": "audio"
+        },
+        {
+          "codec_name": "vp8",
+          "codec_type": "video",
+          "width": 1920,
+          "height": 1080
+        }
+      ],
+      "sourceStartSeconds": 1335.018904,
+      "sourceEndSeconds": 1370.369514,
+      "captureRate": 2,
+      "timeAccuracy": "approximate player mapping; not word-aligned"
+    },
+    {
+      "kind": "existing-ASR-not-native-verification",
+      "repoPath": "signal-quality-review/speech-review-2026-12-12/asr-raw/sloping-A.txt",
+      "gitBlobSha": "e811ec254563c462548836e263a290c529a853a4",
+      "sha256": "09ce7f72e890674e48099f7e41e7f9ebd0a699302071ac59982273e14f84d5cc",
+      "matchesPreviousManifest": true
+    },
+    {
+      "kind": "existing-ASR-not-native-verification",
+      "repoPath": "signal-quality-review/speech-review-2026-12-12/asr-raw/sloping-B.txt",
+      "gitBlobSha": "56b30f10669364917badf3a61505dc3a91c29139",
+      "sha256": "ec2d5ef29c5312b9cf0c9d91f7126661c68ae6f5a341cfd1002dbcc1dbd258f8",
+      "matchesPreviousManifest": true
+    },
+    {
+      "kind": "existing-ASR-not-native-verification",
+      "repoPath": "signal-quality-review/speech-review-2026-12-12/asr-raw/sloping-C.txt",
+      "gitBlobSha": "0d23cf28b720fb5b708ba849339a5e4a9ac558cb",
+      "sha256": "7cea69a1294be6b18e90934f6b82a29aad3684f7b96f5c372f9df9ad64b43e5f",
+      "matchesPreviousManifest": true
+    },
+    {
+      "kind": "existing-ASR-not-native-verification",
+      "repoPath": "signal-quality-review/speech-review-2026-12-12/asr-raw/sloping-D.txt",
+      "gitBlobSha": "61efee3edccaf80e31afe8b4b44fcc206c081cb3",
+      "sha256": "7466185aa2d0d1f9cda94f9b5dad0fa58835ee615ec9bb83d393234fa2e1a138",
+      "matchesPreviousManifest": true
+    },
+    {
+      "kind": "existing-ASR-not-native-verification",
+      "repoPath": "signal-quality-review/speech-review-2026-12-12/asr-raw/sloping-A-6-17s.txt",
+      "gitBlobSha": "bdc109767bad8b15796ee549b7b1af47c64f8e7b",
+      "sha256": "bce1ac88b12dc0bc880d48fadd93e935c08b3c499b94fcb6868a061f3eb2e72a",
+      "matchesPreviousManifest": true
+    },
+    {
+      "kind": "existing-ASR-not-native-verification",
+      "repoPath": "signal-quality-review/speech-review-2026-12-12/asr-raw/sloping-C-10-31s.txt",
+      "gitBlobSha": "b041da0f48d90d4d8630fc257128728f517ee9ff",
+      "sha256": "97dbb8a5f3300b70358a27df2e9776bcb04649da23ff081a8aa93777082b5d64",
+      "matchesPreviousManifest": true
+    },
+    {
+      "kind": "existing-ASR-not-native-verification",
+      "repoPath": "signal-quality-review/speech-review-2026-12-12/asr-raw/sloping-D-20-35s.txt",
+      "gitBlobSha": "7e132947f9abec998f769c92c300dbb07eb60e3e",
+      "sha256": "1ab086fb5d3e2956d5afa8ba9d08e2f2876875f5a34c08d134a1505f6343f2fb",
+      "matchesPreviousManifest": true
+    },
+    {
+      "kind": "player-map-not-word-alignment",
+      "repoPath": "DnVzKVdBuY0/recordings/DnVzKVdBuY0-sloping-B-map.json",
+      "gitBlobSha": "4c8737c1d8f6d2885817644e4f9aaa64b0010838",
+      "sha256": "06678cae930588fe36c7262316a862bf3f08ec01c32a40e413719b58a583069b",
+      "rate": 2,
+      "actualStart": 1270.052601,
+      "lastSampleSource": 1310.458133
+    },
+    {
+      "kind": "player-map-not-word-alignment",
+      "repoPath": "DnVzKVdBuY0/recordings/DnVzKVdBuY0-sloping-C-map.json",
+      "gitBlobSha": "86c24588cfbd2665256e9d3c310a8d2e34a1f157",
+      "sha256": "d9cf9ac8dcd2efa373b1e876d45a531941a016f802164b4719940da9b4c22110",
+      "rate": 2,
+      "actualStart": 1300.015543,
+      "lastSampleSource": 1340.418765
+    },
+    {
+      "kind": "player-map-not-word-alignment",
+      "repoPath": "DnVzKVdBuY0/recordings/DnVzKVdBuY0-sloping-D-map.json",
+      "gitBlobSha": "4bef2cbf06412199e6b3ca70f1b17e14a7604e4c",
+      "sha256": "6adac0278f9ad9e676f827b88bd8b9a77f95234b387780f1014c9d2714501785",
+      "rate": 2,
+      "actualStart": 1335.018904,
+      "lastSampleSource": 1370.369514
+    }
+  ],
+  "visualSamples": [
+    {
+      "clip": "A",
+      "localSeconds": 12,
+      "method": "ffmpeg -ss {seconds} -i {original-media} -frames:v 1 -q:v 2 frame.jpg; direct image inspection, no audio",
+      "jpegSha256": "9adfadccab0d04a5f07dfd1807cc9a1e3fa3c67acfe8f215ff7f329fbd4d4bc3",
+      "speechVerified": false
+    },
+    {
+      "clip": "C",
+      "localSeconds": 8,
+      "method": "ffmpeg -ss {seconds} -i {original-media} -frames:v 1 -q:v 2 frame.jpg; direct image inspection, no audio",
+      "jpegSha256": "5eac83ce73c4f3e14fad65a6b8cc79ac8506f5933b5a41d024f40bac019e3b3b",
+      "speechVerified": false
+    }
+  ]
+}
