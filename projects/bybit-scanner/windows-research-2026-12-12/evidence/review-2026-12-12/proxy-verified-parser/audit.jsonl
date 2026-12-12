@@ -1,0 +1,3 @@
+{"fine_tail": 240, "kind": "research_started", "local_mono_ns": 419450673609, "minute_tail": 4500, "native_mtf_enrichment": false, "notifications": false, "profile": "candidate_native_core_virtual_now", "seq": 1, "symbol": "BTCUSDT", "trading": false}
+{"clock": "REST_offset_estimate_plus_local_wall", "kind": "live_clock_profile", "local_mono_ns": 419450842367, "seq": 2}
+{"kind": "research_closed", "local_mono_ns": 422478864964, "seq": 3}

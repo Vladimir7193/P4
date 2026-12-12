@@ -1,0 +1,3 @@
+{"kind":"rest_failure","payload":{"attempt":1,"endpoint":"/v5/market/time"},"receive_mono_ns":419466725755,"receive_wall_ms":1797060501573,"seq":1}
+{"kind":"rest_failure","payload":{"attempt":2,"endpoint":"/v5/market/time"},"receive_mono_ns":420472102634,"receive_wall_ms":1797060502579,"seq":2}
+{"kind":"rest_failure","payload":{"attempt":3,"endpoint":"/v5/market/time"},"receive_mono_ns":422478200547,"receive_wall_ms":1797060504585,"seq":3}

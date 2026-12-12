@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "events": 3,
+  "files": {
+    "input-00001.jsonl": {
+      "bytes": 444,
+      "sha256": "ac295fe6fcad9731f41f8fda85cfc99fccc5d8df3ba2b657283a66c5698ef4e2"
+    }
+  },
+  "scope": "normalized_public_payloads_not_wire_bytes"
+}
