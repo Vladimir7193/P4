@@ -1,0 +1,5 @@
+Session: /tmp/p4/smoke/20261212T072608Z-332ce890
+Public research only; minimum one uninterrupted hour fine warmup after ACK/reset.
+Stopped safely: RuntimeError (details intentionally redacted)
+Results saved: /tmp/p4/smoke/20261212T072608Z-332ce890
+Run failed. Check run.json/status.json; no secrets are printed.
