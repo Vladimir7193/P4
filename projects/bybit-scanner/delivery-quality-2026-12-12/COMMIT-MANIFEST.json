@@ -1,0 +1,79 @@
+{
+  "source_head": "c82b673f916bab066e2db37a25158f2e3cf03346",
+  "owner": "Vladimir7193",
+  "repo": "P4",
+  "branch": "tasklet/event-semantics-latency-2026-12-11",
+  "commit_message": "docs: delivery-quality priorities and offline executable-RR sensitivity witness",
+  "status": "LOCAL_READY_NOT_PUSHED_APPROVAL_REQUIRED",
+  "scope": "additive reports/checks only; no production/runtime/main/settings/archive edits",
+  "files": [
+    {
+      "repo_path": "projects/bybit-scanner/delivery-quality-2026-12-12/HANDOFF-RU.md",
+      "local_path": "/tasklet/drive/projects/bybit-scanner-work/ledger-conformance-2026-12-12/HANDOFF-RU.md",
+      "bytes": 3802,
+      "sha256": "ea8fb34c5ba7ae4cbe2d95020ebb49179f1a7733c7cdfb4a1291a73373814751"
+    },
+    {
+      "repo_path": "projects/bybit-scanner/delivery-quality-2026-12-12/PREREGISTRATION-RU.md",
+      "local_path": "/tasklet/drive/projects/bybit-scanner-work/ledger-conformance-2026-12-12/PREREGISTRATION-RU.md",
+      "bytes": 4279,
+      "sha256": "9afc88199a6bef499b8b1750e1be6ab5f881f881440600aea0f934510af3db90"
+    },
+    {
+      "repo_path": "projects/bybit-scanner/delivery-quality-2026-12-12/REPORT-RU.md",
+      "local_path": "/tasklet/drive/projects/bybit-scanner-work/ledger-conformance-2026-12-12/REPORT-RU.md",
+      "bytes": 23349,
+      "sha256": "105363121a775f16775d1ab9adb825882f8f84f653024271404e7f240039afc9"
+    },
+    {
+      "repo_path": "projects/bybit-scanner/delivery-quality-2026-12-12/evidence/artifact-verification.json",
+      "local_path": "/tasklet/drive/projects/bybit-scanner-work/ledger-conformance-2026-12-12/evidence/artifact-verification.json",
+      "bytes": 588,
+      "sha256": "fda67f2e54eb3c99b9b4878e3ebb6b326cb37d834c78f34315fc17d533e89f00"
+    },
+    {
+      "repo_path": "projects/bybit-scanner/delivery-quality-2026-12-12/evidence/delivery-economics.json",
+      "local_path": "/tasklet/drive/projects/bybit-scanner-work/ledger-conformance-2026-12-12/evidence/delivery-economics.json",
+      "bytes": 96030,
+      "sha256": "18b619865205bada0f4dcf0a684f156318a369a5ba2ef3b7cab5ec6ad55fc700"
+    },
+    {
+      "repo_path": "projects/bybit-scanner/delivery-quality-2026-12-12/evidence/focused-regression.log",
+      "local_path": "/tasklet/drive/projects/bybit-scanner-work/ledger-conformance-2026-12-12/evidence/focused-regression.log",
+      "bytes": 4017,
+      "sha256": "024bc3273da3c1e8b8cf27d0414ec6f206ef26e9a5e4f3f59dcfde91ec82f8e7"
+    },
+    {
+      "repo_path": "projects/bybit-scanner/delivery-quality-2026-12-12/evidence/formula-tests.log",
+      "local_path": "/tasklet/drive/projects/bybit-scanner-work/ledger-conformance-2026-12-12/evidence/formula-tests.log",
+      "bytes": 820,
+      "sha256": "e5fe934b8107a3623b705a4c1c2332c794592c12e9455fa3e9961cbe3e5bc534"
+    },
+    {
+      "repo_path": "projects/bybit-scanner/delivery-quality-2026-12-12/evidence/repeat.log",
+      "local_path": "/tasklet/drive/projects/bybit-scanner-work/ledger-conformance-2026-12-12/evidence/repeat.log",
+      "bytes": 210,
+      "sha256": "35d9b142fc2b234f831570a5b6f26ee5dae38377e28529dc381acdeafbc6d8d3"
+    },
+    {
+      "repo_path": "projects/bybit-scanner/delivery-quality-2026-12-12/evidence/source-linkage.json",
+      "local_path": "/tasklet/drive/projects/bybit-scanner-work/ledger-conformance-2026-12-12/evidence/source-linkage.json",
+      "bytes": 2694,
+      "sha256": "0575fee7630995616c65100c7d19b5f2985ca9e893bff26100ec91f97513bf72"
+    },
+    {
+      "repo_path": "projects/bybit-scanner/delivery-quality-2026-12-12/probe_delivery_economics.py",
+      "local_path": "/tasklet/drive/projects/bybit-scanner-work/ledger-conformance-2026-12-12/probe_delivery_economics.py",
+      "bytes": 8120,
+      "sha256": "ba8d864eccfaf8086415005fae9f50408979b6bbb80f74e51d81cc73b976fda1"
+    },
+    {
+      "repo_path": "projects/bybit-scanner/delivery-quality-2026-12-12/test_delivery_economics.py",
+      "local_path": "/tasklet/drive/projects/bybit-scanner-work/ledger-conformance-2026-12-12/test_delivery_economics.py",
+      "bytes": 1927,
+      "sha256": "53a2abbdcdf4d2da2669c1772005000fef05a51e657a079c1b3f48965026e20a"
+    }
+  ],
+  "manifest_repo_path": "projects/bybit-scanner/delivery-quality-2026-12-12/COMMIT-MANIFEST.json",
+  "manifest_note": "This file is the additional final commit file; self hash omitted to avoid recursion."
+}

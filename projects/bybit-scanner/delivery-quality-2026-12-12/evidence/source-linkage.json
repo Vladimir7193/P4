@@ -1,0 +1,61 @@
+{
+  "engine.py": {
+    "git_blob_sha1": "94b66c3c8338c0aa5648c308b468ef9cbbb7b538",
+    "matching_repository_paths": [
+      "projects/bybit-scanner/implementation/engine.py"
+    ],
+    "sha256": "f55f4fcfb4c8eb8f2cdc904460afb2341dca08a9353345cec3571614f7601f6e",
+    "identical_original_zip_member": false,
+    "candidate_archive_member": "Bybit-Scanner-A-QUEUE-CANDIDATE/engine.py"
+  },
+  "server.py": {
+    "git_blob_sha1": "b793039475dddbfaae7da29cddefcc543c9003f5",
+    "matching_repository_paths": [
+      "projects/bybit-scanner/implementation/server.py"
+    ],
+    "sha256": "94fb335ab65f47c5d7e5804d098408f11c86e152cdbe31ca7032494354ed0fde",
+    "identical_original_zip_member": false,
+    "candidate_archive_member": "Bybit-Scanner-A-QUEUE-CANDIDATE/server.py"
+  },
+  "stale_delivery.py": {
+    "git_blob_sha1": "ec4ed302ad7d072b76a2fd730dea0319a4c4bf70",
+    "matching_repository_paths": [
+      "projects/bybit-scanner/implementation/stale_delivery.py"
+    ],
+    "sha256": "4315d6f46973b9cdc3c15779820dfd29cef8009c0530285debf72efd3f819299",
+    "identical_original_zip_member": false,
+    "candidate_archive_member": "Bybit-Scanner-A-QUEUE-CANDIDATE/stale_delivery.py"
+  },
+  "p3_assessment.py": {
+    "git_blob_sha1": "a0651c04af1955279c11a57e5dac5528cc9e1332",
+    "matching_repository_paths": [],
+    "sha256": "77e77d27e8b0f7f84a8a23cf01883e0b6fbf44dd368c963f9f4f7c53e3b8921c",
+    "identical_original_zip_member": true,
+    "candidate_archive_member": "Bybit-Scanner-A-QUEUE-CANDIDATE/p3_assessment.py"
+  },
+  "mtf_liquidity.py": {
+    "git_blob_sha1": "0c2cc0346532bce812b99cee327f2be4b4c272c6",
+    "matching_repository_paths": [],
+    "sha256": "9ff53db29c13eba64dc701d37b12f43dae62415d1dcbeb14bd6b9876f2944205",
+    "identical_original_zip_member": true,
+    "candidate_archive_member": "Bybit-Scanner-A-QUEUE-CANDIDATE/mtf_liquidity.py"
+  },
+  "scan_admission.py": {
+    "git_blob_sha1": "f24282d0e442e3013c31dc3eaa752f7ea29fe3a9",
+    "matching_repository_paths": [
+      "projects/bybit-scanner/implementation/scan_admission.py"
+    ],
+    "sha256": "83b62b241b7aabfbe32f9370f761fa9815f7859806946deed925d9d175b0db33",
+    "identical_original_zip_member": false,
+    "candidate_archive_member": "Bybit-Scanner-A-QUEUE-CANDIDATE/scan_admission.py"
+  },
+  "scan_observation.py": {
+    "git_blob_sha1": "cab65ac2473a54ba9599aa209af7d1c1ae5a6150",
+    "matching_repository_paths": [
+      "projects/bybit-scanner/implementation/scan_observation.py"
+    ],
+    "sha256": "1d172f7a7f125d656651049ad45984233a243317c6410e8623ae1de6074d0130",
+    "identical_original_zip_member": false,
+    "candidate_archive_member": "Bybit-Scanner-A-QUEUE-CANDIDATE/scan_observation.py"
+  }
+}

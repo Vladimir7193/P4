@@ -1,0 +1,10 @@
+test_adverse_price_move_reduces_rr_both_directions (test_delivery_economics.FormulaTests.test_adverse_price_move_reduces_rr_both_directions) ... ok
+test_cost_only_crosses_gross_threshold_without_price_move (test_delivery_economics.FormulaTests.test_cost_only_crosses_gross_threshold_without_price_move) ... ok
+test_costs_monotonically_reduce_rr (test_delivery_economics.FormulaTests.test_costs_monotonically_reduce_rr) ... ok
+test_paths_are_complete_and_do_not_reach_boundaries (test_delivery_economics.FormulaTests.test_paths_are_complete_and_do_not_reach_boundaries) ... ok
+test_zero_cost_at_gross_threshold_both_directions (test_delivery_economics.FormulaTests.test_zero_cost_at_gross_threshold_both_directions) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.000s
+
+OK

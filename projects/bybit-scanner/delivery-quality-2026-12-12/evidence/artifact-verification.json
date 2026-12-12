@@ -1,0 +1,13 @@
+{
+  "source_head": "c82b673f916bab066e2db37a25158f2e3cf03346",
+  "manifest_hashes_checked": 67,
+  "all_match": true,
+  "failed": [],
+  "zip_sha256": {
+    "Bybit-Scanner-A-QUEUE-CANDIDATE-2026-12-12.zip": "aba4bf9d8f3498e10ca18ffa27ab7062b2e17419eda8cf0ef347b5631a04fe4c",
+    "Bybit-Scanner-MTF-Liquidity-Alerts-2026-12-03.zip": "cc5ea2a5628a15d10ceedfb2a4aa2a703713484ad27f440de2d2dfcf2bc462ca"
+  },
+  "byte_identical_repeat": true,
+  "result_sha256": "18b619865205bada0f4dcf0a684f156318a369a5ba2ef3b7cab5ec6ad55fc700",
+  "python": "3.15.1 (main, Oct 21 2026, 22:24:45) [GCC 14.2.0]"
+}
