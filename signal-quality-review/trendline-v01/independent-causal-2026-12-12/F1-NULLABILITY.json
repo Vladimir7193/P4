@@ -1,0 +1,32 @@
+{
+  "id": "F1",
+  "severity": "low; literal payload-contract mismatch",
+  "status": "OPEN; no runtime change authorized",
+  "scope": "H0 signal-time invalid_plan unfilled only",
+  "expectedFromContract": {
+    "entryIndex": null,
+    "entryTime": null,
+    "entryOpen": null,
+    "entryFill": null
+  },
+  "actualPayload": {
+    "type": "unfilled",
+    "reason": "invalid_plan",
+    "signalIndex": 87,
+    "key": "1440000_2400000",
+    "index": 87,
+    "eventAt": 5280000
+  },
+  "absentFields": [
+    "entryIndex",
+    "entryTime",
+    "entryOpen",
+    "entryFill"
+  ],
+  "behavior": "Signal source is correct; no fabricated attempt or fill; no demonstrated PnL error. Existing comparator invalid-plan branch omitted these fields before causal patch too.",
+  "strictNullabilityPass": false,
+  "proposalNeedsNewOK": [
+    "Add explicit null attempt*/entry* fields and a focused schema regression, without any execution/trading-rule changes.",
+    "Alternatively explicitly agree that absence is allowed in signal-time invalid-plan events, then clarify the contract. Do not silently reinterpret it."
+  ]
+}

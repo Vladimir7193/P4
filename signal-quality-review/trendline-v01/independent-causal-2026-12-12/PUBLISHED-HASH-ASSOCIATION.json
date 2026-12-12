@@ -1,0 +1,40 @@
+{
+  "G1-TEST-EVIDENCE.json": {
+    "allPublishedCandidateHashesMatch": true,
+    "files": {
+      "context-adapter.js": true,
+      "trendline-core.js": true,
+      "incremental-replay.js": true,
+      "baseline-loader.cjs": true,
+      "test-context.cjs": true,
+      "test-trendline.cjs": true,
+      "test-parity.cjs": true,
+      "test-default.cjs": true,
+      "test-matrix.cjs": true,
+      "test-incremental.cjs": true,
+      "test-baseline-invariance.cjs": true,
+      "run-g1.cjs": true,
+      "fixtures/line-oracle.json": true,
+      "fixtures/default-4-3.json": true,
+      "fixtures/matrix-cases.json": true
+    }
+  },
+  "G2-TEST-EVIDENCE.json": {
+    "allPublishedCandidateHashesMatch": true,
+    "files": {
+      "event-ledger.js": true,
+      "research-execution.js": true,
+      "native-research.cjs": true,
+      "compare.cjs": true,
+      "test-ledger.cjs": true,
+      "test-execution.cjs": true,
+      "test-compare.cjs": true,
+      "run-g2.cjs": true,
+      "fixtures/g2-manifest.json": true,
+      "reporting.cjs": true,
+      "test-g2-review.cjs": true,
+      "review-causal-2026-12-12/test-causal.cjs": true,
+      "review-causal-2026-12-12/test-native-lifecycle.cjs": true
+    }
+  }
+}

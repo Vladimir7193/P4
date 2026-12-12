@@ -1,0 +1,115 @@
+{
+  "reviewedDocumentationHead": "8429fe0e0668ebb1186bb0d5dadfae2e4724db9a",
+  "reviewedCodeHead": "135d85084ebb8bf0fc608c843e22f22a0bad109a",
+  "node": "v26.12.1",
+  "scope": "independent offline synthetic causal acceptance only",
+  "assertions": 1072,
+  "passed": true,
+  "results": [
+    {
+      "name": "direct boundary: signal, missing, invalid and discontinuous attempt are distinct",
+      "status": "PASS",
+      "assertions": 14,
+      "detail": "7 manually specified cases"
+    },
+    {
+      "name": "direct open decisions ignore 25 future HLC mutations, including invalid values",
+      "status": "PASS",
+      "assertions": 56,
+      "detail": null
+    },
+    {
+      "name": "T1 full comparator: signal/attempt source, outside-plan open mutation, future noninterference",
+      "status": "PASS",
+      "assertions": 37,
+      "detail": {
+        "signal": 64,
+        "attempt": 65,
+        "eventId": "fddf1b7811506a89556de406ba95556313d33566f773f09c3181ba52c9f3274c",
+        "sourceHash": "9d6f81afa2b961e93aac103b9b3c0f685a6153773ecabac0cdc2178417a03104"
+      }
+    },
+    {
+      "name": "H1 full comparator: signal/attempt source, outside-plan open mutation, future noninterference",
+      "status": "PASS",
+      "assertions": 37,
+      "detail": {
+        "signal": 87,
+        "attempt": 88,
+        "eventId": "6e77a1a4757eaf2be305b7c06f1edc28081b0a420a41526b69383bf498c67447",
+        "sourceHash": "10c6b7b3cc9637b4c140ac0e069a4d2a863d357a5b2102496926ee48c9da451e"
+      }
+    },
+    {
+      "name": "H0 full comparator: signal/attempt source, outside-plan open mutation, future noninterference",
+      "status": "PASS",
+      "assertions": 37,
+      "detail": {
+        "signal": 87,
+        "attempt": 88,
+        "eventId": "e861d870d3ed29c779818b58465651465e1ebbf030b7fa599ce7b3bcce498e88",
+        "sourceHash": "10c6b7b3cc9637b4c140ac0e069a4d2a863d357a5b2102496926ee48c9da451e"
+      }
+    },
+    {
+      "name": "T1 fill identity stays fixed while entry-bar future determines outcome",
+      "status": "PASS",
+      "assertions": 9,
+      "detail": null
+    },
+    {
+      "name": "H1 fill identity stays fixed while entry-bar future determines outcome",
+      "status": "PASS",
+      "assertions": 9,
+      "detail": null
+    },
+    {
+      "name": "H0 fill identity stays fixed while entry-bar future determines outcome",
+      "status": "PASS",
+      "assertions": 9,
+      "detail": null
+    },
+    {
+      "name": "H0 invalid-plan is signal-sourced without an entry attempt",
+      "status": "PASS",
+      "assertions": 4,
+      "detail": {
+        "payload": {
+          "type": "unfilled",
+          "reason": "invalid_plan",
+          "signalIndex": 87,
+          "key": "1440000_2400000",
+          "index": 87,
+          "eventAt": 5280000
+        },
+        "entryFieldsAbsent": [
+          "entryIndex",
+          "entryTime",
+          "entryOpen",
+          "entryFill"
+        ],
+        "classification": "shape limitation: absent rather than explicit null; not a fill or PnL error"
+      }
+    },
+    {
+      "name": "ledger v2 durable roundtrip and explicit v1 rejection",
+      "status": "PASS",
+      "assertions": 20,
+      "detail": null
+    },
+    {
+      "name": "independent native lifecycle geometry and every-prefix availability",
+      "status": "PASS",
+      "assertions": 840,
+      "detail": {
+        "cases": [
+          "clean",
+          "expiry",
+          "p0 breach",
+          "gap"
+        ],
+        "prefixesPerCase": 105
+      }
+    }
+  ]
+}

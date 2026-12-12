@@ -1,0 +1,40 @@
+{
+  "reviewedHead": "73853e11d81652b70378f8490fd808cdd4d3d90c",
+  "node": "v26.12.1",
+  "results": [
+    {
+      "name": "manual default T1 signal64 before next-open attempt",
+      "status": "PASS"
+    },
+    {
+      "name": "outside-plan decision identifies attempted next-open source bar65",
+      "status": "PASS"
+    },
+    {
+      "name": "outside-plan event sourceHash identifies actual attempted OHLC65",
+      "status": "FAIL",
+      "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ '40a8b5ed0a7cb19fc9e6206fa54a671a3e3a221d3c32ea7de4954b2020792ca3'\n- 'b3653d1dd944cccd641da444d7d2879dd7b86928e23aab034f58b4f9a00471b4'\n"
+    },
+    {
+      "name": "changed attempted open must change outside-plan decision eventId",
+      "status": "PASS"
+    },
+    {
+      "name": "runId correctly changes with changed input dataset",
+      "status": "PASS"
+    },
+    {
+      "name": "missing resolved metric rejects rather than zero fills",
+      "status": "PASS"
+    }
+  ],
+  "sourceProvenance": {
+    "actualIndex": 65,
+    "expectedIndex": 65,
+    "eventAt": 3900000,
+    "barOpen": 3900000,
+    "expectedBarOpen": 3900000,
+    "eventIdSameDespiteChangedAttempt": false
+  },
+  "limits": "Synthetic adversarial review; FAIL entries are newly reproduced invariants, not passing acceptance."
+}
