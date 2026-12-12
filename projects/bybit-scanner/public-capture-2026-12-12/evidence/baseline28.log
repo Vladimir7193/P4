@@ -1,0 +1,33 @@
+test_complete_only_ohlcv_sorted (test_engine.AggregateTests.test_complete_only_ohlcv_sorted) ... ok
+test_epoch_can_cross_day_but_only_with_seven_real_minutes (test_engine.AggregateTests.test_epoch_can_cross_day_but_only_with_seven_real_minutes) ... ok
+test_missing_duplicate_and_partial_buckets_are_not_manufactured (test_engine.AggregateTests.test_missing_duplicate_and_partial_buckets_are_not_manufactured) ... ok
+test_utc_day_short_tail_omitted_not_carried_into_next_day (test_engine.AggregateTests.test_utc_day_short_tail_omitted_not_carried_into_next_day) ... ok
+test_flat_short_and_query_gap_excluded (test_engine.AnalogTests.test_flat_short_and_query_gap_excluded) ... ok
+test_outcomes_finish_before_query_and_matches_do_not_overlap (test_engine.AnalogTests.test_outcomes_finish_before_query_and_matches_do_not_overlap) ... ok
+test_no_setup_insufficient_history_gap_and_preconfirmation (test_engine.EntryTests.test_no_setup_insufficient_history_gap_and_preconfirmation) ... ok
+test_positive_default_local_five_both_directions (test_engine.EntryTests.test_positive_default_local_five_both_directions) ... ok
+test_strict_close_cross_not_wick_or_equal_or_already_crossed (test_engine.EntryTests.test_strict_close_cross_not_wick_or_equal_or_already_crossed) ... ok
+test_zone_no_chase_rr_and_local_five_guards (test_engine.EntryTests.test_zone_no_chase_rr_and_local_five_guards) ... ok
+test_cci_flat_finite_and_warmup (test_engine.IndicatorTests.test_cci_flat_finite_and_warmup) ... ok
+test_five_wave_both_directions_valid_and_invalid (test_engine.IndicatorTests.test_five_wave_both_directions_valid_and_invalid) ... ok
+test_pivot_needs_closed_right_wing_and_records_confirmation (test_engine.IndicatorTests.test_pivot_needs_closed_right_wing_and_records_confirmation) ... ok
+test_tied_or_outside_bars_not_pivots (test_engine.IndicatorTests.test_tied_or_outside_bars_not_pivots) ... ok
+test_duplicates_and_reverse_time_reset_suffix_too (test_engine_release.ContinuousSuffixTests.test_duplicates_and_reverse_time_reset_suffix_too) ... ok
+test_no50_gap_recovers_with_complete_local_structure (test_engine_release.ContinuousSuffixTests.test_no50_gap_recovers_with_complete_local_structure) ... ok
+test_old_local_pivots_cannot_leak_across_gap (test_engine_release.ContinuousSuffixTests.test_old_local_pivots_cannot_leak_across_gap) ... ok
+test_cci_rollover_matches_same_prices_without_rollover (test_engine_release.RolloverTests.test_cci_rollover_matches_same_prices_without_rollover) ... ok
+test_complete_minute_market_midnight_now_passes_and_real_gap_fails (test_engine_release.RolloverTests.test_complete_minute_market_midnight_now_passes_and_real_gap_fails) ... ok
+test_default_and_saved_rules_both_directions_midnight_and_real_gap (test_engine_release.RolloverTests.test_default_and_saved_rules_both_directions_midnight_and_real_gap) ... ok
+test_only_exact_utc_day_transition_is_permitted (test_engine_release.RolloverTests.test_only_exact_utc_day_transition_is_permitted) ... ok
+test_oscillator_rollover_retains_history_real_gap_and_nonfinite_reset (test_engine_release.RolloverTests.test_oscillator_rollover_retains_history_real_gap_and_nonfinite_reset) ... ok
+test_reasons_identify_actual_failed_gate (test_engine_release.SetupReasonTests.test_reasons_identify_actual_failed_gate) ... ok
+test_bad_and_future_inputs_never_confirm (test_p3_assessment.P3AssessmentTests.test_bad_and_future_inputs_never_confirm) ... ok
+test_information_mode_never_filters_baseline (test_p3_assessment.P3AssessmentTests.test_information_mode_never_filters_baseline) ... ok
+test_no_mutation_and_independent_metadata (test_p3_assessment.P3AssessmentTests.test_no_mutation_and_independent_metadata) ... ok
+test_three_states_and_both_directions (test_p3_assessment.P3AssessmentTests.test_three_states_and_both_directions) ... ok
+test_touch_is_not_confirmation (test_p3_assessment.P3AssessmentTests.test_touch_is_not_confirmation) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 0.104s
+
+OK
