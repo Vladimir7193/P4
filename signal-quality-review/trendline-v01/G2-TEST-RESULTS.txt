@@ -1,0 +1,11 @@
+$ node signal-quality-review/trendline-v01/test-ledger.cjs
+PASS T13/T14 ledger: roundtrip/hash/seq/schema/config/version, partial/corrupt tail, short/write failure, append-only correction, restart/idempotence, run separation, secret whitelist
+exit 0
+
+$ node signal-quality-review/trendline-v01/test-execution.cjs
+execution: 213 assertions passed (synthetic only; no quality inference)
+exit 0
+
+$ node signal-quality-review/trendline-v01/test-compare.cjs
+PASS comparator synthetic subset T19/T20: exact native outputs/prefixes, H0/T1/H1 mismatch/no-B coverage, common execution, deterministic CLI/IDs, accounting, manifest/hash/cost whitelist, split-leakage refusal, G3 refusal; NOT full gate certification
+exit 0

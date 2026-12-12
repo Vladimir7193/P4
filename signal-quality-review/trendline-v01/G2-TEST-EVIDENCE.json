@@ -1,0 +1,38 @@
+{
+  "scope": "G2 PARTIAL synthetic checkpoint; not full T13-T20 acceptance",
+  "node": "v26.12.1",
+  "results": [
+    {
+      "command": "node signal-quality-review/trendline-v01/test-ledger.cjs",
+      "status": 0,
+      "stdout": "PASS T13/T14 ledger: roundtrip/hash/seq/schema/config/version, partial/corrupt tail, short/write failure, append-only correction, restart/idempotence, run separation, secret whitelist\n",
+      "stderr": "",
+      "error": null
+    },
+    {
+      "command": "node signal-quality-review/trendline-v01/test-execution.cjs",
+      "status": 0,
+      "stdout": "execution: 213 assertions passed (synthetic only; no quality inference)\n",
+      "stderr": "",
+      "error": null
+    },
+    {
+      "command": "node signal-quality-review/trendline-v01/test-compare.cjs",
+      "status": 0,
+      "stdout": "PASS comparator synthetic subset T19/T20: exact native outputs/prefixes, H0/T1/H1 mismatch/no-B coverage, common execution, deterministic CLI/IDs, accounting, manifest/hash/cost whitelist, split-leakage refusal, G3 refusal; NOT full gate certification\n",
+      "stderr": "",
+      "error": null
+    }
+  ],
+  "hashes": {
+    "event-ledger.js": "6e93c0fda2e42a76cd4eba07a239b483e29ebbadbb2a716d78a25795be667aeb",
+    "research-execution.js": "3d0148343fca9f7d3cc07257b6dd4875586765b07ac7b1c633a8938d51b80844",
+    "native-research.cjs": "4a37eee31d57a9f4d425b9ac4ec6caad0af18f234b70d138b21fc746189b25af",
+    "compare.cjs": "568beeb44110f12868e8440eb019b1f57108f13eaf3d5b8a26e1ca32cbdec635",
+    "test-ledger.cjs": "f1683f91000a44740131bf716843ae2e87fd14a03bc81405a296f44c7a919607",
+    "test-execution.cjs": "757a8cf5c37a19b8de6865900d133649d4b89151a44ca5da226304272a1c8a73",
+    "test-compare.cjs": "51b5378ca11bfbe07fa34549c5eda5929f54f340e683e6c0aefc12b849452ad7",
+    "run-g2.cjs": "9562119b42508c23388b11aec3706d87a10aa075e1124d6ce7096cefe18fc0c3",
+    "fixtures/g2-manifest.json": "38086b2de90a0905d93abc4fe9787f0bb80e87ff7b1e5f348541b6dda4913b08"
+  }
+}

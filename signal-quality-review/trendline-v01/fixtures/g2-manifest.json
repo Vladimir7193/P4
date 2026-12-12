@@ -1,0 +1,62 @@
+{
+  "schema": "trendline-manifest/1",
+  "purpose": "synthetic_g2",
+  "synthetic": true,
+  "codeCommit": "9cc20c8787cb22175869dd15b6faf53c3008f7af",
+  "config": {
+    "ms": 60000,
+    "left": 4,
+    "right": 3,
+    "swing": 9,
+    "span": 80,
+    "minRet": 0.1,
+    "maxRet": 0.9,
+    "qualityEnabled": false,
+    "minImpulseATR": 0,
+    "minEfficiency": 0
+  },
+  "originalConfig": {
+    "ms": 60000,
+    "left": 4,
+    "right": 3,
+    "swing": 9,
+    "span": 80,
+    "minRet": 0.1,
+    "maxRet": 0.9,
+    "qualityEnabled": false,
+    "minImpulseATR": 0,
+    "minEfficiency": 0,
+    "buffer": 0.15,
+    "expiry": 80,
+    "riskEnabled": true,
+    "maxEntryATR": 2,
+    "stopBasis": "p2",
+    "stopBuffer": 0.1,
+    "targetMult": 1.618,
+    "minRR": 1.2,
+    "zoneWidth": 0.15,
+    "zoneTouches": 2,
+    "zoneGap": 5,
+    "zoneLife": 200,
+    "maxAgeMin": 5,
+    "maxAgeBars": 1,
+    "maxSpreadPct": 0.1
+  },
+  "costs": {
+    "spreadBps": 2,
+    "entrySlippageBps": 1,
+    "exitSlippageBps": 1,
+    "entryFeeBps": 5,
+    "exitFeeBps": 5,
+    "funding": "excluded"
+  },
+  "datasets": [
+    {
+      "seriesId": "synthetic:TEST:1m",
+      "synthetic": true,
+      "path": "default-4-3.json",
+      "sha256": "bf0e0244b6243da4d6ed99ff43a83fd39ac6442379240151b396fe84cf76ad30",
+      "asOf": 4560000
+    }
+  ]
+}
