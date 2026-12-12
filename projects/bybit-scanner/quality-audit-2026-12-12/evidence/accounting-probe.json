@@ -1,0 +1,33 @@
+{
+  "scope": "synthetic real Scanner accounting only; not live throughput or market quality",
+  "repeated_unchanged_schedule": {
+    "first_outcome": "admitted",
+    "second_outcome": "superseded_pending",
+    "same_raw_inputs_and_rules": true,
+    "same_ticket_identity": false,
+    "different_decision_mono_ns": true,
+    "admission_counts": {
+      "admitted": 1,
+      "superseded_pending": 1
+    }
+  },
+  "old_ticket_started_after_new_cache_prefix": {
+    "ticket_trigger_close": 45000000,
+    "recorded_start_close": 45015000,
+    "old_prefix_outcome": "superseded_before_start",
+    "new_prefix_outcome": "guard_blocked",
+    "signals": 0,
+    "instrumentation_errors": 0,
+    "explanation": "Start observation registers current cache, not admitted ticket. Safe rejection is attributed to a different prefix. No unsafe signal observed."
+  },
+  "maintenance_first_iteration_clock_dependence": [
+    {
+      "monotonic_seconds": 30.0,
+      "warm_awaits": 0
+    },
+    {
+      "monotonic_seconds": 61.0,
+      "warm_awaits": 1
+    }
+  ]
+}
