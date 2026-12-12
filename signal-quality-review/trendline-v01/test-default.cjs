@@ -1,0 +1,23 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {collectContextEvents}=require('./context-adapter');
+const {replay,lineAt,createSetup}=require('./trendline-core');
+const f=require('./fixtures/default-4-3.json'),{bars,config,asOf,expected:x}=f;
+const r=collectContextEvents(bars,config,{asOf});
+const candidates=r.events.filter(e=>e.type==='context_eligible');assert.equal(candidates.length,1);const e=candidates[0];
+for(const k of ['p0','p1','p2','B'])assert.deepEqual([e[k].i,e[k].p],x[k]);
+assert.equal(e.index,x.armedIndex);assert.equal(e.eventAt,x.armedAt);assert.equal(e.p2.confirmedAt,x.armedAt);
+assert.deepEqual(r.events.filter(v=>v.type==='raw_high'&&v.pivot.t>e.p1.t&&v.pivot.t<e.p2.t).map(v=>v.pivot.i),[40,48]);
+assert.equal(e.B.confirmedAt,52*60000);assert.equal(e.A.confirmedAt,36*60000);
+assert.equal(lineAt(e.A,e.B,32*60000),141);assert.equal(lineAt(e.A,e.B,48*60000),126);
+assert.equal(collectContextEvents(bars,config,{asOf:59*60000}).events.filter(v=>v.type==='context_eligible').length,0);
+const t1=replay(bars,config,{asOf,arm:'T1'}),h1=replay(bars,config,{asOf,arm:'H1'});
+assert.deepEqual(t1.events.map(v=>[v.type,v.index,v.eventAt]),[['setup_armed',59,3600000],['signal',64,3900000]]);
+assert.deepEqual(h1.events.map(v=>[v.type,v.index,v.eventAt]),[['setup_armed',59,3600000]]);
+const signal=t1.events[1];assert.equal(signal.previousLevel,111.9375);assert.equal(signal.currentLevel,111);assert.ok(signal.previousClose<=signal.previousLevel&&signal.close>signal.currentLevel);
+for(const arm of ['T1','H1'])for(let n=0;n<=76;n++)assert.deepEqual(replay(bars,config,{asOf:n*60000,arm}).events,(arm==='T1'?t1:h1).events.filter(v=>v.eventAt<=n*60000));
+// Changing a selected B cannot cause createSetup to select an earlier, more favourable high.
+const bad=structuredClone(e);bad.B.p=105;
+assert.equal(createSetup(bad,bars,config).event.reason,'missed_before_armed');
+assert.equal(bad.B.i,48);assert.equal(e.B.p,126);
+console.log('PASS default 4/3: exact full OHLC oracle, raw B40/B48 selects B48, confirmation close, T1 signal64/H1 pending, all prefixes, no fallback');
