@@ -1,0 +1,165 @@
+{
+  "schema": "causal-boundary-research-v1",
+  "input_commit": "b54436ac4e9c0a203ceb219c029fc37abdf7c853",
+  "hashes": {
+    "zip_sha256": "cc5ea2a5628a15d10ceedfb2a4aa2a703713484ad27f440de2d2dfcf2bc462ca",
+    "overlay_engine_sha256": "f55f4fcfb4c8eb8f2cdc904460afb2341dca08a9353345cec3571614f7601f6e",
+    "overlay_server_sha256": "d8065b7da71e25febd67481d35add43879e4c3a6799f26c619a2c47739592041"
+  },
+  "python": "3.15.1",
+  "rows": [
+    {
+      "case": "ordinary",
+      "policy": "trigger_cutoff",
+      "trigger_close": 45345000,
+      "setup_input_max_close": 44940000,
+      "setup_confirmed_at": 44940000,
+      "input_ahead_of_trigger_ms": 0,
+      "minute_age_at_compute_ms": 61000,
+      "seconds_age_at_compute_ms": 16000,
+      "setup_atr": 1.0696122448979548,
+      "signal": true,
+      "reason": "Пробой подтверждён закрытием 15с",
+      "entry": 84.28,
+      "stop": 83.83955816326531,
+      "target": 99.1,
+      "rr": 33.64802969189115,
+      "setup_id": "long:43680000",
+      "async_events": [
+        "start",
+        "computed",
+        "accepted_current"
+      ]
+    },
+    {
+      "case": "ordinary",
+      "policy": "current_mixed",
+      "trigger_close": 45345000,
+      "setup_input_max_close": 45360000,
+      "setup_confirmed_at": 44940000,
+      "input_ahead_of_trigger_ms": 15000,
+      "minute_age_at_compute_ms": 1000,
+      "seconds_age_at_compute_ms": 16000,
+      "setup_atr": 1.0457755102040767,
+      "signal": true,
+      "reason": "Пробой подтверждён закрытием 15с",
+      "entry": 84.28,
+      "stop": 83.84313367346938,
+      "target": 99.1,
+      "rr": 33.923420277532585,
+      "setup_id": "long:43680000",
+      "async_events": [
+        "start",
+        "computed",
+        "accepted_current"
+      ]
+    },
+    {
+      "case": "wick",
+      "policy": "trigger_cutoff",
+      "trigger_close": 45345000,
+      "setup_input_max_close": 44940000,
+      "setup_confirmed_at": 44940000,
+      "input_ahead_of_trigger_ms": 0,
+      "minute_age_at_compute_ms": 61000,
+      "seconds_age_at_compute_ms": 16000,
+      "setup_atr": 1.0696122448979548,
+      "signal": true,
+      "reason": "Пробой подтверждён закрытием 15с",
+      "entry": 84.28,
+      "stop": 83.83955816326531,
+      "target": 99.1,
+      "rr": 33.64802969189115,
+      "setup_id": "long:43680000",
+      "async_events": [
+        "start",
+        "computed",
+        "accepted_current"
+      ]
+    },
+    {
+      "case": "wick",
+      "policy": "current_mixed",
+      "trigger_close": 45345000,
+      "setup_input_max_close": 45360000,
+      "setup_confirmed_at": 44940000,
+      "input_ahead_of_trigger_ms": 15000,
+      "minute_age_at_compute_ms": 1000,
+      "seconds_age_at_compute_ms": 16000,
+      "setup_atr": 2.117204081632648,
+      "signal": true,
+      "reason": "Пробой подтверждён закрытием 15с",
+      "entry": 84.28,
+      "stop": 83.6824193877551,
+      "target": 99.1,
+      "rr": 24.800001366052587,
+      "setup_id": "long:43680000",
+      "async_events": [
+        "start",
+        "computed",
+        "accepted_current"
+      ]
+    },
+    {
+      "case": "extreme_stress",
+      "policy": "trigger_cutoff",
+      "trigger_close": 45345000,
+      "setup_input_max_close": 44940000,
+      "setup_confirmed_at": 44940000,
+      "input_ahead_of_trigger_ms": 0,
+      "minute_age_at_compute_ms": 61000,
+      "seconds_age_at_compute_ms": 16000,
+      "setup_atr": 1.0696122448979548,
+      "signal": true,
+      "reason": "Пробой подтверждён закрытием 15с",
+      "entry": 84.28,
+      "stop": 83.83955816326531,
+      "target": 99.1,
+      "rr": 33.64802969189115,
+      "setup_id": "long:43680000",
+      "async_events": [
+        "start",
+        "computed",
+        "accepted_current"
+      ]
+    },
+    {
+      "case": "extreme_stress",
+      "policy": "current_mixed",
+      "trigger_close": 45345000,
+      "setup_input_max_close": 45360000,
+      "setup_confirmed_at": 44940000,
+      "input_ahead_of_trigger_ms": 15000,
+      "minute_age_at_compute_ms": 1000,
+      "seconds_age_at_compute_ms": 16000,
+      "setup_atr": 137.83148979591834,
+      "signal": false,
+      "reason": "До цели волны 4 недостаточно R/R",
+      "entry": null,
+      "stop": null,
+      "target": null,
+      "rr": null,
+      "setup_id": "long:43680000",
+      "async_events": [
+        "start",
+        "computed",
+        "accepted_current"
+      ]
+    }
+  ],
+  "checks": {
+    "consistent_15s_to_1m_inputs": true,
+    "unchanged_real_strategy_gates": true,
+    "actual_async_method_accepted_all_six_snapshots": true,
+    "causal_reference_suffix_invariant": true,
+    "mixed_snapshot_changes_frozen_stop": true,
+    "extreme_stress_changes_eligibility": true
+  },
+  "limits": [
+    "Synthetic mechanism witness, no market frequency or predictive lift estimate.",
+    "Inputs are known at compute time: not use of future relative to wall clock.",
+    "AST harness replaces final evaluate persistence with observation; no database/transport or full production race simulation.",
+    "Not proof a real live stream reaches this state; stale-delivery checks may subsequently hold it.",
+    "No production files, rules, scheduling, timeouts or delivery changed."
+  ]
+}

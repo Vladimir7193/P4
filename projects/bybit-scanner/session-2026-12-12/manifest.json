@@ -1,0 +1,13 @@
+{
+  "input_commit": "b54436ac4e9c0a203ceb219c029fc37abdf7c853",
+  "early_checkpoint_commit": "3cc03e0fbeadffebbf84b68f6535cf2919445b2a",
+  "files": {
+    "causal_boundary_diagnostic.py": "942fd2d41e731ef1ef2a795d143a308c2b9b1edd2336366540408d6a69c503e8",
+    "causal-boundary-result.json": "c10b097c42168b745b760e49a3530ce2ed52da5ab2759890bc6cd27676e60d95",
+    "CAUSAL-BOUNDARY-REPORT-RU.md": "4eb2f288d5816c63085f1014be3c8b25db990501fffb6bf1632ae4bab166c7d9",
+    "RESUME-CHECKPOINT-RU.md": "e6f40843e44b4dc091ef37965b7c491141070db0eaec52b98b4c8d16aec051ca",
+    "public-source-provenance.json": "433364ca60dc8820d3bb942d6808315b8782740b6bd6de58810a4286a3dfa831"
+  },
+  "checks": "diagnostic exit0 twice; py_compile exit0; no full suite/live run",
+  "status": "Conditional detector event-time boundary risk; live reachability and predictive improvement unmeasured"
+}
