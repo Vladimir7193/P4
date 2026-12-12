@@ -22,17 +22,26 @@
       "stdout": "PASS comparator synthetic subset T19/T20: exact native outputs/prefixes, H0/T1/H1 mismatch/no-B coverage, common execution, deterministic CLI/IDs, accounting, manifest/hash/cost whitelist, split-leakage refusal, G3 refusal; NOT full gate certification\n",
       "stderr": "",
       "error": null
+    },
+    {
+      "command": "node signal-quality-review/trendline-v01/test-g2-review.cjs",
+      "status": 0,
+      "stdout": "PASS independent G2 review: 237 checks; invalid-plan/all arms, gap/missing/resolved integration, denominator/paired/delay/missing metrics, artifact certificate and CLI IO faults; synthetic only\n",
+      "stderr": "",
+      "error": null
     }
   ],
   "hashes": {
-    "event-ledger.js": "6e93c0fda2e42a76cd4eba07a239b483e29ebbadbb2a716d78a25795be667aeb",
+    "event-ledger.js": "ba37edfebeed4b7e1e67576fcf83b7a780e10cc8331d6d438ff20a6d911e0b10",
     "research-execution.js": "3d0148343fca9f7d3cc07257b6dd4875586765b07ac7b1c633a8938d51b80844",
-    "native-research.cjs": "4a37eee31d57a9f4d425b9ac4ec6caad0af18f234b70d138b21fc746189b25af",
-    "compare.cjs": "568beeb44110f12868e8440eb019b1f57108f13eaf3d5b8a26e1ca32cbdec635",
+    "native-research.cjs": "a397f3b21eefdccc05a34b7deebb5e81f3534e2649b917bb20401591cac43efb",
+    "compare.cjs": "0a62c181b8242edfdb7bb4489981509bfa342f49492e6e2404519e0c37a122ea",
     "test-ledger.cjs": "f1683f91000a44740131bf716843ae2e87fd14a03bc81405a296f44c7a919607",
     "test-execution.cjs": "757a8cf5c37a19b8de6865900d133649d4b89151a44ca5da226304272a1c8a73",
     "test-compare.cjs": "51b5378ca11bfbe07fa34549c5eda5929f54f340e683e6c0aefc12b849452ad7",
-    "run-g2.cjs": "9562119b42508c23388b11aec3706d87a10aa075e1124d6ce7096cefe18fc0c3",
-    "fixtures/g2-manifest.json": "38086b2de90a0905d93abc4fe9787f0bb80e87ff7b1e5f348541b6dda4913b08"
+    "run-g2.cjs": "e0598295d6efc63fa8370d0537decd05cc302ef3b1d8c6ac567928295dea1098",
+    "fixtures/g2-manifest.json": "38086b2de90a0905d93abc4fe9787f0bb80e87ff7b1e5f348541b6dda4913b08",
+    "reporting.cjs": "7ae28f9ec5c37987f856c0059d98a500d274aa17222182d035c897df96547214",
+    "test-g2-review.cjs": "5e398b25c0043df3b87409d3f98a25b282cdf30f2b7f5d1610de4972d73513b5"
   }
 }

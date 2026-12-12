@@ -1,9 +1,9 @@
 'use strict';
 // Offline authoritative journal. No UI cache or reference snapshot is a substitute.
 const fs=require('node:fs'),crypto=require('node:crypto');
-const SCHEMA='trendline-ledger/1',VERSION='trendline-offline/0.1-g2';
+const SCHEMA='trendline-ledger/1',VERSION='trendline-offline/0.1-g2.1';
 const ARMS=['T1','H1','H0','baseline_native'];
-const TYPES=['context_eligible','context_rejected','setup_armed','setup_rejected','setup_cancelled','signal','fill','unfilled','outcome','unknown','right_censored','data_gap','native_candidate','native_rejected_counts','native_active','correction'];
+const TYPES=['context_eligible','context_rejected','setup_armed','setup_rejected','setup_cancelled','signal','fill','unfilled','outcome','unknown','right_censored','data_gap','native_candidate','native_plan_rejected','native_rejected_counts','native_active','correction'];
 const CONFIG=['ms','left','right','swing','span','minRet','maxRet','qualityEnabled','minImpulseATR','minEfficiency','buffer','expiry','riskEnabled','maxEntryATR','stopBasis','stopBuffer','targetMult','minRR','zoneWidth','zoneTouches','zoneGap','zoneLife','maxAgeMin','maxAgeBars','maxSpreadPct'];
 const PAYLOAD=['entryTime','entryOpen','entryFill','exitBarOpen','exitTime','exitFill','holdingBars','totalFees','referenceGrossPnl','executionCost','d','level','confirmed','p0','p1','p2','A','B','i','t','p','k','confirmedAt','dual','atr','sl','target','plan','armedAt','armedIndex','index','ret','quality','impulseATR','efficiency','previousLevel','currentLevel','previousClose','close','status','signalIndex','entryIndex','exitIndex','entryAt','exitAt','entry','exit','rawEntry','rawExit','risk','referenceRisk','grossPnl','netPnl','grossR','netR','fees','entryFee','exitFee','ambiguous','holdBars','reason','type','key','arm','eventAt','quality','distance','zone','rr','count','observedBars','funding','mae','mfe','excursionPolicy','costs','spreadBps','entrySlippageBps','exitSlippageBps','entryFeeBps','exitFeeBps'];
 function stable(x){if(x===null||typeof x!=='object')return JSON.stringify(x);if(Array.isArray(x))return '['+x.map(stable).join(',')+']';return '{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+stable(x[k])).join(',')+'}';}
