@@ -1,0 +1,73 @@
+{
+  "commit": "871cbb21fff3965c8af572c6b3a2a7707fcf6af8",
+  "verifiedAt": "2026-12-12T13:00:57.927Z",
+  "files": [
+    {
+      "path": "signal-quality-review/trendline-v01/independent-causal-2026-12-12/G1-stdout.txt",
+      "gitBlobSha": "a6ca42cd78a66abcde3c13a6ee1dc1cc3bcf7172",
+      "sha256": "d3226cc1437958f56c390ba6170141b56e9e45cb788639945f9908f1b70ef3b8",
+      "byteIdentical": true
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/independent-causal-2026-12-12/G2-stdout.txt",
+      "gitBlobSha": "832863a61342d05d283fe495170f21ffba10cd6f",
+      "sha256": "ed6e834d93566e40ff80e58ae74dc66fd58e3094e861ef4c55f68c8d8e0ca1db",
+      "byteIdentical": true
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/independent-causal-2026-12-12/HISTORICAL-stdout.txt",
+      "gitBlobSha": "7170236c9b868dfaba5f45a2123d0f8c8f7d300a",
+      "sha256": "9207aeb0f68e3c6e82fb7451c4edb590f86c5d135eedb731bd5251b303201ee7",
+      "byteIdentical": true
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/independent-causal-2026-12-12/G1-TEST-EVIDENCE.json",
+      "gitBlobSha": "1fd75d5b23f4c38f6090d5d2ad1cb938402e04cf",
+      "sha256": "722b0eb1b2d7219ca54aeb0522153686467ca1a5cba330b23b9e199d83dd1a7e",
+      "byteIdentical": true
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/independent-causal-2026-12-12/G2-TEST-EVIDENCE.json",
+      "gitBlobSha": "9d0030493cbe353a18f20df20e2bf21b49f72852",
+      "sha256": "910e8cd8dc727e98b1dc8a10fb7861d38849f7a10d2b1ea0db884f012d488588",
+      "byteIdentical": true
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/independent-causal-2026-12-12/independent-causal-probes.cjs",
+      "gitBlobSha": "2082762bea6336c21d4f933d7ea474e5c009b845",
+      "sha256": "5660bad3b9dbc8c1a5b45ee82c3dcd1cdde8d399eb2390a27943285908f422a3",
+      "byteIdentical": true
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/independent-causal-2026-12-12/INDEPENDENT-PROBES.json",
+      "gitBlobSha": "28bb7674ed5cece081f7d64427c9e02b88ab31fe",
+      "sha256": "76965eda782f9573ee519fc47fb57b542349aeddd8bf2837daf636944d3b25ed",
+      "byteIdentical": true
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/independent-causal-2026-12-12/PUBLISHED-HASH-ASSOCIATION.json",
+      "gitBlobSha": "31bba6dcd06eaec9289251ea5d27be3444be23a7",
+      "sha256": "d278bc4d496f6e02885cae0f663d96ed87ef172d9bf8765063dcef2d22613f37",
+      "byteIdentical": true
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/independent-causal-2026-12-12/VERIFIED-SNAPSHOT.json",
+      "gitBlobSha": "4a830dd448547611036ee60043a1035096cd6bea",
+      "sha256": "12e63fec952172019743614aecc9bf13a6c5fd2680169707755b47328a499e8e",
+      "byteIdentical": true
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/independent-causal-2026-12-12/F1-NULLABILITY.json",
+      "gitBlobSha": "f4e510dfee5bf90edf16f3a6661ab7ab8a7c0727",
+      "sha256": "e9ef8e36210dd07d238ab1ba8a4cc271242121884b21a38b267b60833dcfcf6b",
+      "byteIdentical": true
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/independent-causal-2026-12-12/PROGRESS-RU.md",
+      "gitBlobSha": "fccab9689dd8898364eb2fa223a62fc7c05f36f3",
+      "sha256": "a4380d5a08d85e72c62ccbeb94b91aa9518b72e90adee8fd9aa4bf70781abcff",
+      "byteIdentical": true
+    }
+  ],
+  "allByteIdentical": true
+}
