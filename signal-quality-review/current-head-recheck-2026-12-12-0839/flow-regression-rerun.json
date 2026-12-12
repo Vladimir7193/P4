@@ -1,0 +1,143 @@
+{
+  "scope": "offline synthetic regression, not trading backtest",
+  "baselineSha256": "fe8b480ce733fb47ea1885b3545faa00a469adea82e369b681ed306b31ad9bb8",
+  "candidateSha256": "6df3c025097f59119ac61200aba9d8abe2bc83f0f096358b54adee6b4e28c75e",
+  "runtime": "v26.12.1",
+  "checks": [
+    {
+      "name": "D1 truncated positive delta cannot pass",
+      "pass": true
+    },
+    {
+      "name": "full 120s healthy control still passes",
+      "pass": true
+    },
+    {
+      "name": "120 to 30 collector with frozen 120 request fails",
+      "pass": true
+    },
+    {
+      "name": "30 to 120 cannot restore discarded events; rewarm works",
+      "pass": true
+    },
+    {
+      "name": "requested 30s remains complete after shrink",
+      "pass": true
+    },
+    {
+      "name": "cutoff requested before retention floor fails",
+      "pass": true
+    },
+    {
+      "name": "gap resets epoch and coverage",
+      "pass": true
+    },
+    {
+      "name": "explicit reconnect/reset has no inherited coverage",
+      "pass": true
+    },
+    {
+      "name": "new Tape subscription has no inherited coverage",
+      "pass": true
+    },
+    {
+      "name": "overflow fails closed and records reason",
+      "pass": true
+    },
+    {
+      "name": "sparse stream remains unavailable",
+      "pass": true
+    },
+    {
+      "name": "duplicate and out-of-order events preserve full-window totals",
+      "pass": true
+    },
+    {
+      "name": "out-of-order receive time resets conservatively",
+      "pass": true
+    },
+    {
+      "name": "incomplete cannot pass with requireFlow disabled",
+      "pass": true
+    },
+    {
+      "name": "threshold and stale event gates unchanged",
+      "pass": true
+    },
+    {
+      "name": "Engine Safety and retest state machine unchanged",
+      "pass": true
+    },
+    {
+      "name": "all inline scripts parse",
+      "pass": true
+    }
+  ],
+  "summary": {
+    "passed": 17,
+    "total": 17
+  },
+  "D1": {
+    "trueCount": 121,
+    "trueDelta": -0.2396694214876033,
+    "before": {
+      "cutoff": 1000000,
+      "windowSec": 120,
+      "buyUSDT": 46,
+      "sellUSDT": 0,
+      "totalUSDT": 46,
+      "count": 46,
+      "deltaRatio": 1,
+      "quote": {
+        "t": 1000000,
+        "bid": 1,
+        "ask": 1.0001,
+        "spreadPct": 0.00999950002499765
+      },
+      "available": true,
+      "flowOK": true,
+      "spreadOK": true,
+      "pass": true,
+      "reason": "условия потока выполнены"
+    },
+    "after": {
+      "cutoff": 1000000,
+      "windowSec": 120,
+      "coverage": {
+        "schemaVersion": 1,
+        "kind": "local_observed_retained_interval",
+        "requestedStart": 880000,
+        "requestedEnd": 1000000,
+        "observedSince": 880000,
+        "retainedFrom": 955000,
+        "coverageStart": 955000,
+        "complete": false,
+        "epoch": 1,
+        "resetReason": "reset",
+        "lastTradeEventTime": 1000000,
+        "lastTradeReceiveTime": 1000000,
+        "lastBookReceiveTime": 1000000,
+        "decisionTime": 1000000
+      },
+      "reasonCodes": [
+        "incomplete_window"
+      ],
+      "buyUSDT": 46,
+      "sellUSDT": 0,
+      "totalUSDT": 46,
+      "count": 46,
+      "deltaRatio": 1,
+      "quote": {
+        "t": 1000000,
+        "bid": 1,
+        "ask": 1.0001,
+        "spreadPct": 0.00999950002499765
+      },
+      "available": false,
+      "flowOK": false,
+      "spreadOK": true,
+      "pass": false,
+      "reason": "неполное окно наблюдения/хранения"
+    }
+  }
+}
