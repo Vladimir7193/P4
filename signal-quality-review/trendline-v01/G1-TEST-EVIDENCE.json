@@ -11,7 +11,7 @@
     "test-trendline.cjs": "a1fcd6820bb66ff1c08b73212ffd6dec410f00cbdb50bc886ed3c9a014f44dc7",
     "test-parity.cjs": "9d0bb79e2069dbcfd97b94c912d09996ca1903f2a6681d181d0fc942fa366654",
     "test-default.cjs": "f715f86fbe7f2840c4cf3a7bae7321a241124a66fa425cb26b6dd6461e69e437",
-    "test-matrix.cjs": "577df48196e3dfd50db0cd712a0641e7429f8a1e10fd247b3f3f627cd9172829",
+    "test-matrix.cjs": "72056df2635a249718253e4666c3714c63118ee85b12e726c0138cc1db07328e",
     "test-incremental.cjs": "f14c60a746060733dfa206df0dc9b44866f6bc6c589b769ac8132d8508f2b644",
     "test-baseline-invariance.cjs": "672e5679164a0b5975b0171c18c0f1d409d983604743aac735df2b12fb9b26a2",
     "run-g1.cjs": "3d43eec467c128f93b6146e54f87044fffa308a501b1ca1a3782e57366185cc3",

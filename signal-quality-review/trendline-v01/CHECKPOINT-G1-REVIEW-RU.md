@@ -52,3 +52,7 @@ Collector принимает только closed бары, хранит всю �
 HTML SHA-256 остаётся `6df3c025097f59119ac61200aba9d8abe2bc83f0f096358b54adee6b4e28c75e`. Только pure blocks исполнялись в Node vm, весь HTML не запускался; inline scripts только parse. G4/UI toggle, browser runtime и реальные отправки не тестировались, поскольку отсутствуют в scope.
 
 G2 T13–T20, H0/native original stream, общий execution, G3 frozen dataset/costs/universe/split/holdout отсутствуют. Ни рыночных данных, ни PnL, ни net-quality claims. Следующий разрешённый по общему плану этап — G2, но текущая сессия останавливается для проверки G1 и сохранения запаса бюджета; не продолжать автоматически.
+
+## Исправление по независимой проверке
+
+Reviewer обнаружил ложноположительный higher-low assertion в первом пакете c78088e: одновременно проверялись p2.i===56 и p2.i===72. Это ошибка теста, а не доказательство higher-low invariance; прежнее утверждение о покрытии этой ветки было завышено. Исправление узкое, adapter/core/HTML не менялись. Новый тест требует raw low72=103, exact единственный context ноги20→32 с p2=(56,99), и совпадение p0/p1/p2/A/B/ATR/plan/config финального setup со snapshot на close60. Контрольная lower low72=95 требует exact eligible56 → leg_consumed72. После исправления весь run-g1.cjs повторён:7/7 exit0, hashes в evidence обновлены. G1 по-прежнему ждёт проверки, G2/G3 не начаты.

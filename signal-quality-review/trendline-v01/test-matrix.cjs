@@ -33,7 +33,17 @@ const replacement=build(replaceKnots),rc=contexts(collect(replacement));
 assert.deepEqual(rc.map(v=>[v.type,v.reason||null,v.p0.i,v.p1.i,v.p2.i]),[['context_eligible',null,20,32,56],['context_rejected','leg_consumed',20,32,72],['context_eligible',null,72,88,100]]);
 const rr=replay(replacement,cfg,{asOf:replacement.length*ms});assert.equal(rr.states.length,2);assert.equal(rr.states[0].p2.i,56);assert.equal(rr.states[0].B.i,48);assert.equal(rr.states[0].plan.atr,rc[0].atr);assert.notEqual(rr.states[0].key,rr.states[1].key);
 // A higher later low cannot replace native same-kind low; no reopening either.
-const higher=build(replaceKnots.map(v=>v[0]===72?[72,104]:v));assert.ok(!contexts(collect(higher)).some(v=>v.p0.i===20&&v.p2.i===56&&v.p2.i===72));
+const higher=build(replaceKnots.map(v=>v[0]===72?[72,104]:v));
+const hr=collect(higher),higherLeg=contexts(hr).filter(v=>v.p0.i===20&&v.p1.i===32);
+// The raw higher low exists (103 > 99), but native same-kind add must NOT replace low56.
+assert.ok(hr.events.some(v=>v.type==='raw_low'&&v.pivot.i===72&&v.pivot.p===103));
+assert.deepEqual(higherLeg.map(v=>[v.type,v.reason||null,v.p2.i,v.p2.p]),[['context_eligible',null,56,99]]);
+const hs=replay(higher,cfg,{asOf:higher.length*ms}).states.find(v=>v.key===higherLeg[0].key),initial=replay(higher,cfg,{asOf:60*ms}).states[0];
+for(const k of ['p0','p1','p2','A','B','atr','plan','config'])assert.deepEqual(hs[k],initial[k],'higher-low frozen '+k);
+assert.deepEqual([hs.p2.i,hs.p2.p],[56,99]);
+// Contrasting lower low is independently visible AND changes the native chain, but the leg stays consumed.
+assert.ok(collect(replacement).events.some(v=>v.type==='raw_low'&&v.pivot.i===72&&v.pivot.p===95));
+assert.deepEqual(rc.filter(v=>v.p0.i===20&&v.p1.i===32).map(v=>[v.type,v.reason||null,v.p2.i,v.p2.p]),[['context_eligible',null,56,99],['context_rejected','leg_consumed',72,95]]);
 // A quality reject must not consume a leg: first p2 fails efficiency-independent ATR threshold,
 // and later replacements remain observable as quality rejects rather than leg_consumed.
 const qr=contexts(collect(replacement,{...cfg,qualityEnabled:true,minImpulseATR:100}));assert.ok(qr.length>=2);assert.ok(qr.slice(0,2).every(v=>v.reason==='quality'));
