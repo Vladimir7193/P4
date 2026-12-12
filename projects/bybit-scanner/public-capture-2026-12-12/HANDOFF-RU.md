@@ -9,7 +9,7 @@ Read `REPORT-RU.md`, `PREREGISTRATION-RU.md`, `OPERATIONS-RU.md`, `REVIEW-RU.md`
 - Four source-proven post-confirm reference snapshots, no engine positives in either original/candidate.20 diagnostic closes,4 reconstructed/16 unknown. Native pipeline NOT run; native signal/send pairs N=0. No precision/recall/profit improvement conclusion, no production queue/MTF latency measurement.
 
 ## Sources and reproduction
-`evidence/capture/manifest.json` hashes3 immutable ledger chunks. `evidence/reproducibility.json` stores window, versions and source-by-transport hashes. `capture_public_v1.py` and `resume_capture_v1.py` are actually executed recorders. `capture_public.py` v2 is a future safety refinement, NOT source of this recording. `resume_capture.py` finalizer recorded clean continuation after the fixed end and did not reconnect. Do not rewrite ledger to make it look continuous.
+`evidence/capture/manifest.json` hashes4 immutable ledger chunks. `evidence/reproducibility.json` stores window, versions and source-by-transport hashes. `capture_public_v1.py` and `resume_capture_v1.py` are actually executed recorders. `capture_public.py` v2 is a future safety refinement, NOT source of this recording. `resume_capture.py` finalizer recorded clean continuation after the fixed end and did not reconnect. Do not rewrite ledger to make it look continuous.
 
 From a repository checkout at this branch:
 ```sh

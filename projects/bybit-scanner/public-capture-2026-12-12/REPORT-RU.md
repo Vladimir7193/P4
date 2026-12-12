@@ -22,7 +22,7 @@
 | Kline updates |102|
 | Successful subscription ACK |2|
 | Detected BBO numeric/update-regression anomalies |0|
-| Stored normalized JSONL bytes / chunks |2,952,061 /3|
+| Stored normalized JSONL bytes / chunks |2,952,061 /4|
 | Initial closed minute history |999|
 
 **Запись неполна:** первый background process исчез без clean end после~59s. Затем bounded foreground recovery внутри исходного окна, не новое окно по результатам. Explicit gaps:168.709s и32.586s. Второй clean segment завершился до fixed end; финальный recovery/finalizer начался уже после end и НЕ открывал новый stream. Две реальные transport sessions, не три. Никакие gaps не считаются спокойным рынком/нулём missed signals. Запись хранит нормализованные parsed JSON payloads, НЕ оригинальные wire bytes; не-JSON/битые payloads полноценно не сохранены. Stored chunk/payload hashes и seq проверены; это не доказательство upstream completeness.
