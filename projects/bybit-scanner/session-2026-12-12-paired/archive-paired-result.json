@@ -1,0 +1,220 @@
+{
+  "schema": "synthetic-paired-real-evaluate-v1",
+  "source_profile": "archive",
+  "source_hashes": {
+    "test_snapshot_gap_regression.py": "68beca42aceafb768a2f17b60ba9d7aaf96e7a0d3207da883e27b6077e00612e",
+    "test_plan_tracker.py": "8477afc4e76294ebf9907c30f922a9ce44b2050000f00b6cbf0075dd09493b86",
+    "test_p3_delivery.py": "690137a982efe1f77a38c17d002ba483e73aa32e2646f27fd0d6f4b609ccc8ed",
+    "test_wave_levels.py": "f1d8b579b8979d8ded6eb080532c30c5ad9a7971e4278f274affc1bf721fd9e0",
+    "test_wave_context.py": "d6be973a4dc8bd0b9e340c7e48caa61e8471483ab9454b8d66a4f7cf93c1f092",
+    "test_wave_analysis.py": "d9904c80a79e4750c5a3c6977eb0276bd7a6e937a95333ee46fe5648238e3c9a",
+    "test_mtf_liquidity.py": "5fcb774fe3e9bb2fe881cd24366307c1dc4e45ae660c0c8d89b6fd94bf8db1e4",
+    "test_engine_release.py": "f7780556d47d7ef79e18dfa0d8cc15cf7182573132844a4179e4c74664382790",
+    "test_telegram_proxy.py": "982681aae6beeb8562716371995fde89e6512dd6e50278dc851542dd69a2b8fc",
+    "test_stream_updates.py": "44e90cbe790c4a6a29425d0154a58333293fce2488e7bacf8f90943878e6ce1e",
+    "test_setup_diagnostics.py": "9b78e4598eb38a6d2797ea218382a5fd4536046df75770a4e024ed6fbbcfff9c",
+    "wave_analysis.py": "387ae900c0404a9c93c797ad814bdcd8750d84952988f8cd76899e72abde34a4",
+    "test_p3_compare.py": "9702264e9f82cee3ba6d77f047dd7a36a31f734c7e3dc3035cf111edbe436cfc",
+    "wave_grammar.py": "b9f272d55f09d686421f1bf87e56077f3d620fde224c68a271a85748603fd6c2",
+    "test_wave_ending.py": "a499bd34af964154e956229d086f852c5eb148e7f9ca10ffa9147fb599cdb02e",
+    "manual_timeframes.py": "f4b2371cdebfb018839806824f7fece3d704d3c94e8598db88ba66196e87c4df",
+    "test_manual_timeframes.py": "4456b4bac10e87f500d4d144823c4ac848f1faa70cb63c5c180d1084c47c1a98",
+    "test_wave_leading.py": "d6af1062f6457f3dc60d69fdeb4d8bc674829a39910d2e0acc89cbbb1fe47c7e",
+    "test_p3_assessment.py": "a0f92cb1f6d9a6edee1940792809d8be588b381b185fff70273da69f688c2f6d",
+    "self_check.py": "fd006673347968f28cd63601b1b8a726cd9bf1974c2822d1876bbc3dc726d489",
+    "test_server_release.py": "35ca634af67b5ec94e34562aac331cca38a84eb44e0fb944d6569199a33f3884",
+    "test_wave_leading_53535.py": "709339e1c56f42d50247ce9f44fc3d34fc4739ea9b94f344c195de65cdc05f6f",
+    "p3_compare.py": "c3e26b7337745bc79eff0ab0c2308491c23c4b768cec55d2f4666dc7b126b30f",
+    "test_divergence.py": "335a5eb92875beed4865f3eb6aa7cfab169349f025fef2c2252ed73d2bcd3162",
+    "divergence.py": "d6599c76afd3ea1e5c1c4c6a671fc6ef51ac5fa315209848b9800fe5e91ac7ee",
+    "test_p3_evidence.py": "facde2df012b6b610035219793b37a6f4c9ce4c6e314c02146142ebe31573ce0",
+    "test_wave_integration.py": "045bff3ede1a67c65de95d620d60e392f1789de459aaecddf6ea54027784e9e7",
+    "test_manual_candidates.py": "7e9af218d6ddd2e5fff1756c53c120b98ef02937069bcb1fcfb9577dacba5529",
+    "test_continuity_journal.py": "c7abc355331da8ebbe4300df6d1a274d4c02e2b15c652200685ec371b02ef0d9",
+    "p3_evidence.py": "d861cfc6d7d073e3782715b18047298899dff5813411c562116b85636fce60c7",
+    "test_wave_tree.py": "e8b43fd4567f85cc84fc7bc23be003d4ea5edf0d39205cc8208db86286af14a7",
+    "test_wave_expanding_leading.py": "a86924f5b0c98ec4bff0747b9a872e4906cf951130e4fb1b6ec564241f6cb840",
+    "engine.py": "cc4e84b53a06187b8967c00457e0525eab3776d8bf940d56ccf9131ccc7277f1",
+    "test_p2_grammar.py": "8bb66540d30883ab013c67e415befb8b47868916b4ad8a83f420be005534513e",
+    "test_p4_zones.py": "d6bdda45d73bab4ca0b70ea51370cc0f65a855c0eee5cc8504a4d98b0223728f",
+    "server.py": "e4296618a1e653f212857d8b10c8dfd98d8d73836bfcc4c4419c647d64c97afb",
+    "test_p2_integration.py": "3d8a9f07a57a091c787464e1f77d6a44c7a251834e118ae989a0bd92b76cc17d",
+    "test_p3_author_filter.py": "c5b1513add72bc40ef42fac52e8bf8a1f58e300bd94f2f3b6b160f07145ae915",
+    "test_server.py": "b96aaa3f2a272f36ccfd9365ca3a98899c0fe3d59a0aa09fb0435042fcd2d7ef",
+    "test_reliability_delivery.py": "07388e170a61043ba25131ee69710198fab861ae5d08e6536d585a5ead3d2c8b",
+    "test_wave_complex.py": "8a464fe1099b14ec863fce5d7e4c381647b7062ed274faf6671695bf9f3f9a25",
+    "test_engine.py": "9e19d28e20a72af3831f0a88bfead82579865b5f726576af5c5107d5fa449d9a",
+    "test_ui_server.py": "7166f8c2dd01309d1e1b49d521d78b09c1d0c069cb582d7c29f713e0c88bc953",
+    "mtf_liquidity.py": "9ff53db29c13eba64dc701d37b12f43dae62415d1dcbeb14bd6b9876f2944205",
+    "test_no50_manual.py": "26e9345d4f2c1dedce061ee839b370d019e80f81e8511d7fa67b493c663c6f3a",
+    "p3_assessment.py": "77e77d27e8b0f7f84a8a23cf01883e0b6fbf44dd368c963f9f4f7c53e3b8921c",
+    "test_mtf_notification_integration.py": "a1ec78ce1c5ecfeb3040958820126b4190644aea1127294bc19ea53c35dcad72",
+    "test_candle_recovery.py": "256552764fe0bc9dc3b84b470763e8df660c557fc9bd31406b50cd73ec89061f",
+    "test_p3_measurements.py": "d94e35b14ad2ba7bb5a6959efb3e566c49c471a4c02cb875dde1a35792a389a6",
+    "wave_context.py": "6997f97b6ce8168069d977be91488306116247a3dfba675c661887f806316c9e"
+  },
+  "rows": [
+    {
+      "arm": "current",
+      "trigger_close": 45345000,
+      "decision_at": 45361000,
+      "minute_max_close": 45360000,
+      "setup_max_close": 45360000,
+      "atr": 1.0457755102040767,
+      "entry": 84.28,
+      "stop": 83.84313367346938,
+      "target": 99.1,
+      "rr": 33.923420277532585,
+      "setup_id": "long:43680000",
+      "waves": [
+        {
+          "i": 60,
+          "t": 25200000,
+          "p": 120.1,
+          "kind": "H",
+          "confirmed_at": 26040000
+        },
+        {
+          "i": 70,
+          "t": 29400000,
+          "p": 104.9,
+          "kind": "L",
+          "confirmed_at": 30240000
+        },
+        {
+          "i": 80,
+          "t": 33600000,
+          "p": 112.1,
+          "kind": "H",
+          "confirmed_at": 34440000
+        },
+        {
+          "i": 84,
+          "t": 35280000,
+          "p": 89.9,
+          "kind": "L",
+          "confirmed_at": 36120000
+        },
+        {
+          "i": 90,
+          "t": 37800000,
+          "p": 99.1,
+          "kind": "H",
+          "confirmed_at": 38640000
+        },
+        {
+          "i": 104,
+          "t": 43680000,
+          "p": 84.0,
+          "kind": "L",
+          "confirmed_at": 44520000
+        }
+      ],
+      "line": [
+        {
+          "i": 212,
+          "t": 44925000,
+          "p": 85.002,
+          "kind": "H",
+          "confirmed_at": 44955000
+        },
+        {
+          "i": 226,
+          "t": 45135000,
+          "p": 84.60199999999999,
+          "kind": "H",
+          "confirmed_at": 45165000
+        }
+      ],
+      "delivery": "off",
+      "runtime_errors": 0
+    },
+    {
+      "arm": "unified_trigger",
+      "trigger_close": 45345000,
+      "decision_at": 45361000,
+      "minute_max_close": 45300000,
+      "setup_max_close": 44940000,
+      "atr": 1.0696122448979548,
+      "entry": 84.28,
+      "stop": 83.83955816326531,
+      "target": 99.1,
+      "rr": 33.64802969189115,
+      "setup_id": "long:43680000",
+      "waves": [
+        {
+          "i": 60,
+          "t": 25200000,
+          "p": 120.1,
+          "kind": "H",
+          "confirmed_at": 26040000
+        },
+        {
+          "i": 70,
+          "t": 29400000,
+          "p": 104.9,
+          "kind": "L",
+          "confirmed_at": 30240000
+        },
+        {
+          "i": 80,
+          "t": 33600000,
+          "p": 112.1,
+          "kind": "H",
+          "confirmed_at": 34440000
+        },
+        {
+          "i": 84,
+          "t": 35280000,
+          "p": 89.9,
+          "kind": "L",
+          "confirmed_at": 36120000
+        },
+        {
+          "i": 90,
+          "t": 37800000,
+          "p": 99.1,
+          "kind": "H",
+          "confirmed_at": 38640000
+        },
+        {
+          "i": 104,
+          "t": 43680000,
+          "p": 84.0,
+          "kind": "L",
+          "confirmed_at": 44520000
+        }
+      ],
+      "line": [
+        {
+          "i": 212,
+          "t": 44925000,
+          "p": 85.002,
+          "kind": "H",
+          "confirmed_at": 44955000
+        },
+        {
+          "i": 226,
+          "t": 45135000,
+          "p": 84.60199999999999,
+          "kind": "H",
+          "confirmed_at": 45165000
+        }
+      ],
+      "delivery": "off",
+      "runtime_errors": 0
+    }
+  ],
+  "delta_current_minus_unified": {
+    "atr": -0.023836734693878148,
+    "stop": 0.0035755102040724296,
+    "rr": 0.27539058564143204
+  },
+  "limits": [
+    "Synthetic source fixture; no user build/config or real availability ledger.",
+    "Minutes assumed usable at close; trigger assumed usable close+3000ms; both arms same synthetic D.",
+    "Real Scanner constructor/evaluate_async/calculate_snapshot/evaluate/freeze/SQLite; direct snapshot injection skips ingress/finalizer/queue.",
+    "No notifier, start, websocket, REST or transport; telegram disabled, external sockets/DNS denied.",
+    "One fixed boundary example; not frequency, latency, coverage, fill or profitability."
+  ]
+}

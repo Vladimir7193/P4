@@ -1,0 +1,16 @@
+{
+  "schema": "paired-preparation-v1",
+  "python": "3.15.1",
+  "files": {
+    "paired_offline.py": "cde1dd46d9b6d72de9a7c52f0feaa0c5c1b1da38e8288c9da9c0fa5f5d427650",
+    "paired-result.json": "4e8d093beb81277d8fa051dd209a3048edbb1a4b2e0fcc593efe7138b0b392b9",
+    "archive-paired-result.json": "b7621945ca23788352ca6a40541bcda1a5b1d5aa91f9e029afec377a2f33f627",
+    "REPORT-RU.md": "d30926cb7c18a3cea6f6f5580f373921a9fd90c8d747d1b91b22fb36052f11b2"
+  },
+  "fresh_runs": [
+    "overlay pair",
+    "archive pair"
+  ],
+  "production_changed": false,
+  "active_user_config_known": false
+}
