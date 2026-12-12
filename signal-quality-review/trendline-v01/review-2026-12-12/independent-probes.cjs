@@ -1,0 +1,14 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..'),C=require(root+'/compare.cjs'),L=require(root+'/event-ledger.js'),source=require(root+'/fixtures/g2-manifest.json'),fixture=require(root+'/fixtures/default-4-3.json');
+const temp=fs.mkdtempSync(path.join(os.tmpdir(),'p4-independent-'));let checks=0;const results=[];
+function test(name,fn){try{fn();results.push({name,status:'PASS'});}catch(e){results.push({name,status:'FAIL',message:e.message});}}
+function scenario(open){const bars=structuredClone(fixture.bars);bars[65]={...bars[65],o:open,h:open+1,l:open-1,c:open};const p=path.join(temp,'bars-'+open+'.json');fs.writeFileSync(p,JSON.stringify(bars));const m=structuredClone(source);m.datasets[0]={...m.datasets[0],path:p,sha256:L.hash(fs.readFileSync(p,'utf8'))};return {bars,r:C.compare(m)};}
+const a=scenario(250),b=scenario(260),ea=a.r.events.find(e=>e.arm==='T1'&&e.type==='unfilled'),eb=b.r.events.find(e=>e.arm==='T1'&&e.type==='unfilled');
+test('manual default T1 signal64 before next-open attempt',()=>{assert.equal(a.r.events.find(e=>e.arm==='T1'&&e.type==='signal').index,64);assert.equal(ea.reason,'outside_plan');assert.equal(ea.eventAt,a.bars[65].t);});
+test('outside-plan decision identifies attempted next-open source bar65',()=>assert.equal(ea.index,65));
+test('outside-plan event sourceHash identifies actual attempted OHLC65',()=>assert.equal(ea.sourceHash,L.hash(a.bars[65])));
+test('changed attempted open must change outside-plan decision eventId',()=>assert.notEqual(ea.eventId,eb.eventId));
+test('runId correctly changes with changed input dataset',()=>assert.notEqual(a.r.manifest.runId,b.r.manifest.runId));
+test('missing resolved metric rejects rather than zero fills',()=>{const bars=structuredClone(fixture.bars);bars[65].l=98;const p=path.join(temp,'stop.json');fs.writeFileSync(p,JSON.stringify(bars));const m=structuredClone(source);m.datasets[0]={...m.datasets[0],path:p,sha256:L.hash(fs.readFileSync(p,'utf8'))};const r=C.compare(m);delete r.events.find(e=>e.type==='outcome').payload.grossR;assert.throws(()=>require(root+'/reporting.cjs').report(r.events,60000),/missing_resolved_metric/);});
+const output={reviewedHead:'73853e11d81652b70378f8490fd808cdd4d3d90c',node:process.version,results,sourceProvenance:{actualIndex:ea.index,expectedIndex:65,eventAt:ea.eventAt,barOpen:ea.barOpen,expectedBarOpen:a.bars[65].t,eventIdSameDespiteChangedAttempt:ea.eventId===eb.eventId},limits:'Synthetic adversarial review; FAIL entries are newly reproduced invariants, not passing acceptance.'};fs.writeFileSync(path.join(__dirname,'INDEPENDENT-PROBE-RESULTS.json'),JSON.stringify(output,null,2)+'\n');console.log(JSON.stringify(output,null,2));fs.rmSync(temp,{recursive:true});process.exitCode=results.some(x=>x.status==='FAIL')?1:0;

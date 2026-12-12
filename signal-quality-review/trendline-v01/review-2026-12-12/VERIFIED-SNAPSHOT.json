@@ -1,0 +1,261 @@
+{
+  "reviewedHead": "73853e11d81652b70378f8490fd808cdd4d3d90c",
+  "base": "ad0f84f306f0972ccabfc3697a366dd0d9755e1b",
+  "compareAhead": 2,
+  "compareBehind": 0,
+  "note": "Exact source bytes verified against GitHub tree blob IDs. Rerun evidence files intentionally excluded (runner rewrites these); original fetched G2 evidence was read before rerun. This is external review provenance, not validation of declared input codeCommit.",
+  "verified": [
+    {
+      "path": "bybit-012-scanner-v1.3.0.html",
+      "expectedGitBlob": "bccc8f83eca6b8e1cd588ad3ea63b9ce7aff3d4a",
+      "actualGitBlob": "bccc8f83eca6b8e1cd588ad3ea63b9ce7aff3d4a",
+      "matches": true,
+      "sha256": "6df3c025097f59119ac61200aba9d8abe2bc83f0f096358b54adee6b4e28c75e"
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/CHECKPOINT-G1-ACCEPTED-RU.md",
+      "expectedGitBlob": "da1dd023e83c1f9bf3f0af294e1767d7587f9776",
+      "actualGitBlob": "da1dd023e83c1f9bf3f0af294e1767d7587f9776",
+      "matches": true,
+      "sha256": "b0f9fc1bbeff5b1f1c161ff7f350a566f2e808b2f9108ddc4be6c755e863b76e"
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/CHECKPOINT-G1-FOLLOWUP-RU.md",
+      "expectedGitBlob": "48ddece385003672cffc03a72bd490fb05455ebd",
+      "actualGitBlob": "48ddece385003672cffc03a72bd490fb05455ebd",
+      "matches": true,
+      "sha256": "07bb2b1f785d92c56e06b952f1d4518cacec8c7749e338282305a31bd2666c37"
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/CHECKPOINT-G1-MATRIX-RU.md",
+      "expectedGitBlob": "84967a68566b367cda84e42b8fa29e665c28b3a4",
+      "actualGitBlob": "84967a68566b367cda84e42b8fa29e665c28b3a4",
+      "matches": true,
+      "sha256": "c76c6609dd5a98a7f9154fdaff2d62a34860079de0be10f86b9b664a5e173280"
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/CHECKPOINT-G1-REVIEW-RU.md",
+      "expectedGitBlob": "844d6707326638437d7deb174647261e50c34d84",
+      "actualGitBlob": "844d6707326638437d7deb174647261e50c34d84",
+      "matches": true,
+      "sha256": "c442e69297907df51c15df5cb1db08c23ee7f29bc047632cddb0bba1694bfdee"
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/CHECKPOINT-G1-RU.md",
+      "expectedGitBlob": "a3cdc80028035a4431e527e622f69fef2c934ee9",
+      "actualGitBlob": "a3cdc80028035a4431e527e622f69fef2c934ee9",
+      "matches": true,
+      "sha256": "5059592bcc2cf330bb1abf963e40f6ed740e86a97cd7f42b9499f8fa4de81688"
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/CHECKPOINT-G2-PARTIAL-RU.md",
+      "expectedGitBlob": "d29a0612318db7d1e414e3f5ef09ac976c707714",
+      "actualGitBlob": "d29a0612318db7d1e414e3f5ef09ac976c707714",
+      "matches": true,
+      "sha256": "446ad966a94f98489c34745524e0585e7691112b8ce1aa2bfa72cc4588543fd3"
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/CHECKPOINT-G2-REVIEWED-PARTIAL-RU.md",
+      "expectedGitBlob": "39e5fc704f7a569cb46c8311b65a4b649df29a23",
+      "actualGitBlob": "39e5fc704f7a569cb46c8311b65a4b649df29a23",
+      "matches": true,
+      "sha256": "332e28f72fb07423795d25453c19723c20d65bf4aa5c3e023d9a7af93c5e6ced"
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/G2-INDEPENDENT-REVIEW-RU.md",
+      "expectedGitBlob": "6a4718584bc17feb9262db656bee3680a59cc645",
+      "actualGitBlob": "6a4718584bc17feb9262db656bee3680a59cc645",
+      "matches": true,
+      "sha256": "5ac02d6d6c5f438c249de2653497c4d1754d9e505ee0a0583f7ff53e5c3b20a7"
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/TEST-RESULTS.txt",
+      "expectedGitBlob": "22d2e8e4196c841d0c43b77006a64b4e05e29a2c",
+      "actualGitBlob": "22d2e8e4196c841d0c43b77006a64b4e05e29a2c",
+      "matches": true,
+      "sha256": "0862e3c550b58bcd67aad05103c5e768cd783d3f67738e6d02bfa1e1c398f6c2"
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/baseline-loader.cjs",
+      "expectedGitBlob": "6e4b821c41f7591294a81331a722bfac98d1280e",
+      "actualGitBlob": "6e4b821c41f7591294a81331a722bfac98d1280e",
+      "matches": true,
+      "sha256": "788f6345d4b6918f2079e85ae68e6ae588b10a199ad7fbaaf66df9634ae95d47"
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/compare.cjs",
+      "expectedGitBlob": "5a87080a8b547d83cfe3e58ace16821c2bc021f4",
+      "actualGitBlob": "5a87080a8b547d83cfe3e58ace16821c2bc021f4",
+      "matches": true,
+      "sha256": "0a62c181b8242edfdb7bb4489981509bfa342f49492e6e2404519e0c37a122ea"
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/context-adapter.js",
+      "expectedGitBlob": "ebb0aff59f17054b7819774ef63d09816bbb5e5b",
+      "actualGitBlob": "ebb0aff59f17054b7819774ef63d09816bbb5e5b",
+      "matches": true,
+      "sha256": "8dc38b698283b01ab4f61d76b2e3492a25771d218a1a901aad6eacf6dfdb2d08"
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/event-ledger.js",
+      "expectedGitBlob": "423821a95f4442a56e0c58a2762a906695505b18",
+      "actualGitBlob": "423821a95f4442a56e0c58a2762a906695505b18",
+      "matches": true,
+      "sha256": "ba37edfebeed4b7e1e67576fcf83b7a780e10cc8331d6d438ff20a6d911e0b10"
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/fixtures/default-4-3.json",
+      "expectedGitBlob": "46af8127f49c1d5a910cc69b589d450512acf569",
+      "actualGitBlob": "46af8127f49c1d5a910cc69b589d450512acf569",
+      "matches": true,
+      "sha256": "bf0e0244b6243da4d6ed99ff43a83fd39ac6442379240151b396fe84cf76ad30"
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/fixtures/g2-manifest.json",
+      "expectedGitBlob": "052a9b205fb184655c1c2c21ad6eb25c48f79e49",
+      "actualGitBlob": "052a9b205fb184655c1c2c21ad6eb25c48f79e49",
+      "matches": true,
+      "sha256": "38086b2de90a0905d93abc4fe9787f0bb80e87ff7b1e5f348541b6dda4913b08"
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/fixtures/line-oracle.json",
+      "expectedGitBlob": "2ee01e427f1ac4922eaf67496965ba5c8e8d3174",
+      "actualGitBlob": "2ee01e427f1ac4922eaf67496965ba5c8e8d3174",
+      "matches": true,
+      "sha256": "9ea3d9c65d1b67b8cf8711fd013dd3dc3252d2aaba61c2193cdb0a3342cf78ce"
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/fixtures/matrix-cases.json",
+      "expectedGitBlob": "11fb5682cf08cc0245009d9862acdd03807be64e",
+      "actualGitBlob": "11fb5682cf08cc0245009d9862acdd03807be64e",
+      "matches": true,
+      "sha256": "d004080d5c5666be54480d65adbde2a6d268da9e01017ec00d663dfc08b8df52"
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/incremental-replay.js",
+      "expectedGitBlob": "5d2adb3fcb06f39155e37eb0b9482bffac335b14",
+      "actualGitBlob": "5d2adb3fcb06f39155e37eb0b9482bffac335b14",
+      "matches": true,
+      "sha256": "a8c62e5aac6805779a0acc152616e0426d6a17691c310353d50fcad89d828e27"
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/native-research.cjs",
+      "expectedGitBlob": "fd3af8f47943bf084f5c6b1054b27a9766778ad3",
+      "actualGitBlob": "fd3af8f47943bf084f5c6b1054b27a9766778ad3",
+      "matches": true,
+      "sha256": "a397f3b21eefdccc05a34b7deebb5e81f3534e2649b917bb20401591cac43efb"
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/reporting.cjs",
+      "expectedGitBlob": "c78e646985546a63d655c2c7b5bc650000a6f28b",
+      "actualGitBlob": "c78e646985546a63d655c2c7b5bc650000a6f28b",
+      "matches": true,
+      "sha256": "7ae28f9ec5c37987f856c0059d98a500d274aa17222182d035c897df96547214"
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/research-execution.js",
+      "expectedGitBlob": "9736071824406cca3101310f9e93cf00352000ee",
+      "actualGitBlob": "9736071824406cca3101310f9e93cf00352000ee",
+      "matches": true,
+      "sha256": "3d0148343fca9f7d3cc07257b6dd4875586765b07ac7b1c633a8938d51b80844"
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/run-g1.cjs",
+      "expectedGitBlob": "05a16417b3f31c0d6019d2c98d487e514c3c7368",
+      "actualGitBlob": "05a16417b3f31c0d6019d2c98d487e514c3c7368",
+      "matches": true,
+      "sha256": "3d43eec467c128f93b6146e54f87044fffa308a501b1ca1a3782e57366185cc3"
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/run-g2.cjs",
+      "expectedGitBlob": "1de9ef029528191adbe13fc3f5b6b1a8e90b32b0",
+      "actualGitBlob": "1de9ef029528191adbe13fc3f5b6b1a8e90b32b0",
+      "matches": true,
+      "sha256": "e0598295d6efc63fa8370d0537decd05cc302ef3b1d8c6ac567928295dea1098"
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/test-baseline-invariance.cjs",
+      "expectedGitBlob": "701465f2506fcabe8261444b4024c995fee91beb",
+      "actualGitBlob": "701465f2506fcabe8261444b4024c995fee91beb",
+      "matches": true,
+      "sha256": "672e5679164a0b5975b0171c18c0f1d409d983604743aac735df2b12fb9b26a2"
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/test-compare.cjs",
+      "expectedGitBlob": "fdbcf209449033bcc19a2bbcb1b78ab09d99f590",
+      "actualGitBlob": "fdbcf209449033bcc19a2bbcb1b78ab09d99f590",
+      "matches": true,
+      "sha256": "51b5378ca11bfbe07fa34549c5eda5929f54f340e683e6c0aefc12b849452ad7"
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/test-context.cjs",
+      "expectedGitBlob": "9a9c7a7c942baf3d3cded048f5b36b8f13589749",
+      "actualGitBlob": "9a9c7a7c942baf3d3cded048f5b36b8f13589749",
+      "matches": true,
+      "sha256": "6dde86e6bff555a77d79350e0a60ad65217d76b19a108cd4a751d0f4cdd71176"
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/test-default.cjs",
+      "expectedGitBlob": "90931e17c3eea1740237153f6a9c87a4c463fcbd",
+      "actualGitBlob": "90931e17c3eea1740237153f6a9c87a4c463fcbd",
+      "matches": true,
+      "sha256": "f715f86fbe7f2840c4cf3a7bae7321a241124a66fa425cb26b6dd6461e69e437"
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/test-execution.cjs",
+      "expectedGitBlob": "9a5ec82b6cc4b8ce9c7cb39bd4f9eb6f8dd5456f",
+      "actualGitBlob": "9a5ec82b6cc4b8ce9c7cb39bd4f9eb6f8dd5456f",
+      "matches": true,
+      "sha256": "757a8cf5c37a19b8de6865900d133649d4b89151a44ca5da226304272a1c8a73"
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/test-g2-review.cjs",
+      "expectedGitBlob": "230f87897c067163adaaf2b8f331cb46adadb186",
+      "actualGitBlob": "230f87897c067163adaaf2b8f331cb46adadb186",
+      "matches": true,
+      "sha256": "5e398b25c0043df3b87409d3f98a25b282cdf30f2b7f5d1610de4972d73513b5"
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/test-incremental.cjs",
+      "expectedGitBlob": "c1c1cae536483b41d45daca60a16ce0b7270fa58",
+      "actualGitBlob": "c1c1cae536483b41d45daca60a16ce0b7270fa58",
+      "matches": true,
+      "sha256": "f14c60a746060733dfa206df0dc9b44866f6bc6c589b769ac8132d8508f2b644"
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/test-ledger.cjs",
+      "expectedGitBlob": "375e9bfe37ed7e897de23f37f63f38fd722b4f9b",
+      "actualGitBlob": "375e9bfe37ed7e897de23f37f63f38fd722b4f9b",
+      "matches": true,
+      "sha256": "f1683f91000a44740131bf716843ae2e87fd14a03bc81405a296f44c7a919607"
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/test-matrix.cjs",
+      "expectedGitBlob": "fee5602c7260e21086a875174ce57139a71afde1",
+      "actualGitBlob": "fee5602c7260e21086a875174ce57139a71afde1",
+      "matches": true,
+      "sha256": "72056df2635a249718253e4666c3714c63118ee85b12e726c0138cc1db07328e"
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/test-parity.cjs",
+      "expectedGitBlob": "512a4b50fc895feac269adcc224780b2319e6933",
+      "actualGitBlob": "512a4b50fc895feac269adcc224780b2319e6933",
+      "matches": true,
+      "sha256": "9d0bb79e2069dbcfd97b94c912d09996ca1903f2a6681d181d0fc942fa366654"
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/test-trendline.cjs",
+      "expectedGitBlob": "ac20c514290f8aeaa718e6ddae083236975f81d8",
+      "actualGitBlob": "ac20c514290f8aeaa718e6ddae083236975f81d8",
+      "matches": true,
+      "sha256": "a1fcd6820bb66ff1c08b73212ffd6dec410f00cbdb50bc886ed3c9a014f44dc7"
+    },
+    {
+      "path": "signal-quality-review/trendline-v01/trendline-core.js",
+      "expectedGitBlob": "c9f208f9ae5274268fc9a3f05dca97c05b4aee9c",
+      "actualGitBlob": "c9f208f9ae5274268fc9a3f05dca97c05b4aee9c",
+      "matches": true,
+      "sha256": "78393d78c7441658e7665ecb528239d404ca17015588810d2bb12c4a4eab32df"
+    }
+  ]
+}
