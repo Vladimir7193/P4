@@ -1208,6 +1208,11 @@ class Scanner(ManualTimeframes):
             self.evaluate(symbol)
             self.scan_observe("guard_blocked", key=observation_key)
             return
+        # Manual candidates have no 15s provenance requirement. Keep their
+        # minute/clock/history gates independent of entry Contract A.
+        latest_minutes = self.minutes.get(symbol, [])
+        if latest_minutes and 0 <= self.now()-(latest_minutes[-1].t+60000) <= 90000:
+            self.record_manual_candidate(symbol, self.current_setup(symbol)[0])
         try:
             entry_context = self.capture_entry_context(symbol)
         except TemporalUnknown as exc:

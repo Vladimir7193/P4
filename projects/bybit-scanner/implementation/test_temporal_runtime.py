@@ -61,7 +61,9 @@ class ContextTests(unittest.TestCase):
         self.assertFalse(self.s.temporal_revisions)
 
 class RuntimeTests(unittest.IsolatedAsyncioTestCase):
-    async def asyncSetUp(self):await fixtures.ManualCandidateTests.asyncSetUp(self)
+    async def asyncSetUp(self):
+        await fixtures.ManualCandidateTests.asyncSetUp(self)
+        self.s.temporal_revisions.clear()
     async def asyncTearDown(self):await fixtures.ManualCandidateTests.asyncTearDown(self)
 
     def certify_fixture(self):

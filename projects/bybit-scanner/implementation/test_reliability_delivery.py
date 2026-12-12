@@ -1,3 +1,4 @@
+from causal_test_support import materialize
 """Offline regressions for snapshot retries and delivery integrity. No network."""
 import asyncio
 import copy
@@ -33,10 +34,11 @@ class ReliabilityTests(unittest.IsolatedAsyncioTestCase):
         s.tickers['TESTUSDT'] = {'turnover24h': '1'}
         s.ready.add('TESTUSDT')
         s.seconds['TESTUSDT'] = bars
-        s.minutes['TESTUSDT'] = [Candle(780000, 100, 101, 99, 100)]
+        s.minutes['TESTUSDT'] = [Candle(780000, 100, 101, 99, 100, 1)]
         s.now = lambda: bars[-1].t + 18000
         s.offset, s.last_sync = 0, time.monotonic()
         s.config['rules'] = rules
+        materialize(s, 'TESTUSDT')
         return bars, setup, rules
 
     async def test_minute_update_requeues_and_recovers_same_breakout(self):
@@ -51,7 +53,7 @@ class ReliabilityTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(self.s, 'calculate_snapshot', side_effect=calculate):
             task = asyncio.create_task(self.s.evaluate_async('TESTUSDT'))
             self.assertTrue(await asyncio.to_thread(entered.wait, 5))
-            self.s.put('TESTUSDT', 60, [Candle(840000, 100, 101, 99, 100)])
+            self.s.put('TESTUSDT', 60, [Candle(840000, 100, 101, 99, 100, 1)])
             release.set()
             await task
             self.assertEqual(self.s.db.execute('SELECT count(*) FROM signals').fetchone()[0], 0)

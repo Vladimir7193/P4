@@ -1,3 +1,4 @@
+from causal_test_support import materialize, stub_setup
 """Offline checks: 7m review alerts remain separate from confirmed entries."""
 import asyncio
 import copy
@@ -26,8 +27,10 @@ class ManualCandidateTests(unittest.IsolatedAsyncioTestCase):
         s.tickers['EULUSDT'] = {}
         s.ready.add('EULUSDT')
         s.seconds['EULUSDT'] = bars
-        s.minutes['EULUSDT'] = [Candle(self.clock//60000*60000-60000, 100, 110, 90, 100)]
+        s.minutes['EULUSDT'] = [Candle(self.clock//60000*60000-60000, 100, 110, 90, 100, 1)]
         s.current_setup = lambda symbol: (self.setup, 'fixture', [])
+        materialize(s, 'EULUSDT')
+        stub_setup(self, lambda: self.setup)
         s.config['telegram_enabled'] = True
         s.telegram = AsyncMock(return_value=('sent', 'Доставлено', 0))
 
